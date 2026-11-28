@@ -1,5 +1,23 @@
 [
   {
+    "titulo": "Simulador Premedicina Vol. I — AdmiWapos",
+    "materia": "Ciencias de la Salud y Premedicina",
+    "icono": "🩺",
+    "tags": [
+      "Premedicina",
+      "EXANI-II",
+      "2027"
+    ],
+    "preguntas": 48,
+    "horas": "0:48",
+    "imagenes": 5,
+    "tiempo_minutos": 48,
+    "version": "2027",
+    "path": "exams/simulador-premedicina-vol-1-admiwapos.zip",
+    "nuevo": true,
+    "agregado": "2026-11-28"
+  },
+  {
     "titulo": "Simulacro EXANI-II Premedicina 2026",
     "materia": "Ciencias de la Salud y Biología",
     "icono": "🧬",
