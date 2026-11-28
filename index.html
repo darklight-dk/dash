@@ -7032,17 +7032,20 @@ function cEq(){
 //  CATÁLOGO DINÁMICO — lee exams/catalog.json
 // ══════════════════════════════════════════
 window.CATALOG = [];   // se llena al cargar
+window._localCatalog = []; // catálogo local de respaldo (exams/catalog.json)
 
 async function loadCatalog() {
   const grid  = $('examsGrid');
   const badge = $('examsBadge');
 
-  // Mostrar spinner mientras carga
-  grid.innerHTML = `
-    <div style="grid-column:1/-1;text-align:center;padding:48px 24px;color:var(--muted)">
-      <div style="font-size:32px;margin-bottom:12px">⏳</div>
-      <div style="font-size:14px;font-weight:600;color:var(--muted)">Cargando exámenes…</div>
-    </div>`;
+  // Mostrar spinner mientras carga si aún no hay exámenes
+  if (grid && (!window.CATALOG || !window.CATALOG.length)) {
+    grid.innerHTML = `
+      <div style="grid-column:1/-1;text-align:center;padding:48px 24px;color:var(--muted)">
+        <div style="font-size:32px;margin-bottom:12px">⏳</div>
+        <div style="font-size:14px;font-weight:600;color:var(--muted)">Cargando exámenes…</div>
+      </div>`;
+  }
 
   const fetchCatalogData = async () => {
     try {
@@ -7056,14 +7059,17 @@ async function loadCatalog() {
   };
 
   // Carga inmediata de catálogo local sin retrasos
-  fetchCatalogData().then(data => {
-    if (data && (!window.CATALOG || !window.CATALOG.length)) {
-      CATALOG = data;
+  const localData = await fetchCatalogData();
+  if (localData && Array.isArray(localData)) {
+    window._localCatalog = localData;
+    // Si aún no se ha cargado Firebase o CATALOG está vacío, mostrar local de inmediato
+    if (!window.CATALOG || !window.CATALOG.length) {
+      window.CATALOG = localData.map(e => ({ ...e, isLocal: true }));
       renderExamCards();
       if (typeof eeRender === 'function') eeRender();
-      badge.textContent = `${CATALOG.length} disponible${CATALOG.length !== 1 ? 's' : ''}`;
+      if (badge) badge.textContent = `${window.CATALOG.length} disponible${window.CATALOG.length !== 1 ? 's' : ''}`;
     }
-  });
+  }
 
   // Si Firebase ya está listo, suscribirse en tiempo real
   if (window._fbListenExams) {
@@ -7082,14 +7088,14 @@ async function loadCatalog() {
     }
     if (waited >= 3000) {
       clearInterval(waitForFb);
-      if (!CATALOG || !CATALOG.length) {
-        fetchCatalogData().then(data => {
-          if (data) {
-            CATALOG = data;
-            renderExamCards();
-            if (typeof eeRender === 'function') eeRender();
-            badge.textContent = `${CATALOG.length} disponible${CATALOG.length !== 1 ? 's' : ''}`;
-          } else {
+      if (!window.CATALOG || !window.CATALOG.length) {
+        if (window._localCatalog && window._localCatalog.length) {
+          window.CATALOG = window._localCatalog.map(e => ({ ...e, isLocal: true }));
+          renderExamCards();
+          if (typeof eeRender === 'function') eeRender();
+          if (badge) badge.textContent = `${window.CATALOG.length} disponible${window.CATALOG.length !== 1 ? 's' : ''}`;
+        } else {
+          if (grid) {
             grid.innerHTML = `
               <div style="grid-column:1/-1;text-align:center;padding:48px 24px;color:var(--muted)">
                 <div style="font-size:40px;margin-bottom:12px">📂</div>
@@ -7098,9 +7104,9 @@ async function loadCatalog() {
                   No se pudo cargar el archivo <code style="background:#f1f5f9;padding:2px 8px;border-radius:6px;font-size:12px">catalog.json</code>
                 </div>
               </div>`;
-            badge.textContent = '0 disponibles';
           }
-        });
+          if (badge) badge.textContent = '0 disponibles';
+        }
       }
     }
   }, 200);
@@ -7154,8 +7160,10 @@ function buildExamCardHTML(ex, idx) {
     `<span class="exam-tag${i===0?' teal':''}">${t}</span>`).join('');
   const imgCount = ex.imagenes ?? ex.images ?? 0;
   const isOnline = ex.questions && Array.isArray(ex.questions) && ex.questions.length > 0;
-  const offlineBadge = !isOnline
-    ? `<span style="position:absolute;top:10px;left:10px;background:#f59e0b;color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px;letter-spacing:.5px;text-transform:uppercase">📦 Solo local</span>`
+  const isPlayable = isOnline || !!(ex.path || ex.archivo || ex.file);
+  const isCloud = !!ex._fbId;
+  const offlineBadge = !isCloud
+    ? `<span style="position:absolute;top:10px;left:10px;background:#f59e0b;color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px;letter-spacing:.5px;text-transform:uppercase" title="Examen local en catalog.json — edítalo para subirlo a Firebase">📦 Local</span>`
     : '';
   return `
     <div class="exam-card" style="position:relative">
@@ -7175,10 +7183,10 @@ function buildExamCardHTML(ex, idx) {
         <div class="ec-stat"><div class="ec-val">${horas}</div><div class="ec-lbl">Horas</div></div>
         <div class="ec-stat"><div class="ec-val">${imgCount}</div><div class="ec-lbl">Imágenes</div></div>
       </div>
-      <button class="exam-card-btn" onclick="event.stopPropagation();loadCatalogExam(${idx})" ${!isOnline ? 'style="background:linear-gradient(135deg,#92400e,#b45309)"' : ''}>
-        ${isOnline ? '▶ Iniciar examen' : '📦 Importar ZIP para iniciar'}
+      <button class="exam-card-btn" onclick="event.stopPropagation();loadCatalogExam(${idx})" ${!isPlayable ? 'style="background:linear-gradient(135deg,#92400e,#b45309)"' : ''}>
+        ${isPlayable ? '▶ Iniciar examen' : '📦 Importar ZIP para iniciar'}
       </button>
-      ${S.role === 'Administrador' ? `<button class="exam-card-btn" style="background:linear-gradient(135deg,#0f766e,#0e7490);margin-top:6px;font-size:12px;padding:9px" onclick="event.stopPropagation();editCatalogExam(${idx})">✏️ Editar examen</button><button class="exam-card-btn" style="background:linear-gradient(135deg,#dc2626,#b91c1c);margin-top:6px;font-size:12px;padding:9px" onclick="event.stopPropagation();deleteCatalogExam(${idx})">🗑 Eliminar del servidor</button>` : ''}
+      ${S.role === 'Administrador' ? `<button class="exam-card-btn" style="background:linear-gradient(135deg,#0f766e,#0e7490);margin-top:6px;font-size:12px;padding:9px" onclick="event.stopPropagation();editCatalogExam(${idx})">✏️ Editar examen</button><button class="exam-card-btn" style="background:linear-gradient(135deg,#dc2626,#b91c1c);margin-top:6px;font-size:12px;padding:9px" onclick="event.stopPropagation();deleteCatalogExam(${idx})">🗑 Eliminar</button>` : ''}
     </div>`;
 }
 
@@ -7350,6 +7358,8 @@ function eeRender() {
 
 function eeRowHTML(ex, idx, isAdmin) {
   const isOnline = ex.questions && Array.isArray(ex.questions) && ex.questions.length > 0;
+  const isPlayable = isOnline || !!(ex.path || ex.archivo || ex.file);
+  const isCloud  = !!ex._fbId;
   const horas    = ex.horas || minutosToHoras(ex.tiempo_minutos || 0);
   const pregs    = ex.preguntas ?? ex.total_preguntas ?? '?';
   const mat      = ex.materia || ex.subtitulo || '';
@@ -7371,14 +7381,14 @@ function eeRowHTML(ex, idx, isAdmin) {
   ].filter(Boolean).join('');
 
   const newBadge     = ex.nuevo ? '<span class="ee-new-badge">NUEVO</span>' : '';
-  const offlineBadge = !isOnline ? '<span class="ee-offline-badge">📦 Local</span>' : '';
+  const offlineBadge = !isCloud ? '<span class="ee-offline-badge" title="Examen local en catalog.json — edítalo para subirlo a Firebase">📦 Local</span>' : '';
 
   const actionBtn = isAdmin
     ? `<div class="ee-row-admin-btns">
         <button class="ee-row-admin-btn edit" onclick="event.stopPropagation();editCatalogExam(${idx})">✏️ Editar</button>
         <button class="ee-row-admin-btn del"  onclick="event.stopPropagation();deleteCatalogExam(${idx})">🗑</button>
        </div>`
-    : `<button class="ee-row-action${isOnline?'':' offline'}" onclick="event.stopPropagation();loadCatalogExam(${idx})">${isOnline ? '▶ Iniciar' : '📦 Importar'}</button>`;
+    : `<button class="ee-row-action${isPlayable?'':' offline'}" onclick="event.stopPropagation();loadCatalogExam(${idx})">${isPlayable ? '▶ Iniciar' : '📦 Importar'}</button>`;
 
   return `<div class="ee-row" data-cat="${cat}" onclick="loadCatalogExam(${idx})">
     <div class="ee-row-icon">${ex.icono || '📄'}</div>
@@ -7511,8 +7521,9 @@ async function editCatalogExam(idx) {
   const ex = CATALOG[idx];
   if (!ex) return;
 
-  // Guardar el _fbId del examen que estamos editando para actualizar en vez de duplicar
+  // Guardar el _fbId y path del examen que estamos editando para actualizar en vez de duplicar
   window._editingFbId = ex._fbId || null;
+  window._editingLocalPath = ex.path || null;
 
   const editBtns = document.querySelectorAll('.exam-card-btn');
   editBtns.forEach(b => {
@@ -7630,7 +7641,21 @@ async function deleteCatalogExam(idx) {
       alert('Error al eliminar: ' + e.message);
     }
   } else {
-    alert('Este examen no tiene ID de Firebase. Solo se puede eliminar desde la consola de Firebase.');
+    // Es un examen del catálogo local (catalog.json)
+    const confirmedLocal = await (window.spConfirm
+      ? window.spConfirm(`¿Ocultar "${ex.titulo}"?`, 'Este examen proviene de catalog.json (local). ¿Deseas ocultarlo de la lista durante esta sesión?', '👁️', 'warning')
+      : Promise.resolve(confirm(`"${ex.titulo}" es un examen del catálogo local (catalog.json).\n¿Deseas ocultarlo de la vista durante esta sesión?`)));
+
+    if (!confirmedLocal) return;
+    window.CATALOG = window.CATALOG.filter((_, i) => i !== idx);
+    if (window._localCatalog) {
+      window._localCatalog = window._localCatalog.filter(e => e.titulo !== ex.titulo);
+    }
+    renderExamCards();
+    if (typeof eeRender === 'function') eeRender();
+    const badge = document.getElementById('examsBadge');
+    if (badge) badge.textContent = `${window.CATALOG.length} disponible${window.CATALOG.length !== 1 ? 's' : ''}`;
+    showToast(`👁️ "${ex.titulo}" ocultado de la vista`);
   }
 }
 
@@ -9987,6 +10012,9 @@ async function saveExamToServer() {
       updatedBy:      (typeof S !== 'undefined' && window.S.user) ? window.S.user : 'admin',
       questions:      EB.questions,
     };
+    if (window._editingLocalPath) {
+      examData.path = window._editingLocalPath;
+    }
 
     // Usar el _fbId guardado al abrir edición, o buscar por título como fallback
     const editingId = window._editingFbId || null;
@@ -10014,8 +10042,9 @@ async function saveExamToServer() {
 
     await window._fbSaveExam(examData, targetFbId);
 
-    // Limpiar el _editingFbId después de guardar
+    // Limpiar el _editingFbId y _editingLocalPath después de guardar
     window._editingFbId = null;
+    window._editingLocalPath = null;
 
     const isUpdate = !!targetFbId;
     showToast(isUpdate
@@ -10185,6 +10214,7 @@ async function exportNewExamZip() {
         // Aunque falle Firebase, el ZIP ya se descargó
         window.CATALOG = updatedCatalog;
         renderExamCards();
+        if (typeof eeRender === 'function') eeRender();
         $('examsBadge').textContent = `${window.CATALOG.length} disponible${window.CATALOG.length !== 1 ? 's' : ''}`;
         showToast(`⚠️ ZIP descargado pero no se pudo guardar en servidor: ${fbErr.message}`);
       }
@@ -10192,6 +10222,7 @@ async function exportNewExamZip() {
       // Firebase no disponible — solo actualizar local
       window.CATALOG = updatedCatalog;
       renderExamCards();
+      if (typeof eeRender === 'function') eeRender();
       $('examsBadge').textContent = `${window.CATALOG.length} disponible${window.CATALOG.length !== 1 ? 's' : ''}`;
       showToast(`✅ exams-update-${ts}.zip listo — extrae en tu carpeta exams/ y recarga`);
     }
@@ -10268,30 +10299,85 @@ window._fbGetToken = async function() {
 // ══════════════════════════════════════════
 const examsRef = ref(db, 'exams');
 
+// Función para fusionar catálogo de Firebase con catálogo local (exams/catalog.json)
+window._mergeCatalogWithLocal = function(fbExams) {
+  const localList = Array.isArray(window._localCatalog) ? window._localCatalog : [];
+  if (!fbExams || !fbExams.length) {
+    return localList.map(e => ({ ...e, isLocal: true }));
+  }
+
+  const norm = str => (str || '').toString().toLowerCase().trim().replace(/\s+/g, ' ');
+
+  // Títulos y paths que ya están en Firebase
+  const fbTitles = new Set(fbExams.map(e => norm(e.titulo)));
+  const fbPaths  = new Set(fbExams.filter(e => e.path).map(e => norm(e.path)));
+
+  // Conservar de localList aquellos que no estén en Firebase
+  const localOnly = localList
+    .filter(loc => {
+      const titleMatch = loc.titulo && fbTitles.has(norm(loc.titulo));
+      const pathMatch  = loc.path && fbPaths.has(norm(loc.path));
+      return !titleMatch && !pathMatch;
+    })
+    .map(e => ({ ...e, isLocal: true }));
+
+  // Si algún examen de Firebase no tenía path pero coincide con uno local, asociar su path
+  const localByTitle = new Map(localList.map(l => [norm(l.titulo), l]));
+  fbExams.forEach(fb => {
+    if (!fb.path && fb.titulo) {
+      const match = localByTitle.get(norm(fb.titulo));
+      if (match && match.path) fb.path = match.path;
+    }
+  });
+
+  const all = [...fbExams, ...localOnly];
+  return all.sort((a, b) => (b.agregado || '').localeCompare(a.agregado || ''));
+};
+
 // Escuchar cambios en tiempo real → actualiza el catálogo automáticamente para todos
 window._fbListenExams = function() {
-  onValue(examsRef, (snapshot) => {
-    if (!snapshot.exists()) {
-      // No hay exámenes en Firebase aún
-      const grid  = document.getElementById('examsGrid');
-      const badge = document.getElementById('examsBadge');
+  onValue(examsRef, async (snapshot) => {
+    // Si no tenemos el catálogo local cargado aún, intentar cargarlo
+    if (!window._localCatalog || !window._localCatalog.length) {
+      try {
+        let r = await fetch('exams/catalog.json?_=' + Date.now());
+        if (!r.ok) r = await fetch('catalog.json?_=' + Date.now());
+        if (r.ok) window._localCatalog = await r.json();
+      } catch(e) {}
+    }
+
+    let fbExams = [];
+    if (snapshot.exists()) {
+      const data = snapshot.val();
+      fbExams = Object.entries(data)
+        .map(([id, ex]) => ({ ...ex, _fbId: id }));
+    }
+
+    // Fusionar Firebase con catálogo local
+    const merged = window._mergeCatalogWithLocal
+      ? window._mergeCatalogWithLocal(fbExams)
+      : (fbExams.length ? fbExams : (window._localCatalog || []));
+
+    window.CATALOG = merged;
+
+    const grid  = document.getElementById('examsGrid');
+    const badge = document.getElementById('examsBadge');
+
+    if (!merged.length) {
       if (grid) grid.innerHTML = `
         <div style="grid-column:1/-1;text-align:center;padding:48px 24px;color:var(--muted)">
           <div style="font-size:40px;margin-bottom:12px">📂</div>
           <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px">No hay exámenes todavía</div>
-          <div style="font-size:13px;color:var(--muted)">El administrador aún no ha publicado ningún examen.</div>
+          <div style="font-size:13px;color:var(--muted)">Aún no se ha publicado ni configurado ningún examen.</div>
         </div>`;
       if (badge) badge.textContent = '0 disponibles';
+      if (typeof eeRender === 'function') eeRender();
       return;
     }
-    const data = snapshot.val();
-    // Convertir objeto Firebase a array, más recientes primero
-    CATALOG = Object.entries(data)
-      .map(([id, ex]) => ({ ...ex, _fbId: id }))
-      .sort((a, b) => (b.agregado || '').localeCompare(a.agregado || ''));
+
     if (typeof renderExamCards === 'function') renderExamCards();
-    const badge = document.getElementById('examsBadge');
-    if (badge) badge.textContent = `${CATALOG.length} disponible${CATALOG.length !== 1 ? 's' : ''}`;
+    if (typeof eeRender === 'function') eeRender();
+    if (badge) badge.textContent = `${merged.length} disponible${merged.length !== 1 ? 's' : ''}`;
   });
 };
 
