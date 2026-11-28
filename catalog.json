@@ -4,6 +4,7 @@
     "materia": "Ciencias de la Salud y Premedicina",
     "icono": "🩺",
     "tags": [
+      "AdmiWapos",
       "Premedicina",
       "EXANI-II",
       "2027"
@@ -15,13 +16,15 @@
     "version": "2027",
     "path": "exams/simulador-premedicina-vol-0-admiwapos.zip",
     "nuevo": true,
-    "agregado": "2026-11-28"
+    "agregado": "2026-11-28",
+    "categoria": "AdmiWapos"
   },
   {
     "titulo": "Simulador Premedicina Vol. I — AdmiWapos",
     "materia": "Ciencias de la Salud y Premedicina",
     "icono": "🩺",
     "tags": [
+      "AdmiWapos",
       "Premedicina",
       "EXANI-II",
       "2027"
@@ -33,13 +36,15 @@
     "version": "2027",
     "path": "exams/simulador-premedicina-vol-1-admiwapos.zip",
     "nuevo": true,
-    "agregado": "2026-11-28"
+    "agregado": "2026-11-28",
+    "categoria": "AdmiWapos"
   },
   {
     "titulo": "Simulador Premedicina Vol. II — AdmiWapos",
     "materia": "Ciencias de la Salud y Premedicina",
     "icono": "🩺",
     "tags": [
+      "AdmiWapos",
       "Premedicina",
       "EXANI-II",
       "2027"
@@ -51,7 +56,8 @@
     "version": "2027",
     "path": "exams/simulador-premedicina-vol-2-admiwapos.zip",
     "nuevo": true,
-    "agregado": "2026-11-28"
+    "agregado": "2026-11-28",
+    "categoria": "AdmiWapos"
   },
   {
     "titulo": "Simulacro EXANI-II Premedicina 2026",
@@ -69,7 +75,8 @@
     "version": "2026-A",
     "path": "exams/simulacro-2026.zip",
     "nuevo": true,
-    "agregado": "2026-04-26"
+    "agregado": "2026-04-26",
+    "categoria": "Premedicina"
   },
   {
     "titulo": "Redacción Indirecta Vol. I — 2026",
@@ -87,7 +94,8 @@
     "version": "2026-A",
     "path": "exams/redaccion-indirecta-vol1.zip",
     "nuevo": true,
-    "agregado": "2026-04-28"
+    "agregado": "2026-04-28",
+    "categoria": "Redacción"
   },
   {
     "titulo": "Exani II REDACCION INDIRECTA",
@@ -105,7 +113,8 @@
     "version": "2026",
     "path": "exams/exani-ii-redaccion-indirecta-2026-05-01.zip",
     "nuevo": true,
-    "agregado": "2026-05-01"
+    "agregado": "2026-05-01",
+    "categoria": "Redacción"
   },
   {
     "titulo": "REDACCIÓN INDIRECTA Vol II",
@@ -123,7 +132,8 @@
     "version": "2026",
     "path": "exams/redaccion-indirecta-vol-ii-2026-05-02.zip",
     "nuevo": true,
-    "agregado": "2026-05-02"
+    "agregado": "2026-05-02",
+    "categoria": "Redacción"
   },
   {
     "titulo": "Pensamiento Matemático Vol.1",
@@ -141,7 +151,8 @@
     "version": "2026",
     "path": "exams/pensamiento-matematico-vol-1-2026-05-02.zip",
     "nuevo": true,
-    "agregado": "2026-05-02"
+    "agregado": "2026-05-02",
+    "categoria": "Matemáticas"
   },
   {
     "titulo": "Comprensión Lectora Vol. I — 2026",
@@ -159,6 +170,7 @@
     "version": "2026-A",
     "path": "exams/comprension-lectora-vol1-2026.zip",
     "nuevo": true,
-    "agregado": "2026-05-05"
+    "agregado": "2026-05-05",
+    "categoria": "Comprensión Lectora"
   }
 ]
