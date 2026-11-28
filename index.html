@@ -2636,6 +2636,12 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
 }
 
 /* Acentos de color por categoría */
+.ee-filter-pill[data-cat="admiwapos"]{border-color:rgba(8,145,178,.4);color:#0891b2;background:rgba(8,145,178,.05)}
+.ee-filter-pill[data-cat="admiwapos"]:hover{border-color:#0891b2;background:rgba(8,145,178,.12);color:#0e7490}
+.ee-filter-pill[data-cat="admiwapos"].active{background:linear-gradient(135deg,#0891b2,#0d9488);border-color:#0891b2;color:#fff;box-shadow:0 2px 12px rgba(8,145,178,.35)}
+.ee-row[data-cat="admiwapos"] .ee-row-icon{background:linear-gradient(135deg,rgba(6,182,212,.2),rgba(14,165,233,.1))!important;border:1.5px solid rgba(6,182,212,.35)}
+.ee-group-label.admiwapos{background:linear-gradient(90deg,#ecfeff,#f0fdfa,#f8fafc);color:#0891b2;border-top:1px solid #cffafe;border-bottom:1px solid #cffafe;display:flex;align-items:center;gap:10px}
+.ee-group-label.admiwapos .ee-gl-badge{background:linear-gradient(135deg,#0891b2,#0d9488);color:#fff;font-size:9px;font-weight:800;padding:2px 8px;border-radius:12px;letter-spacing:.6px;text-transform:uppercase}
 .ee-row[data-cat="premedicina"] .ee-row-icon{background:linear-gradient(135deg,rgba(5,150,105,.15),rgba(16,185,129,.08))!important}
 .ee-row[data-cat="comprension"] .ee-row-icon{background:linear-gradient(135deg,rgba(217,119,6,.15),rgba(245,158,11,.08))!important}
 .ee-row[data-cat="redaccion"]   .ee-row-icon{background:linear-gradient(135deg,rgba(124,58,237,.15),rgba(139,92,246,.08))!important}
@@ -3231,6 +3237,7 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
           </div>
           <div class="ee-filters" id="eeFilters">
             <button class="ee-filter-pill active" data-cat="all" onclick="eeSetCat('all',this)">🗂 Todos</button>
+            <button class="ee-filter-pill" data-cat="admiwapos" onclick="eeSetCat('admiwapos',this)">🩺 AdmiWapos</button>
             <button class="ee-filter-pill" data-cat="premedicina" onclick="eeSetCat('premedicina',this)">🧬 Premedicina</button>
             <button class="ee-filter-pill" data-cat="comprension" onclick="eeSetCat('comprension',this)">📖 Comprensión Lectora</button>
             <button class="ee-filter-pill" data-cat="redaccion" onclick="eeSetCat('redaccion',this)">✍️ Redacción</button>
@@ -7115,11 +7122,21 @@ async function loadCatalog() {
 // ── Secciones de Premedicina ──
 const EXAM_SECTIONS = [
   {
+    id: 'admiwapos',
+    label: '✨ AdmiWapos — Simuladores Oficiales Premedicina',
+    color: '#0891b2',
+    match: ex => {
+      const t = ((ex.titulo||'')+(ex.materia||'')+(ex.tags||[]).join('')+(ex.path||'')).toLowerCase();
+      return t.includes('admiwapos') || t.includes('admi wapos');
+    }
+  },
+  {
     id: 'premedicina',
-    label: '🧬 Premedicina',
+    label: '🧬 Premedicina General',
     color: '#0d9488',
     match: ex => {
-      const t = ((ex.titulo||'')+(ex.materia||'')+(ex.tags||[]).join('')).toLowerCase();
+      const t = ((ex.titulo||'')+(ex.materia||'')+(ex.tags||[]).join('')+(ex.path||'')).toLowerCase();
+      if (t.includes('admiwapos') || t.includes('admi wapos')) return false;
       return t.includes('premedicina') || t.includes('biolog') || t.includes('ciencias de la salud') || t.includes('anatomia') || t.includes('fisiolog');
     }
   },
@@ -7265,13 +7282,20 @@ let _eeQuery = '';
 
 const EE_CATS = {
   all:        () => true,
-  premedicina: ex => { const t = ((ex.titulo||'')+(ex.materia||'')+(ex.tags||[]).join('')).toLowerCase(); return t.includes('premedicina')||t.includes('biolog')||t.includes('ciencias de la salud')||t.includes('anatomia')||t.includes('fisiolog'); },
+  admiwapos:   ex => {
+    const t = ((ex.titulo||'')+(ex.materia||'')+(ex.tags||[]).join('')+(ex.path||'')).toLowerCase();
+    return t.includes('admiwapos') || t.includes('admi wapos');
+  },
+  premedicina: ex => {
+    const t = ((ex.titulo||'')+(ex.materia||'')+(ex.tags||[]).join('')+(ex.path||'')).toLowerCase();
+    return t.includes('premedicina') || t.includes('biolog') || t.includes('ciencias de la salud') || t.includes('anatomia') || t.includes('fisiolog') || t.includes('admiwapos');
+  },
   comprension: ex => { const t = ((ex.titulo||'')+(ex.materia||'')+(ex.tags||[]).join('')).toLowerCase(); return t.includes('comprens')||t.includes('lectura')||t.includes('lector'); },
   redaccion:   ex => { const t = ((ex.titulo||'')+(ex.materia||'')+(ex.tags||[]).join('')).toLowerCase(); if(t.includes('comprens')||t.includes('lectura')||t.includes('lector'))return false; return t.includes('redac'); },
   matematicas: ex => { const t = ((ex.titulo||'')+(ex.materia||'')+(ex.tags||[]).join('')).toLowerCase(); return t.includes('matem')||t.includes('pensamiento mat')||t.includes('calc')||t.includes('algebra')||t.includes('aritm'); },
   otros:       ex => {
-    const t = ((ex.titulo||'')+(ex.materia||'')+(ex.tags||[]).join('')).toLowerCase();
-    return !(t.includes('premedicina')||t.includes('biolog')||t.includes('ciencias de la salud')||t.includes('anatomia')||t.includes('fisiolog')||t.includes('comprens')||t.includes('lectura')||t.includes('lector')||t.includes('redac')||t.includes('matem')||t.includes('pensamiento mat')||t.includes('calc')||t.includes('algebra')||t.includes('aritm'));
+    const t = ((ex.titulo||'')+(ex.materia||'')+(ex.tags||[]).join('')+(ex.path||'')).toLowerCase();
+    return !(t.includes('premedicina')||t.includes('biolog')||t.includes('ciencias de la salud')||t.includes('anatomia')||t.includes('fisiolog')||t.includes('comprens')||t.includes('lectura')||t.includes('lector')||t.includes('redac')||t.includes('matem')||t.includes('pensamiento mat')||t.includes('calc')||t.includes('algebra')||t.includes('aritm')||t.includes('admiwapos'));
   }
 };
 
@@ -7329,18 +7353,21 @@ function eeRender() {
   let html = '';
   if (!isGrid && _eeCat === 'all') {
     const groups = [
-      { label: '🧬 Premedicina',         fn: EE_CATS.premedicina },
-      { label: '📖 Comprensión Lectora',  fn: EE_CATS.comprension },
-      { label: '✍️ Redacción Indirecta',  fn: EE_CATS.redaccion },
-      { label: '📐 Matemáticas',          fn: EE_CATS.matematicas },
-      { label: '📄 Otros',               fn: EE_CATS.otros },
+      { label: '✨ AdmiWapos — Simuladores Oficiales Premedicina', fn: EE_CATS.admiwapos, isAdmi: true },
+      { label: '🧬 Premedicina General',                           fn: ex => !EE_CATS.admiwapos(ex) && EE_CATS.premedicina(ex) },
+      { label: '📖 Comprensión Lectora',                            fn: EE_CATS.comprension },
+      { label: '✍️ Redacción Indirecta',                           fn: EE_CATS.redaccion },
+      { label: '📐 Matemáticas',                                   fn: EE_CATS.matematicas },
+      { label: '📄 Otros',                                         fn: EE_CATS.otros },
     ];
     const usedIdxs = new Set();
     groups.forEach(g => {
       const items = filtered.filter(({ ex, idx }) => !usedIdxs.has(idx) && g.fn(ex));
       if (!items.length) return;
       items.forEach(({ idx }) => usedIdxs.add(idx));
-      html += `<div class="ee-group-label">${g.label}</div>`;
+      const badge = g.isAdmi ? ' <span class="ee-gl-badge">Especial</span>' : '';
+      const cls = g.isAdmi ? 'ee-group-label admiwapos' : 'ee-group-label';
+      html += `<div class="${cls}"><span>${g.label}</span>${badge}</div>`;
       items.forEach(({ ex, idx }) => { html += eeRowHTML(ex, idx, isAdmin); });
     });
     // Cualquier restante
@@ -7366,8 +7393,9 @@ function eeRowHTML(ex, idx, isAdmin) {
   const diffBadge = (typeof getPersonalDiffBadge === 'function') ? getPersonalDiffBadge(ex.titulo) : '';
 
   // Detect category for color accent
-  const t = ((ex.titulo||'')+(ex.materia||'')+(ex.tags||[]).join('')).toLowerCase();
-  const cat = t.includes('premedicina')||t.includes('biolog')||t.includes('fisiolog') ? 'premedicina'
+  const t = ((ex.titulo||'')+(ex.materia||'')+(ex.tags||[]).join('')+(ex.path||'')).toLowerCase();
+  const cat = (t.includes('admiwapos') || t.includes('admi wapos')) ? 'admiwapos'
+    : t.includes('premedicina')||t.includes('biolog')||t.includes('fisiolog') ? 'premedicina'
     : t.includes('comprens')||t.includes('lectura') ? 'comprension'
     : t.includes('redac') ? 'redaccion'
     : t.includes('matem')||t.includes('calc')||t.includes('algebra') ? 'matematicas'
