@@ -13185,7 +13185,30 @@ window._mergeCatalogWithLocal = function(fbExams) {
   });
 
   const all = [...fbExams, ...localOnly];
-  return all.sort((a, b) => (b.agregado || '').localeCompare(a.agregado || ''));
+  
+  // Función para ordenar volúmenes oficiales AdmiWapos en orden secuencial (Vol. 0, Vol. I, Vol. II... Vol. VIII, etc.)
+  const getVolRank = (titulo) => {
+    const m = (titulo || '').match(/Vol\.?\s*([0-9IVXLCDM]+)/i);
+    if (!m) return 9999;
+    const v = m[1].toUpperCase();
+    const romanMap = {
+      '0': 0, '1': 1, 'I': 1, 'II': 2, 'III': 3, 'IV': 4, 'V': 5,
+      'VI': 6, 'VII': 7, 'VIII': 8, 'IX': 9, 'X': 10,
+      'XI': 11, 'XII': 12, 'XIII': 13, 'XIV': 14, 'XV': 15
+    };
+    return romanMap[v] !== undefined ? romanMap[v] : 999;
+  };
+
+  return all.sort((a, b) => {
+    const isAdmiA = (a.categoria === 'AdmiWapos' || (a.titulo || '').includes('AdmiWapos'));
+    const isAdmiB = (b.categoria === 'AdmiWapos' || (b.titulo || '').includes('AdmiWapos'));
+    if (isAdmiA && isAdmiB) {
+      return getVolRank(a.titulo) - getVolRank(b.titulo);
+    }
+    if (isAdmiA) return -1;
+    if (isAdmiB) return 1;
+    return (b.agregado || '').localeCompare(a.agregado || '');
+  });
 };
 
 // Escuchar cambios en tiempo real → actualiza el catálogo automáticamente para todos
