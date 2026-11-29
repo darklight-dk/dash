@@ -272,6 +272,30 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
   border-radius:8px;font-size:12px;font-weight:700;letter-spacing:.2px;
   box-shadow:0 1px 3px rgba(0,0,0,.1);
 }
+.hero-follow-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#0d9488;border:none;color:#ffffff;
+  font-family:'Sora',sans-serif;font-size:12px;font-weight:700;
+  padding:5px 14px;border-radius:20px;cursor:pointer;transition:all .15s;
+}
+.hero-follow-btn:hover{background:#0f766e;transform:translateY(-1px)}
+.hero-follow-btn.following{
+  background:#f1f5f9;border:1.5px solid #cbd5e1;color:#475569;
+}
+.badge-toggle-chip{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;
+  background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:20px;
+  font-size:11.5px;font-weight:700;color:#475569;cursor:pointer;
+  transition:all .15s;user-select:none;
+}
+.badge-toggle-chip input{margin:0;accent-color:#0d9488;cursor:pointer}
+.badge-toggle-chip.active{
+  background:#f0fdfa;border-color:#0d9488;color:#0f766e;
+}
+.role-archive-solid{
+  background:#1e293b !important;color:#ffffff !important;border:1px solid #334155;
+}
+.role-archive-solid .role-dot{background:#38bdf8 !important}
 .discord-solid-role .role-dot{
   width:7px;height:7px;border-radius:50%;flex-shrink:0;
 }
@@ -320,7 +344,8 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
         </div>
         <div class="hero-meta-row">
           <span class="hero-role" id="heroRole">—</span>
-          <button type="button" onclick="openEditSocials()" class="hero-edit-btn">✏️ Editar perfil y banner</button>
+          <button type="button" id="heroEditBtn" onclick="openEditSocials()" class="hero-edit-btn">✏️ Editar perfil y banner</button>
+          <button type="button" id="heroFollowBtn" onclick="toggleFollowTargetFromPerfil()" class="hero-follow-btn" style="display:none">+ Seguir</button>
         </div>
         <div class="hero-email" id="heroEmail"></div>
       </div>
@@ -412,6 +437,33 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
       <div style="display:flex;gap:10px;margin-top:8px;align-items:center">
         <button type="button" id="pPhotoBtn" onclick="document.getElementById('pPhotoInp').click()" style="background:none;border:none;font-size:11.5px;color:var(--teal);font-weight:700;cursor:pointer;padding:2px 4px">📸 Cambiar foto</button>
         <button type="button" id="pPhotoRemoveBtn" onclick="removePPhoto()" style="background:none;border:none;font-size:11.5px;color:var(--red);font-weight:600;cursor:pointer;padding:2px 4px;display:none">✕ Quitar foto</button>
+      </div>
+    </div>
+
+    <!-- SELECCIÓN DE INSIGNIAS VISIBLES -->
+    <div style="margin-bottom:14px">
+      <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:6px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">🏷️ Insignias visibles en el perfil</label>
+      <div style="display:flex;flex-wrap:wrap;gap:8px" id="pBadgesBox">
+        <label class="badge-toggle-chip active" id="chipBadgeRole">
+          <input type="checkbox" id="chkBadgeRole" checked onchange="toggleBadgeChip(this)"/>
+          <span>🛡️ Rol principal</span>
+        </label>
+        <label class="badge-toggle-chip active" id="chipBadgeStreak">
+          <input type="checkbox" id="chkBadgeStreak" checked onchange="toggleBadgeChip(this)"/>
+          <span>🔥 Racha Activa</span>
+        </label>
+        <label class="badge-toggle-chip active" id="chipBadgeExams">
+          <input type="checkbox" id="chkBadgeExams" checked onchange="toggleBadgeChip(this)"/>
+          <span>📋 Simulacros EXANI</span>
+        </label>
+        <label class="badge-toggle-chip active" id="chipBadgeArchive">
+          <input type="checkbox" id="chkBadgeArchive" checked onchange="toggleBadgeChip(this)"/>
+          <span>📂 Archivo Médico</span>
+        </label>
+        <label class="badge-toggle-chip active" id="chipBadgeFriends">
+          <input type="checkbox" id="chkBadgeFriends" checked onchange="toggleBadgeChip(this)"/>
+          <span>🤝 Comunidad</span>
+        </label>
       </div>
     </div>
 
@@ -536,6 +588,15 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
 <script>
 const FB_URL = 'https://exani-dash-adeff-default-rtdb.firebaseio.com';
 
+function toggleBadgeChip(cb) {
+  const chip = cb.closest('.badge-toggle-chip');
+  if (chip) chip.classList.toggle('active', cb.checked);
+}
+
+let _isViewingOther = false;
+let _targetViewingUser = '';
+let _targetViewingUid = '';
+
 function getFbAuthQuery() {
   const token = localStorage.getItem('exani_fb_token');
   return token ? `?auth=${encodeURIComponent(token)}` : '';
@@ -575,29 +636,94 @@ const ALL_LOGROS = [
 
 async function init() {
   const sess = getSession();
-  if (!sess) { window.location.href = 'index.html'; return; }
+  const params = new URLSearchParams(window.location.search);
+  const targetUser = params.get('u') || params.get('user');
+  const targetUid = params.get('uid');
+  const myUser = (sess && sess.user) || '';
 
-  // Cargar banner desde caché local inmediatamente
-  const socKey = getSocialKey();
+  _isViewingOther = !!(targetUser && (!myUser || myUser.toLowerCase() !== targetUser.toLowerCase()));
+  _targetViewingUser = targetUser || myUser;
+  _targetViewingUid = targetUid || '';
+
+  const activeUser = _isViewingOther ? _targetViewingUser : myUser;
+  if (!activeUser && !sess) { window.location.href = 'index.html'; return; }
+
+  const editBtn = document.getElementById('heroEditBtn');
+  const followBtn = document.getElementById('heroFollowBtn');
+
+  if (_isViewingOther) {
+    if (editBtn) editBtn.style.display = 'none';
+    if (followBtn) {
+      followBtn.style.display = 'inline-flex';
+      const myKey = myUser ? encodeURIComponent(myUser).replace(/[.#$/\[\]]/g, '_') : '';
+      const targetKey = encodeURIComponent(_targetViewingUser).replace(/[.#$/\[\]]/g, '_');
+      let myFollowing = {};
+      try { myFollowing = JSON.parse(localStorage.getItem('userFollowing_' + myKey) || '{}'); } catch {}
+      const isFollowing = !!myFollowing[targetKey] || (_targetViewingUid && !!myFollowing[_targetViewingUid]);
+      followBtn.className = 'hero-follow-btn' + (isFollowing ? ' following' : '');
+      followBtn.textContent = isFollowing ? '✓ Siguiendo' : '+ Seguir';
+    }
+  } else {
+    if (editBtn) editBtn.style.display = 'inline-flex';
+    if (followBtn) followBtn.style.display = 'none';
+  }
+
+  // Cargar datos locales / sociales del usuario activo
+  const activeKey = encodeURIComponent(activeUser).replace(/[.#$/\[\]]/g, '_');
+  let userSoc = {};
   try {
-    const cachedSoc = JSON.parse(localStorage.getItem('userSocials_' + socKey) || '{}');
-    if (cachedSoc.banner && !sess.banner) sess.banner = cachedSoc.banner;
+    userSoc = JSON.parse(
+      localStorage.getItem('userSocials_' + activeKey) ||
+      (_targetViewingUid ? localStorage.getItem('userSocials_' + _targetViewingUid) : null) ||
+      '{}'
+    );
   } catch {}
 
-  renderHero(sess);
+  // Si estamos viendo a otro usuario (o si faltan foto/banner), consultar Firebase userSocials
+  const queryUid = _targetViewingUid || (!_isViewingOther ? ((sess && sess.uid) || localStorage.getItem('exani_fb_uid')) : null);
+  let fbSoc = null;
+  if (queryUid) {
+    try {
+      fbSoc = await fetch(FB_URL + '/userSocials/' + queryUid + '.json').then(r => r.json()).catch(() => null);
+    } catch(e) {}
+  }
+  if (!fbSoc && activeKey) {
+    try {
+      fbSoc = await fetch(FB_URL + '/userSocials/' + activeKey + '.json').then(r => r.json()).catch(() => null);
+    } catch(e) {}
+  }
+  if (fbSoc && typeof fbSoc === 'object') {
+    userSoc = { ...userSoc, ...fbSoc };
+    try { localStorage.setItem('userSocials_' + activeKey, JSON.stringify(userSoc)); } catch {}
+  }
 
-  const safeKey = getSafeKey(sess);
-  const idKey   = sess.googleEmail || sess.user;
-  const pKey    = 'pscores_' + idKey.replace(/[^a-z0-9]/gi,'_');
+  const activeSess = _isViewingOther
+    ? { user: activeUser, role: userSoc.role || 'Aspirante', googlePicture: userSoc.picture || null, banner: userSoc.banner || null }
+    : sess;
+
+  if (!_isViewingOther && userSoc.banner && !activeSess.banner) activeSess.banner = userSoc.banner;
+  if (!_isViewingOther && userSoc.picture && !activeSess.googlePicture) activeSess.googlePicture = userSoc.picture;
+  if (_isViewingOther && userSoc.banner) activeSess.banner = userSoc.banner;
+  if (_isViewingOther && userSoc.picture) activeSess.googlePicture = userSoc.picture;
+
+  renderHero(activeSess);
+  if (_isViewingOther) {
+    renderSocialsUI(userSoc);
+  }
+
+  const safeKey = _isViewingOther ? ('u_' + activeUser.toLowerCase().replace(/[^a-z0-9]/g, '_')) : getSafeKey(activeSess);
+  const idKey   = activeSess.googleEmail || activeSess.user;
   const sKey    = 'streak_'  + idKey.replace(/[^a-z0-9]/gi,'_');
 
   let streakData = { streak:0, lastDay:'' };
   try { streakData = JSON.parse(localStorage.getItem(sKey) || '{}'); } catch {}
 
-  // Leer historial de Firebase
+  // Leer historial de exámenes de Firebase
   const authQ = getFbAuthQuery();
-  const fbHistory = await fetch(FB_URL + '/history/' + safeKey + '.json' + authQ)
-    .then(r => r.json()).catch(() => null);
+  let fbHistory = null;
+  try {
+    fbHistory = await fetch(FB_URL + '/history/' + safeKey + '.json' + authQ).then(r => r.json()).catch(() => null);
+  } catch {}
 
   const entries = [];
   if (fbHistory && typeof fbHistory === 'object') {
@@ -607,7 +733,6 @@ async function init() {
   }
   entries.sort((a,b) => (b.ts||0) - (a.ts||0));
 
-  // Agrupar por examen
   const byExam = {};
   entries.forEach(e => {
     if (!byExam[e.exam]) byExam[e.exam] = [];
@@ -632,62 +757,178 @@ async function init() {
   renderBestList(byExam);
   renderHistList(entries.slice(0,20));
 
-  // Cargar seguidores y seguidos en perfil.html (caché local inmediato + sync Firebase)
+  // Cargar seguidores y seguidos buscando en todas las claves candidatas
+  const candidateKeys = [
+    activeKey,
+    _targetViewingUid,
+    userSoc.accountUser ? encodeURIComponent(userSoc.accountUser).replace(/[.#$/\[\]]/g, '_') : null,
+    'u_' + activeKey,
+    !_isViewingOther ? (activeSess.accountUser ? encodeURIComponent(activeSess.accountUser).replace(/[.#$/\[\]]/g, '_') : null) : null
+  ].filter(Boolean);
+
   let cachedFCount = 0;
   let cachedFgCount = 0;
-  try {
-    const fObj = JSON.parse(localStorage.getItem('userFollowers_' + safeKey) || '{}');
-    cachedFCount = Object.keys(fObj).length;
-  } catch {}
-  try {
-    const fgObj = JSON.parse(localStorage.getItem('userFollowing_' + safeKey) || '{}');
-    cachedFgCount = Object.keys(fgObj).length;
-  } catch {}
+  for (const k of candidateKeys) {
+    try {
+      const fObj = JSON.parse(localStorage.getItem('userFollowers_' + k) || '{}');
+      const count = (typeof fObj === 'number') ? fObj : (typeof fObj === 'object' ? Object.keys(fObj).length : 0);
+      if (count > cachedFCount) cachedFCount = count;
+    } catch {}
+    try {
+      const fgObj = JSON.parse(localStorage.getItem('userFollowing_' + k) || '{}');
+      const count = (typeof fgObj === 'number') ? fgObj : (typeof fgObj === 'object' ? Object.keys(fgObj).length : 0);
+      if (count > cachedFgCount) cachedFgCount = count;
+    } catch {}
+  }
+
   const elF = document.getElementById('pFollowersCount');
   if (elF) elF.textContent = cachedFCount;
   const elFg = document.getElementById('pFollowingCount');
   if (elFg) elFg.textContent = cachedFgCount;
 
-  try {
-    const fAuthQ = getFbAuthQuery();
-    const fRes = await fetch(FB_URL + '/userFollowers/' + safeKey + '.json' + fAuthQ).then(r => r.json()).catch(() => null);
-    if (fRes && typeof fRes === 'object') {
-      const numFollowers = Object.keys(fRes).length;
-      if (elF) elF.textContent = numFollowers;
-      try { localStorage.setItem('userFollowers_' + safeKey, JSON.stringify(fRes)); } catch {}
-    }
-  } catch(e) {}
+  // Consultar en Firebase si hay UID o claves candidatas disponibles
+  if (queryUid) {
+    try {
+      const fRes = await fetch(FB_URL + '/userSocials/' + queryUid + '.json' + authQ).then(r => r.json()).catch(() => null);
+      if (fRes && typeof fRes === 'object') {
+        if (typeof fRes.followersCount === 'number' && fRes.followersCount > cachedFCount) {
+          cachedFCount = fRes.followersCount;
+          if (elF) elF.textContent = cachedFCount;
+        }
+        if (typeof fRes.followingCount === 'number' && fRes.followingCount > cachedFgCount) {
+          cachedFgCount = fRes.followingCount;
+          if (elFg) elFg.textContent = cachedFgCount;
+        }
+      }
+    } catch(e) {}
+  }
 
-  try {
-    const fgAuthQ = getFbAuthQuery();
-    const fgRes = await fetch(FB_URL + '/userFollowing/' + safeKey + '.json' + fgAuthQ).then(r => r.json()).catch(() => null);
-    if (fgRes && typeof fgRes === 'object') {
-      const numFollowing = Object.keys(fgRes).length;
-      if (elFg) elFg.textContent = numFollowing;
-      try { localStorage.setItem('userFollowing_' + safeKey, JSON.stringify(fgRes)); } catch {}
-    }
-  } catch(e) {}
+  for (const k of candidateKeys) {
+    try {
+      const fRes = await fetch(FB_URL + '/userFollowers/' + k + '.json' + authQ).then(r => r.json()).catch(() => null);
+      if (fRes) {
+        const count = (typeof fRes === 'number') ? fRes : (typeof fRes === 'object' ? Object.keys(fRes).length : 0);
+        if (count > cachedFCount) {
+          cachedFCount = count;
+          if (elF) elF.textContent = String(count);
+        }
+      }
+    } catch(e) {}
+    try {
+      const fgRes = await fetch(FB_URL + '/userFollowing/' + k + '.json' + authQ).then(r => r.json()).catch(() => null);
+      if (fgRes) {
+        const count = (typeof fgRes === 'number') ? fgRes : (typeof fgRes === 'object' ? Object.keys(fgRes).length : 0);
+        if (count > cachedFgCount) {
+          cachedFgCount = count;
+          if (elFg) elFg.textContent = String(count);
+        }
+      }
+    } catch(e) {}
+  }
 
-  // Renderizar roles e insignias sólidos (NO transparentes, NO neón)
+  // Renderizar roles e insignias sólidos filtrando según visibleBadges
   const rCont = document.getElementById('pRolesContainer');
   if (rCont) {
+    const vb = userSoc.visibleBadges || { role: true, streak: true, exams: true, archive: true, friends: true };
     let rHTML = '';
-    if (sess.role === 'Administrador') {
-      rHTML += '<span class="discord-solid-role role-admin-solid"><span class="role-dot"></span>Administrador 🛡️</span>';
-    } else {
-      rHTML += `<span class="discord-solid-role role-medic-solid"><span class="role-dot"></span>${sess.role || 'Aspirante Médico'} 🩺</span>`;
+    if (vb.role !== false) {
+      if (activeSess.role === 'Administrador') {
+        rHTML += '<span class="discord-solid-role role-admin-solid"><span class="role-dot"></span>Administrador 🛡️</span>';
+      } else {
+        rHTML += `<span class="discord-solid-role role-medic-solid"><span class="role-dot"></span>${activeSess.role || 'Aspirante Médico'} 🩺</span>`;
+      }
     }
-    if (streak > 0) {
+    if (vb.streak !== false && streak > 0) {
       rHTML += `<span class="discord-solid-role role-streak-solid"><span class="role-dot"></span>Racha Activa (${streak}d) 🔥</span>`;
     }
-    if (bestPct >= 75) {
-      rHTML += '<span class="discord-solid-role role-score-solid"><span class="role-dot"></span>Sobresaliente CENEVAL (>1150) 🏅</span>';
+    if (vb.exams !== false) {
+      rHTML += '<span class="discord-solid-role role-score-solid"><span class="role-dot"></span>Simulacros EXANI 📋</span>';
     }
-    rHTML += '<span class="discord-solid-role role-friends-solid"><span class="role-dot"></span>Comunidad EXANI 👥</span>';
+    if (vb.archive !== false) {
+      rHTML += '<span class="discord-solid-role role-archive-solid"><span class="role-dot"></span>Archivo Médico 📂</span>';
+    }
+    if (vb.friends !== false) {
+      rHTML += '<span class="discord-solid-role role-friends-solid"><span class="role-dot"></span>Comunidad EXANI 👥</span>';
+    }
     rCont.innerHTML = rHTML;
   }
 }
 
+window.toggleFollowTargetFromPerfil = async function() {
+  const mySess = getSession();
+  if (!mySess || !mySess.user) {
+    alert('Debes iniciar sesión para seguir a otros compañeros.');
+    return;
+  }
+  const myKey = encodeURIComponent(mySess.user).replace(/[.#$/\[\]]/g, '_');
+  const targetKey = encodeURIComponent(_targetViewingUser).replace(/[.#$/\[\]]/g, '_');
+  let myFollowing = {};
+  try { myFollowing = JSON.parse(localStorage.getItem('userFollowing_' + myKey) || '{}'); } catch {}
+  const isFollowing = !!myFollowing[targetKey] || (_targetViewingUid && !!myFollowing[_targetViewingUid]);
+  const newState = !isFollowing;
+
+  if (newState) {
+    myFollowing[targetKey] = Date.now();
+    if (_targetViewingUid) myFollowing[_targetViewingUid] = Date.now();
+  } else {
+    delete myFollowing[targetKey];
+    if (_targetViewingUid) delete myFollowing[_targetViewingUid];
+  }
+  localStorage.setItem('userFollowing_' + myKey, JSON.stringify(myFollowing));
+
+  let tFollowers = {};
+  try { tFollowers = JSON.parse(localStorage.getItem('userFollowers_' + targetKey) || '{}'); } catch {}
+  if (newState) {
+    tFollowers[myKey] = Date.now();
+  } else {
+    delete tFollowers[myKey];
+  }
+  localStorage.setItem('userFollowers_' + targetKey, JSON.stringify(tFollowers));
+  if (_targetViewingUid) localStorage.setItem('userFollowers_' + _targetViewingUid, JSON.stringify(tFollowers));
+
+  const btn = document.getElementById('heroFollowBtn');
+  if (btn) {
+    btn.className = 'hero-follow-btn' + (newState ? ' following' : '');
+    btn.textContent = newState ? '✓ Siguiendo' : '+ Seguir';
+  }
+  const countEl = document.getElementById('pFollowersCount');
+  if (countEl) {
+    let cur = parseInt((countEl.textContent || '0').replace(/[^0-9]/g, ''), 10) || 0;
+    countEl.textContent = String(Math.max(0, cur + (newState ? 1 : -1)));
+  }
+
+  // Sincronizar en Firebase REST
+  try {
+    const authQ = getFbAuthQuery();
+    if (authQ) {
+      const ts = Date.now();
+      await fetch(FB_URL + '/userFollowers/' + targetKey + '/' + myKey + '.json' + authQ, {
+        method: newState ? 'PUT' : 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: newState ? JSON.stringify(ts) : undefined
+      }).catch(() => {});
+      if (_targetViewingUid) {
+        await fetch(FB_URL + '/userFollowers/' + _targetViewingUid + '/' + myKey + '.json' + authQ, {
+          method: newState ? 'PUT' : 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: newState ? JSON.stringify(ts) : undefined
+        }).catch(() => {});
+      }
+      await fetch(FB_URL + '/userFollowing/' + myKey + '/' + targetKey + '.json' + authQ, {
+        method: newState ? 'PUT' : 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: newState ? JSON.stringify(ts) : undefined
+      }).catch(() => {});
+      if (_targetViewingUid) {
+        await fetch(FB_URL + '/userFollowing/' + myKey + '/' + _targetViewingUid + '.json' + authQ, {
+          method: newState ? 'PUT' : 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: newState ? JSON.stringify(ts) : undefined
+        }).catch(() => {});
+      }
+    }
+  } catch(e) {}
+};
 function renderHero(sess) {
   const roleEmoji = { 'Administrador':'⚙️','Moderador':'🛡️','Profesor':'📖','Estudiante':'🎓','Aspirante':'🌱' };
   const hName = document.getElementById('heroName');
@@ -894,6 +1135,7 @@ function getSocialKey() {
 }
 
 async function loadSocials() {
+  if (_isViewingOther) return;
   const safeKey = getSocialKey();
   let data = {};
   try {
@@ -1152,6 +1394,22 @@ function openEditSocials() {
     if (nameEl) { nameEl.disabled = true; nameEl.style.opacity = '0.65'; nameEl.style.cursor = 'not-allowed'; }
   }
 
+  const vb = data.visibleBadges || { role: true, streak: true, exams: true, archive: true, friends: true };
+  const bList = [
+    { id: 'chkBadgeRole', key: 'role' },
+    { id: 'chkBadgeStreak', key: 'streak' },
+    { id: 'chkBadgeExams', key: 'exams' },
+    { id: 'chkBadgeArchive', key: 'archive' },
+    { id: 'chkBadgeFriends', key: 'friends' }
+  ];
+  bList.forEach(item => {
+    const el = document.getElementById(item.id);
+    if (el) {
+      el.checked = vb[item.key] !== false;
+      toggleBadgeChip(el);
+    }
+  });
+
   _renderPPhotoPreview(_stagedPPhoto, _origPName);
 
   const modal = document.getElementById('pSocialOverlay');
@@ -1228,7 +1486,14 @@ async function saveEditSocials() {
     name: sess.user,
     accountUser: sess.accountUser || _origPName,
     picture: sess.googlePicture,
-    banner: sess.banner || null
+    banner: sess.banner || null,
+    visibleBadges: {
+      role: document.getElementById('chkBadgeRole') ? document.getElementById('chkBadgeRole').checked : true,
+      streak: document.getElementById('chkBadgeStreak') ? document.getElementById('chkBadgeStreak').checked : true,
+      exams: document.getElementById('chkBadgeExams') ? document.getElementById('chkBadgeExams').checked : true,
+      archive: document.getElementById('chkBadgeArchive') ? document.getElementById('chkBadgeArchive').checked : true,
+      friends: document.getElementById('chkBadgeFriends') ? document.getElementById('chkBadgeFriends').checked : true
+    }
   };
   if (updatedTs) payload.lastProfileUpdate = updatedTs;
 

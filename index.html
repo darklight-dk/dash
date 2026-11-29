@@ -278,6 +278,27 @@ button,input{font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer}
   background:#065f46 !important;color:#ffffff !important;border:1px solid #047857;
 }
 .pview-role-tag.tag-score .role-dot{background:#6ee7b7 !important}
+.badge-toggle-chip{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;
+  background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:20px;
+  font-size:11.5px;font-weight:700;color:#475569;cursor:pointer;
+  transition:all .15s;user-select:none;
+}
+.badge-toggle-chip input{margin:0;accent-color:#0d9488;cursor:pointer}
+.badge-toggle-chip.active{
+  background:#f0fdfa;border-color:#0d9488;color:#0f766e;
+}
+.pview-role-tag.tag-archive{
+  background:#1e293b !important;color:#ffffff !important;border:1px solid #334155;
+}
+.pview-role-tag.tag-archive .role-dot{background:#38bdf8 !important}
+.pview-full-btn{
+  background:#f1f5f9;border:1.5px solid #cbd5e1;color:#334155;
+  border-radius:20px;padding:6px 14px;font-size:12px;font-weight:700;
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  transition:all .15s;
+}
+.pview-full-btn:hover{background:#e2e8f0;transform:translateY(-1px)}
 .pview-role-tag.tag-friends{
   background:#581c87 !important;color:#ffffff !important;border:1px solid #7e22ce;
 }
@@ -12781,7 +12802,7 @@ function appendChatMsg(msg, key) {
   const replyBtn = key ? `<button class="chat-reply-btn" onclick="setReply('${key}','${escapeHTML(msg.name||'')}','${escapeHTML((msg.text||'foto').slice(0,60))}')" title="Responder"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg></button>` : '';
 
   wrap.innerHTML = `
-    <div class="chat-msg-header" style="cursor:pointer" onclick="openProfileView('${escapeHTML(msg.name||'')}','${escapeHTML(msg.role||'')}','${escapeHTML(msg.picture||'')}','${escapeHTML(msg.uid||'')}')">
+    <div class="chat-msg-header" style="cursor:pointer" onclick="openProfileView('${escapeHTML(msg.name||'')}','${escapeHTML(msg.role||'')}','${escapeHTML(msg.picture||'')}','${escapeHTML(msg.uid||'')}','${escapeHTML(msg.accountUser||'')}')">
       ${!isMine ? avatarHTML : ''}
       <span class="${nameClass}" ${nameStyle}>${escapeHTML(msg.name || 'Anónimo')}${badge}</span>
       ${isMine ? avatarHTML : ''}
@@ -13398,6 +13419,8 @@ window.updateProfileUI = function() {
 // ── Perfil: ver usuario estilo Discord (Seguidores, Amigos y Roles Sólidos) ──
 let _currentViewingUser = '';
 let _currentViewingKey  = '';
+let _currentViewingAccount = '';
+let _currentViewingUid  = '';
 let _currentFollowersCount = 0;
 let _currentFollowingCount = 0;
 
@@ -13462,9 +13485,21 @@ window.toggleFollowTargetUser = async function() {
       const ts = Date.now();
       await set(followerRef, ts);
       await set(followingRef, ts);
+      if (_currentViewingUid) {
+        await set(ref(db, `userFollowers/${_currentViewingUid}/${myKey}`), ts).catch(() => {});
+      }
+      if (_currentViewingAccount && _toSafeKey(_currentViewingAccount) !== targetKey) {
+        await set(ref(db, `userFollowers/${_toSafeKey(_currentViewingAccount)}/${myKey}`), ts).catch(() => {});
+      }
     } else {
       await set(followerRef, null);
       await set(followingRef, null);
+      if (_currentViewingUid) {
+        await set(ref(db, `userFollowers/${_currentViewingUid}/${myKey}`), null).catch(() => {});
+      }
+      if (_currentViewingAccount && _toSafeKey(_currentViewingAccount) !== targetKey) {
+        await set(ref(db, `userFollowers/${_toSafeKey(_currentViewingAccount)}/${myKey}`), null).catch(() => {});
+      }
     }
   } catch(e) {
     console.warn('Firebase follow error:', e);
@@ -13496,7 +13531,7 @@ async function _updateMutualFriendsBadge(targetKey, myKey, myFollowsTarget) {
   } catch(e) {}
 }
 
-window.openProfileView = async function(username, role, picture, targetUid) {
+window.openProfileView = async function(username, role, picture, targetUid, accountUser) {
   const overlay = document.getElementById('pviewOverlay');
   const avatarEl = document.getElementById('pviewAvatar');
   const nameEl   = document.getElementById('pviewName');
@@ -13513,18 +13548,30 @@ window.openProfileView = async function(username, role, picture, targetUid) {
 
   _currentViewingUser = username;
   _currentViewingKey  = _toSafeKey(username);
+  _currentViewingAccount = accountUser || '';
 
   const myUser = (window.S && window.S.user) || '';
   const myKey  = _toSafeKey(myUser);
-  const isSelf = myUser && (myUser.toLowerCase() === (username || '').toLowerCase());
+  const isSelf = myUser && (
+    myUser.toLowerCase() === (username || '').toLowerCase() ||
+    (accountUser && myUser.toLowerCase() === accountUser.toLowerCase()) ||
+    (window.S?.accountUser && (window.S.accountUser.toLowerCase() === (username||'').toLowerCase() || (accountUser && window.S.accountUser.toLowerCase() === accountUser.toLowerCase())))
+  );
   const isAdmin = role === 'Administrador' || (isSelf && window.S?.role === 'Administrador');
   const effectiveUid = targetUid || (isSelf ? ((window._fbCurrentUser && window._fbCurrentUser.uid) || localStorage.getItem('exani_fb_uid')) : (window._uidByUser ? window._uidByUser[username] : null));
+  _currentViewingUid = effectiveUid || '';
 
-  // Nombre
+  // Nombre (clic abre el perfil completo)
   nameEl.className = 'pview-uname' + (isAdmin ? ' is-admin' : '');
+  nameEl.style.cursor = 'pointer';
+  nameEl.title = 'Clic para ver perfil completo';
+  nameEl.onclick = () => {
+    overlay.classList.remove('show');
+    window.location.href = `perfil.html?u=${encodeURIComponent(username)}${effectiveUid ? `&uid=${encodeURIComponent(effectiveUid)}` : ''}`;
+  };
   nameEl.innerHTML = escapeHTML(username) + (isAdmin
     ? ' <span class="pview-verified-badge" title="Administrador verificado">✓</span>'
-    : '');
+    : '') + ' <span style="font-size:11px;opacity:0.6;font-weight:400;margin-left:4px" title="Ver perfil completo">↗</span>';
 
   // Leer sesión de localStorage
   let sess = {};
@@ -13535,6 +13582,8 @@ window.openProfileView = async function(username, role, picture, targetUid) {
   try {
     cachedSocials = JSON.parse(
       localStorage.getItem('userSocials_' + _currentViewingKey) ||
+      (accountUser ? localStorage.getItem('userSocials_' + _toSafeKey(accountUser)) : null) ||
+      (effectiveUid ? localStorage.getItem('userSocials_' + effectiveUid) : null) ||
       (isSelf ? (localStorage.getItem('userSocials_' + myKey) || localStorage.getItem('userSocials_' + _toSafeKey(window.S?.googleEmail))) : null) ||
       '{}'
     );
@@ -13545,7 +13594,7 @@ window.openProfileView = async function(username, role, picture, targetUid) {
     if (!cachedSocials.picture) cachedSocials.picture = (window.S && window.S.googlePicture) || sess.googlePicture || null;
   }
 
-  // Foto / Avatar (soporta tanto URLs web como imágenes base64 locales o por UID)
+  // Foto / Avatar
   const photoToUse = (isSelf && (window.S?.googlePicture || sess.googlePicture))
     ? (window.S?.googlePicture || sess.googlePicture)
     : (picture || cachedSocials.picture || (effectiveUid && _userPicCache[effectiveUid]) || _userPicCache[username] || null);
@@ -13578,51 +13627,84 @@ window.openProfileView = async function(username, role, picture, targetUid) {
     }
   }
 
-  // Botón de acción
+  // Botón de acción y botón Ver perfil completo
+  const fullProfileUrl = `perfil.html?u=${encodeURIComponent(username)}${effectiveUid ? `&uid=${encodeURIComponent(effectiveUid)}` : ''}`;
   if (actionRow) {
+    actionRow.style.display = 'flex';
+    actionRow.style.gap = '8px';
+    actionRow.style.flexWrap = 'wrap';
+    let btnsHTML = '';
     if (isSelf) {
-      actionRow.style.display = 'flex';
-      actionRow.innerHTML = `<button type="button" class="pview-follow-btn" style="background:#0d9488;border-color:#0d9488;color:#fff;cursor:pointer" onclick="document.getElementById('pviewOverlay').classList.remove('show'); window.location.href='perfil.html';">✏️ Editar mi perfil y banner</button>`;
+      btnsHTML += `<button type="button" class="pview-follow-btn" style="background:#0d9488;border-color:#0d9488;color:#fff;cursor:pointer" onclick="document.getElementById('pviewOverlay').classList.remove('show'); window.location.href='perfil.html';">✏️ Editar perfil y banner</button>`;
+      btnsHTML += `<button type="button" class="pview-full-btn" onclick="document.getElementById('pviewOverlay').classList.remove('show'); window.location.href='perfil.html';">👤 Ver perfil completo</button>`;
     } else {
-      actionRow.style.display = 'flex';
       let myFollowing = {};
       try { myFollowing = JSON.parse(localStorage.getItem('userFollowing_' + myKey) || '{}'); } catch {}
-      const isFollowing = !!myFollowing[_currentViewingKey];
-      actionRow.innerHTML = `<button class="pview-follow-btn ${isFollowing ? 'following' : ''}" id="pviewFollowBtn" onclick="toggleFollowTargetUser()" title="${isFollowing ? 'Clic para dejar de seguir' : 'Seguir a este compañero'}">${isFollowing ? '✓ Siguiendo' : '+ Seguir'}</button>`;
+      const isFollowing = !!myFollowing[_currentViewingKey] || (accountUser && !!myFollowing[_toSafeKey(accountUser)]) || (effectiveUid && !!myFollowing[effectiveUid]);
+      btnsHTML += `<button class="pview-follow-btn ${isFollowing ? 'following' : ''}" id="pviewFollowBtn" onclick="toggleFollowTargetUser()" title="${isFollowing ? 'Clic para dejar de seguir' : 'Seguir a este compañero'}">${isFollowing ? '✓ Siguiendo' : '+ Seguir'}</button>`;
+      btnsHTML += `<button type="button" class="pview-full-btn" onclick="document.getElementById('pviewOverlay').classList.remove('show'); window.location.href='${fullProfileUrl}';">👤 Ver perfil completo</button>`;
     }
+    actionRow.innerHTML = btnsHTML;
   }
 
-  // Contadores iniciales
+  // Contadores iniciales: buscar en todas las variantes posibles de clave (gamertag actual, original, uid)
+  const candidateKeys = [
+    _currentViewingKey,
+    accountUser ? _toSafeKey(accountUser) : null,
+    effectiveUid,
+    isSelf ? myKey : null,
+    isSelf ? _toSafeKey(window.S?.accountUser) : null,
+    isSelf ? _toSafeKey(window.S?.googleEmail) : null,
+    'u_' + _currentViewingKey,
+    accountUser ? ('u_' + _toSafeKey(accountUser)) : null
+  ].filter(Boolean);
+
   let cachedFCount = 0;
   let cachedFgCount = 0;
-  try {
-    const fObj = JSON.parse(localStorage.getItem('userFollowers_' + _currentViewingKey) || '{}');
-    cachedFCount = Object.keys(fObj).length;
-  } catch {}
-  try {
-    const fgObj = JSON.parse(localStorage.getItem('userFollowing_' + _currentViewingKey) || '{}');
-    cachedFgCount = Object.keys(fgObj).length;
-  } catch {}
+  for (const k of candidateKeys) {
+    try {
+      const fObj = JSON.parse(localStorage.getItem('userFollowers_' + k) || '{}');
+      const count = (typeof fObj === 'number') ? fObj : (typeof fObj === 'object' ? Object.keys(fObj).length : 0);
+      if (count > cachedFCount) cachedFCount = count;
+    } catch {}
+    try {
+      const fgObj = JSON.parse(localStorage.getItem('userFollowing_' + k) || '{}');
+      const count = (typeof fgObj === 'number') ? fgObj : (typeof fgObj === 'object' ? Object.keys(fgObj).length : 0);
+      if (count > cachedFgCount) cachedFgCount = count;
+    } catch {}
+  }
 
   _currentFollowersCount = cachedFCount;
   _currentFollowingCount = cachedFgCount;
   if (followersCountEl) followersCountEl.textContent = String(cachedFCount);
   if (followingCountEl) followingCountEl.textContent = String(cachedFgCount);
 
-  // Insignias y Roles sólidos
-  if (rolesContainer) {
+  // Insignias y Roles sólidos según visibleBadges
+  function renderRoles(badgesConf) {
+    if (!rolesContainer) return;
+    const vb = badgesConf || { role: true, streak: true, exams: true, archive: true, friends: true };
     let rolesHTML = '';
-    if (isAdmin) {
-      rolesHTML += '<span class="pview-role-tag tag-admin"><span class="role-dot"></span>Administrador 🛡️</span>';
-    } else {
-      rolesHTML += `<span class="pview-role-tag tag-medic"><span class="role-dot"></span>${escapeHTML(role || (isSelf && window.S?.role) || 'Aspirante Médico')} 🩺</span>`;
+    if (vb.role !== false) {
+      if (isAdmin) {
+        rolesHTML += '<span class="pview-role-tag tag-admin"><span class="role-dot"></span>Administrador 🛡️</span>';
+      } else {
+        rolesHTML += `<span class="pview-role-tag tag-medic"><span class="role-dot"></span>${escapeHTML(role || (isSelf && window.S?.role) || 'Aspirante Médico')} 🩺</span>`;
+      }
     }
-    rolesHTML += '<span class="pview-role-tag tag-streak"><span class="role-dot"></span>Racha Activa 🔥</span>';
-    rolesHTML += '<span class="pview-role-tag tag-score"><span class="role-dot"></span>Simulacros EXANI 📋</span>';
+    if (vb.streak !== false) {
+      rolesHTML += '<span class="pview-role-tag tag-streak"><span class="role-dot"></span>Racha Activa 🔥</span>';
+    }
+    if (vb.exams !== false) {
+      rolesHTML += '<span class="pview-role-tag tag-score"><span class="role-dot"></span>Simulacros EXANI 📋</span>';
+    }
+    if (vb.archive !== false) {
+      rolesHTML += '<span class="pview-role-tag tag-archive"><span class="role-dot"></span>Archivo Médico 📂</span>';
+    }
     rolesContainer.innerHTML = rolesHTML;
   }
+  renderRoles(cachedSocials.visibleBadges);
 
-  // Renderizar descripción y redes sociales desde caché de inmediato
+  // Renderizar descripción y redes sociales
   function renderSocialLinks(soc) {
     if (soc.desc && descEl && descCard) {
       descEl.textContent = '"' + soc.desc + '"';
@@ -13659,39 +13741,6 @@ window.openProfileView = async function(username, role, picture, targetUid) {
 
   // Sincronizar en tiempo real desde Firebase
   try {
-    // 1. Seguidores
-    onValue(ref(db, `userFollowers/${_currentViewingKey}`), (snap) => {
-      const followersData = snap.exists() ? snap.val() : {};
-      const numFollowers = Object.keys(followersData).length;
-      if (numFollowers > 0 || !cachedFCount) {
-        _currentFollowersCount = numFollowers;
-        if (followersCountEl) followersCountEl.textContent = String(numFollowers);
-        try { localStorage.setItem('userFollowers_' + _currentViewingKey, JSON.stringify(followersData)); } catch {}
-      }
-    }, { onlyOnce: true });
-
-    // 2. Siguiendo
-    onValue(ref(db, `userFollowing/${_currentViewingKey}`), (snap) => {
-      const followingData = snap.exists() ? snap.val() : {};
-      const numFollowing = Object.keys(followingData).length;
-      if (numFollowing > 0 || !cachedFgCount) {
-        _currentFollowingCount = numFollowing;
-        if (followingCountEl) followingCountEl.textContent = String(numFollowing);
-        try { localStorage.setItem('userFollowing_' + _currentViewingKey, JSON.stringify(followingData)); } catch {}
-      }
-      if (!isSelf && myKey && followingData[myKey]) {
-        let myFollowing = {};
-        try { myFollowing = JSON.parse(localStorage.getItem('userFollowing_' + myKey) || '{}'); } catch {}
-        if (myFollowing[_currentViewingKey] && rolesContainer && !rolesContainer.querySelector('.tag-friends')) {
-          const badge = document.createElement('span');
-          badge.className = 'pview-role-tag tag-friends';
-          badge.innerHTML = '<span class="role-dot"></span>Amigos de estudio 🤝';
-          rolesContainer.appendChild(badge);
-        }
-      }
-    }, { onlyOnce: true });
-
-    // 3. Socials + descripción + banner de Firebase (consultar por UID si está disponible, o por username)
     const queryPath = effectiveUid ? ('userSocials/' + effectiveUid) : ('userSocials/' + _currentViewingKey);
     const snap = await new Promise(res => {
       onValue(ref(db, queryPath), res, { onlyOnce: true });
@@ -13701,14 +13750,53 @@ window.openProfileView = async function(username, role, picture, targetUid) {
 
     if (snap.exists()) {
       try { localStorage.setItem('userSocials_' + _currentViewingKey, JSON.stringify(mergedSocials)); } catch {}
+      if (effectiveUid) {
+        try { localStorage.setItem('userSocials_' + effectiveUid, JSON.stringify(mergedSocials)); } catch {}
+      }
+      if (typeof fbSocials.followersCount === 'number' && fbSocials.followersCount > _currentFollowersCount) {
+        _currentFollowersCount = fbSocials.followersCount;
+        if (followersCountEl) followersCountEl.textContent = String(fbSocials.followersCount);
+      }
+      if (typeof fbSocials.followingCount === 'number' && fbSocials.followingCount > _currentFollowingCount) {
+        _currentFollowingCount = fbSocials.followingCount;
+        if (followingCountEl) followingCountEl.textContent = String(fbSocials.followingCount);
+      }
     }
 
-    // Si es mi propio perfil, sincronizar a Firebase bajo mi UID
+    // Consultar seguidores en tiempo real desde Firebase (para usuarios externos)
+    for (const ck of candidateKeys) {
+      try {
+        const fSnap = await new Promise(res => {
+          onValue(ref(db, 'userFollowers/' + ck), res, { onlyOnce: true });
+        });
+        if (fSnap && fSnap.exists()) {
+          const val = fSnap.val();
+          const count = typeof val === 'number' ? val : (typeof val === 'object' && val !== null ? Object.keys(val).length : 0);
+          if (count > _currentFollowersCount) {
+            _currentFollowersCount = count;
+            if (followersCountEl) followersCountEl.textContent = String(count);
+          }
+        }
+      } catch(e) {}
+      try {
+        const fgSnap = await new Promise(res => {
+          onValue(ref(db, 'userFollowing/' + ck), res, { onlyOnce: true });
+        });
+        if (fgSnap && fgSnap.exists()) {
+          const val = fgSnap.val();
+          const count = typeof val === 'number' ? val : (typeof val === 'object' && val !== null ? Object.keys(val).length : 0);
+          if (count > _currentFollowingCount) {
+            _currentFollowingCount = count;
+            if (followingCountEl) followingCountEl.textContent = String(count);
+          }
+        }
+      } catch(e) {}
+    }
+
     if (isSelf) {
       window._syncMySocialsToFirebase();
     }
 
-    // Actualizar Banner
     if (bannerEl) {
       const finalBanner = (isSelf && (window.S?.banner || sess.banner)) || mergedSocials.banner || null;
       if (finalBanner) {
@@ -13718,7 +13806,6 @@ window.openProfileView = async function(username, role, picture, targetUid) {
       }
     }
 
-    // Actualizar Foto
     const finalPhoto = (isSelf && (window.S?.googlePicture || sess.googlePicture)) || mergedSocials.picture || photoToUse;
     if (finalPhoto) {
       avatarEl.innerHTML = `<img src="${finalPhoto}" alt="${username}" onerror="this.parentNode.textContent='${(username||'?').slice(0,2).toUpperCase()}'">`;
@@ -13726,6 +13813,7 @@ window.openProfileView = async function(username, role, picture, targetUid) {
       if (effectiveUid) _userPicCache[effectiveUid] = finalPhoto;
     }
 
+    renderRoles(mergedSocials.visibleBadges);
     renderSocialLinks(mergedSocials);
   } catch(e) {
     console.warn('Profile view load warning:', e);
@@ -13778,6 +13866,11 @@ window.removeMypBanner = function() {
   if (box) box.style.backgroundImage = 'linear-gradient(135deg,#0f172a,#0d9488)';
   if (rem) rem.style.display = 'none';
 };
+
+function toggleMypBadgeChip(cb) {
+  const chip = cb.closest('.badge-toggle-chip');
+  if (chip) chip.classList.toggle('active', cb.checked);
+}
 
 function _getUserStorageKey() {
   const u = (window.S && (window.S.user || window.S.googleEmail)) || 'default_user';
@@ -13906,6 +13999,22 @@ window.openMyProfile = async function() {
     }
     if (nameEl) { nameEl.disabled = true; nameEl.style.opacity = '0.65'; nameEl.style.cursor = 'not-allowed'; }
   }
+
+  const vb = cached.visibleBadges || { role: true, streak: true, exams: true, archive: true, friends: true };
+  const bList = [
+    { id: 'chkMypRole', key: 'role' },
+    { id: 'chkMypStreak', key: 'streak' },
+    { id: 'chkMypExams', key: 'exams' },
+    { id: 'chkMypArchive', key: 'archive' },
+    { id: 'chkMypFriends', key: 'friends' }
+  ];
+  bList.forEach(item => {
+    const el = document.getElementById(item.id);
+    if (el) {
+      el.checked = vb[item.key] !== false;
+      toggleMypBadgeChip(el);
+    }
+  });
 
   _renderMypAvatarPreview(_stagedPhoto, _origName);
   overlay.classList.add('show');
@@ -14079,7 +14188,14 @@ window.saveMyProfile = async function() {
     name: window.S.user,
     accountUser: window.S.accountUser || _origName,
     picture: window.S.googlePicture,
-    banner: window.S.banner || null
+    banner: window.S.banner || null,
+    visibleBadges: {
+      role: document.getElementById('chkMypRole') ? document.getElementById('chkMypRole').checked : true,
+      streak: document.getElementById('chkMypStreak') ? document.getElementById('chkMypStreak').checked : true,
+      exams: document.getElementById('chkMypExams') ? document.getElementById('chkMypExams').checked : true,
+      archive: document.getElementById('chkMypArchive') ? document.getElementById('chkMypArchive').checked : true,
+      friends: document.getElementById('chkMypFriends') ? document.getElementById('chkMypFriends').checked : true
+    }
   };
   if (updatedTs) payload.lastProfileUpdate = updatedTs;
 
@@ -14092,7 +14208,11 @@ window.saveMyProfile = async function() {
   try {
     if (window._fbDB) {
       const { db: _db, ref: _ref, update: _update } = window._fbDB;
-      await _update(_ref(_db, 'userSocials/' + key), payload);
+      const uid = (window._fbCurrentUser && window._fbCurrentUser.uid) || localStorage.getItem('exani_fb_uid');
+      if (uid) {
+        await _update(_ref(_db, 'userSocials/' + uid), payload);
+      }
+      await _update(_ref(_db, 'userSocials/' + key), payload).catch(() => {});
     }
   } catch(e) {
     console.warn('Firebase social save warning:', e);
@@ -14994,6 +15114,31 @@ window._enterDash = function(user, role, picture, email) {
     <div class="myp-field">
       <label class="myp-label">📝 Descripción</label>
       <input class="myp-inp" id="mypDesc" placeholder="Cuéntanos algo sobre ti…" maxlength="120" type="text"/>
+    </div>
+    <div class="myp-field" style="margin-bottom:16px">
+      <label class="myp-label">🏷️ Insignias visibles en tu perfil</label>
+      <div style="display:flex;flex-wrap:wrap;gap:8px" id="mypBadgesBox">
+        <label class="badge-toggle-chip active" id="chipMypRole">
+          <input type="checkbox" id="chkMypRole" checked onchange="toggleMypBadgeChip(this)"/>
+          <span>🛡️ Rol principal</span>
+        </label>
+        <label class="badge-toggle-chip active" id="chipMypStreak">
+          <input type="checkbox" id="chkMypStreak" checked onchange="toggleMypBadgeChip(this)"/>
+          <span>🔥 Racha Activa</span>
+        </label>
+        <label class="badge-toggle-chip active" id="chipMypExams">
+          <input type="checkbox" id="chkMypExams" checked onchange="toggleMypBadgeChip(this)"/>
+          <span>📋 Simulacros EXANI</span>
+        </label>
+        <label class="badge-toggle-chip active" id="chipMypArchive">
+          <input type="checkbox" id="chkMypArchive" checked onchange="toggleMypBadgeChip(this)"/>
+          <span>📂 Archivo Médico</span>
+        </label>
+        <label class="badge-toggle-chip active" id="chipMypFriends">
+          <input type="checkbox" id="chkMypFriends" checked onchange="toggleMypBadgeChip(this)"/>
+          <span>🤝 Comunidad</span>
+        </label>
+      </div>
     </div>
     <div class="myp-field">
       <label class="myp-label">
