@@ -12807,7 +12807,7 @@ function appendChatMsg(msg, key) {
   } else if (msg.gifUrl) {
     bodyHTML = `<img class="chat-msg-image" src="${msg.gifUrl}" alt="GIF" style="max-width:180px"/>`;
   } else {
-    bodyHTML = highlightMentions(escapeHTML(filterProfanity(msg.text || '')));
+    bodyHTML = `<span class="chat-msg-text-content" data-raw-text="${escapeHTML(msg.text || '')}">${highlightMentions(escapeHTML(filterProfanity(msg.text || '')))}</span>`;
   }
 
   // Reply button — siempre visible
@@ -12960,7 +12960,7 @@ function escapeHTML(str) {
 }
 
 // ── Filtro de groserías ──
-let profanityFilterOn = false;
+let profanityFilterOn = localStorage.getItem('chat_profanity_filter') !== 'false';
 const PALABROTAS = [
   'puto','puta','putos','putas','verga','vergas','vergon','vergona',
   'chinga','chingada','chingadas','chingado','chingados','chingarse',
@@ -12973,7 +12973,7 @@ const PALABROTAS = [
   'ojete','ojetes','naco','naca','nacos','nacas','putilla','coño',
 ];
 function filterProfanity(text) {
-  if (!profanityFilterOn) return text;
+  if (!profanityFilterOn || !text) return text;
   let r = text;
   PALABROTAS.forEach(w => {
     const re = new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi');
@@ -12982,18 +12982,32 @@ function filterProfanity(text) {
   return r;
 }
 
+function reapplyProfanityFilterToChat() {
+  const spans = document.querySelectorAll('.chat-msg-text-content[data-raw-text]');
+  spans.forEach(span => {
+    const raw = span.getAttribute('data-raw-text') || '';
+    span.innerHTML = highlightMentions(escapeHTML(filterProfanity(raw)));
+  });
+}
+
 // Escuchar estado del filtro desde Firebase (sync para todos)
 onValue(ref(db, 'chat/settings/profanityFilter'), snap => {
-  profanityFilterOn = snap.exists() ? !!snap.val() : false;
+  profanityFilterOn = snap.exists() ? !!snap.val() : true;
+  try { localStorage.setItem('chat_profanity_filter', profanityFilterOn ? 'true' : 'false'); } catch {}
   const pill  = document.getElementById('filterPill');
   const label = document.getElementById('filterLabel');
   if (pill)  pill.classList.toggle('on', profanityFilterOn);
   if (label) label.textContent = profanityFilterOn ? 'Groserías: ON' : 'Groserías: OFF';
+  reapplyProfanityFilterToChat();
 });
 
 window.toggleProfanityFilter = function() {
   if (S.role !== 'Administrador' && S.role !== 'Moderador') return;
-  set(ref(db, 'chat/settings/profanityFilter'), !profanityFilterOn);
+  const nextVal = !profanityFilterOn;
+  set(ref(db, 'chat/settings/profanityFilter'), nextVal);
+  profanityFilterOn = nextVal;
+  try { localStorage.setItem('chat_profanity_filter', nextVal ? 'true' : 'false'); } catch {}
+  reapplyProfanityFilterToChat();
 };
 
 window.clearChatMessages = async function() {
@@ -15097,21 +15111,10 @@ window._enterDash = function(user, role, picture, email) {
       <button class="pview-close" onclick="document.getElementById('pviewOverlay').classList.remove('show')">✕</button>
     </div>
     <div class="pview-modal-body">
-      <!-- Fila superior: Izquierda (Nombre y Seguidores) | Derecha (Avatar montado sobre banner) -->
+      <!-- Fila superior: Izquierda (Nombre) | Derecha (Avatar montado sobre banner) -->
       <div class="pview-header-row">
         <div class="pview-header-left">
           <div class="pview-uname" id="pviewName">—</div>
-          <div class="pview-stats-left">
-            <div class="pview-stat-chip">
-              <span class="pview-stat-num" id="pviewFollowersCount">0</span>
-              <span class="pview-stat-lbl">Seguidores</span>
-            </div>
-            <span style="color:#cbd5e1">•</span>
-            <div class="pview-stat-chip">
-              <span class="pview-stat-num" id="pviewFollowingCount">0</span>
-              <span class="pview-stat-lbl">Siguiendo</span>
-            </div>
-          </div>
         </div>
         <div class="pview-header-right">
           <div class="pview-avatar-wrap" id="pviewAvatar">?</div>
