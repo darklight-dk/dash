@@ -367,11 +367,11 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
   </div>
   <div class="stat-box">
     <div class="stat-val" id="statAvg">—</div>
-    <div class="stat-lbl">Promedio</div>
+    <div class="stat-lbl">Promedio CENEVAL</div>
   </div>
   <div class="stat-box">
     <div class="stat-val" id="statBest">—</div>
-    <div class="stat-lbl">Mejor</div>
+    <div class="stat-lbl">Mejor CENEVAL</div>
   </div>
   <div class="stat-box">
     <div class="stat-val" id="statStreak">—</div>
@@ -718,6 +718,23 @@ async function init() {
   let streakData = { streak:0, lastDay:'' };
   try { streakData = JSON.parse(localStorage.getItem(sKey) || '{}'); } catch {}
 
+  // Consultar racha en Firebase si no está en local o es otro usuario
+  if (_isViewingOther || !streakData.streak) {
+    if (fbSoc && typeof fbSoc.streak === 'number' && fbSoc.streak > 0) {
+      streakData.streak = fbSoc.streak;
+      if (fbSoc.streakLastDay) streakData.lastDay = fbSoc.streakLastDay;
+    }
+    const streakKeys = [_targetViewingUid, activeKey, 'u_' + activeKey].filter(Boolean);
+    for (const sk of streakKeys) {
+      try {
+        const sRes = await fetch(FB_URL + '/streaks/' + sk + '.json' + authQ).then(r => r.json()).catch(() => null);
+        if (sRes && typeof sRes.streak === 'number' && sRes.streak > streakData.streak) {
+          streakData = sRes;
+        }
+      } catch(e) {}
+    }
+  }
+
   // Leer historial de exámenes de Firebase
   const authQ = getFbAuthQuery();
   let fbHistory = null;
@@ -742,12 +759,14 @@ async function init() {
   const totalExams  = entries.length;
   const avgPct      = totalExams ? Math.round(entries.reduce((s,e) => s+e.pct,0)/totalExams) : 0;
   const bestPct     = totalExams ? Math.max(...entries.map(e=>e.pct)) : 0;
+  const avgCeneval  = totalExams ? Math.min(1300, Math.max(700, Math.round(700 + (avgPct / 100) * 600))) : 0;
+  const bestCeneval = totalExams ? Math.min(1300, Math.max(700, Math.round(700 + (bestPct / 100) * 600))) : 0;
   const passed      = entries.filter(e => e.pct >= 60).length;
   const uniqueExams = Object.keys(byExam).length;
   const hasImproved = Object.values(byExam).some(arr => arr.length >= 2 && Math.max(...arr) > arr[arr.length-1]);
   const streak      = streakData.streak || 0;
 
-  const stats = { totalExams, avgPct, bestPct, passed, uniqueExams, streak, hasImproved };
+  const stats = { totalExams, avgPct, bestPct, avgCeneval, bestCeneval, passed, uniqueExams, streak, hasImproved };
 
   renderStats(stats);
   renderStreak(streakData, streak);
@@ -964,8 +983,8 @@ function renderHero(sess) {
 
 function renderStats(s) {
   document.getElementById('statExams').textContent  = s.totalExams || '0';
-  document.getElementById('statAvg').textContent    = s.avgPct  ? s.avgPct  + '%' : '—';
-  document.getElementById('statBest').textContent   = s.bestPct ? s.bestPct + '%' : '—';
+  document.getElementById('statAvg').innerHTML    = s.avgCeneval ? `${s.avgCeneval} <span style="font-size:13px;font-weight:700;color:var(--muted)">pts</span>` : '—';
+  document.getElementById('statBest').innerHTML   = s.bestCeneval ? `${s.bestCeneval} <span style="font-size:13px;font-weight:700;color:var(--muted)">pts</span>` : '—';
   document.getElementById('statStreak').textContent = s.streak  || '0';
 }
 
@@ -1028,8 +1047,16 @@ function renderLogros(stats) {
 
 function renderChartExams(byExam) {
   const entries = Object.entries(byExam)
-    .map(([exam, scores]) => ({ exam: exam.length > 20 ? exam.slice(0,18)+'…' : exam, best: Math.max(...scores) }))
-    .sort((a,b) => b.best - a.best).slice(0,8);
+    .map(([exam, scores]) => {
+      const best = Math.max(...scores);
+      const ceneval = Math.min(1300, Math.max(700, Math.round(700 + (best / 100) * 600)));
+      return {
+        exam: exam.length > 20 ? exam.slice(0,18)+'…' : exam,
+        best,
+        ceneval
+      };
+    })
+    .sort((a,b) => b.ceneval - a.ceneval).slice(0,8);
   if (!entries.length) {
     document.querySelector('.chart-wrap').innerHTML = '<div class="no-data">📊 Sin datos aún</div>';
     return;
@@ -1037,15 +1064,18 @@ function renderChartExams(byExam) {
   new Chart(document.getElementById('chartExams'), {
     type: 'bar',
     data: { labels: entries.map(e => e.exam), datasets: [{
-      data: entries.map(e => e.best),
-      backgroundColor: entries.map(e => e.best >= 60 ? 'rgba(13,148,136,.8)' : 'rgba(220,38,38,.7)'),
+      data: entries.map(e => e.ceneval),
+      backgroundColor: entries.map(e => e.ceneval >= 1000 ? 'rgba(13,148,136,.8)' : 'rgba(220,38,38,.7)'),
       borderRadius: 8, borderSkipped: false,
     }]},
     options: {
       responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c => c.parsed.y+'%'}} },
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:c => `${c.parsed.y} pts CENEVAL (${entries[c.dataIndex].best}%)`}}
+      },
       scales:{
-        y:{ min:0, max:100, ticks:{callback:v=>v+'%',font:{family:'DM Mono',size:10}}, grid:{color:'rgba(0,0,0,.04)'} },
+        y:{ min:700, max:1300, ticks:{stepSize:100, callback:v=>v+' pts',font:{family:'DM Mono',size:10}}, grid:{color:'rgba(0,0,0,.04)'} },
         x:{ ticks:{font:{family:'Sora',size:9},maxRotation:35} }
       }
     }
@@ -1061,7 +1091,7 @@ function renderChartPass(passed, failed) {
   }
   new Chart(document.getElementById('chartPass'), {
     type: 'doughnut',
-    data: { labels:['Aprobados','Reprobados'], datasets:[{ data:[passed,failed],
+    data: { labels:['Aprobados (≥1000)','Reprobados (<1000)'], datasets:[{ data:[passed,failed],
       backgroundColor:['rgba(13,148,136,.85)','rgba(220,38,38,.75)'],
       borderWidth:0, hoverOffset:6
     }]},
@@ -1074,12 +1104,12 @@ function renderChartPass(passed, failed) {
     <div style="display:flex;flex-direction:column;gap:8px">
       <div style="display:flex;align-items:center;gap:8px">
         <span style="width:12px;height:12px;border-radius:4px;background:rgba(13,148,136,.85);flex-shrink:0"></span>
-        <span style="font-size:12px;font-weight:700">Aprobados</span>
+        <span style="font-size:12px;font-weight:700">Aprobados (≥1000)</span>
         <span style="font-size:16px;font-weight:900;color:var(--teal);margin-left:auto;font-family:'DM Mono'">${passed}</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px">
         <span style="width:12px;height:12px;border-radius:4px;background:rgba(220,38,38,.75);flex-shrink:0"></span>
-        <span style="font-size:12px;font-weight:700">Reprobados</span>
+        <span style="font-size:12px;font-weight:700">Reprobados (&lt;1000)</span>
         <span style="font-size:16px;font-weight:900;color:var(--red);margin-left:auto;font-family:'DM Mono'">${failed}</span>
       </div>
       <div style="margin-top:4px;padding:8px 12px;background:var(--bg);border-radius:10px;text-align:center">
@@ -1092,8 +1122,12 @@ function renderChartPass(passed, failed) {
 function renderBestList(byExam) {
   const list = document.getElementById('bestList');
   const entries = Object.entries(byExam)
-    .map(([exam,scores]) => ({ exam, best:Math.max(...scores), attempts:scores.length }))
-    .sort((a,b) => b.best - a.best).slice(0,8);
+    .map(([exam,scores]) => {
+      const best = Math.max(...scores);
+      const ceneval = Math.min(1300, Math.max(700, Math.round(700 + (best / 100) * 600)));
+      return { exam, best, ceneval, attempts:scores.length };
+    })
+    .sort((a,b) => b.ceneval - a.ceneval).slice(0,8);
   if (!entries.length) return;
   const medals = ['🥇','🥈','🥉'];
   list.innerHTML = entries.map((e,i) => `
@@ -1103,7 +1137,7 @@ function renderBestList(byExam) {
         <div class="best-name">${e.exam}</div>
         <div class="best-attempts">${e.attempts} intento${e.attempts!==1?'s':''}</div>
       </div>
-      <span class="best-pct" style="color:${e.best>=60?'var(--teal)':'var(--red)'}">${e.best}%</span>
+      <span class="best-pct" style="color:${e.ceneval>=1000?'var(--teal)':'var(--red)'}">${e.ceneval} pts <small style="font-size:11px;font-weight:600;opacity:0.8">(${e.best}%)</small></span>
     </div>`).join('');
 }
 
@@ -1114,14 +1148,15 @@ function renderHistList(entries) {
   list.innerHTML = entries.map(e => {
     const d    = e.ts ? new Date(e.ts) : null;
     const date = d ? d.toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'}) : '—';
-    const pass = e.pct >= 60;
+    const ceneval = Math.min(1300, Math.max(700, Math.round(700 + ((Number(e.pct)||0) / 100) * 600)));
+    const pass = ceneval >= 1000;
     return `<div class="hist-item">
-      <span class="hist-pct ${pass?'pass':'fail'}">${e.pct}%</span>
+      <span class="hist-pct ${pass?'pass':'fail'}">${ceneval} pts</span>
       <div class="hist-info">
         <div class="hist-exam">${e.exam}</div>
-        <div class="hist-date">${date} · ${e.ok??'?'}/${e.total??'?'} correctas</div>
+        <div class="hist-date">${date} · ${e.pct}% (${e.ok??'?'}/${e.total??'?'} aciertos)</div>
       </div>
-      <span class="hist-badge ${pass?'pass':'fail'}">${pass?'✅ Aprobado':'❌ Reprobado'}</span>
+      <span class="hist-badge ${pass?'pass':'fail'}">${pass?'✅ Aprobado (≥1000)':'❌ Reprobado (<1000)'}</span>
     </div>`;
   }).join('');
 }

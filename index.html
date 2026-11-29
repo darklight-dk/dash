@@ -9729,6 +9729,7 @@ function rankingRowHTML(e, i, isMe) {
   const safeExam = _esc(examName);
   const safeDate = _esc(date);
   const safePct  = Number(e.pct) || 0; // nunca string, solo número
+  const cenevalPts = Math.min(1300, Math.max(700, Math.round(700 + (safePct / 100) * 600)));
   // Avatar de ranking: soporta foto de sesión, caché y URL segura
   const picFromCache = (typeof _userPicCache !== 'undefined' && _userPicCache[e.user]) ? _userPicCache[e.user] : null;
   const safePic = (e.picture && /^https?:\/\//i.test(e.picture)) ? e.picture : (isMe && window.S && window.S.googlePicture ? window.S.googlePicture : picFromCache);
@@ -9744,8 +9745,8 @@ function rankingRowHTML(e, i, isMe) {
       <div class="ranking-exam">${safeExam}</div>
     </div>
     <div class="ranking-score">
-      <div class="ranking-pct">${safePct}%</div>
-      <div class="ranking-date">${safeDate}</div>
+      <div class="ranking-pct">${cenevalPts} <span style="font-size:11px;font-weight:700;opacity:0.8">pts</span></div>
+      <div class="ranking-date">${safePct}% · ${safeDate}</div>
     </div>
   </div>`;
 }
@@ -12308,12 +12309,23 @@ window._syncMySocialsToFirebase = async function() {
     const ban = (window.S && window.S.banner) || sess.banner || null;
     let cached = {};
     try { cached = JSON.parse(localStorage.getItem('userSocials_' + _toSafeKey(u)) || '{}'); } catch {}
+    const streakKey = 'streak_' + (u.replace(/[^a-z0-9]/gi, '_'));
+    let streakVal = 0;
+    let streakLastDay = '';
+    try {
+      const sObj = JSON.parse(localStorage.getItem(streakKey) || '{}');
+      streakVal = sObj.streak || 0;
+      streakLastDay = sObj.lastDay || '';
+    } catch {}
+
     const payload = {
       ...cached,
       name: u,
       accountUser: (window.S && window.S.accountUser) || sess.accountUser || u,
       picture: pic || cached.picture || null,
       banner: ban || cached.banner || null,
+      streak: streakVal,
+      streakLastDay: streakLastDay,
       _updated: Date.now()
     };
     await _update(_ref(_db, 'userSocials/' + uid), payload);
@@ -13453,6 +13465,18 @@ window.toggleFollowTargetUser = async function() {
   }
   try { localStorage.setItem('userFollowing_' + myKey, JSON.stringify(myFollowing)); } catch {}
 
+  let tFollowers = {};
+  try { tFollowers = JSON.parse(localStorage.getItem('userFollowers_' + targetKey) || '{}'); } catch {}
+  if (newFollowState) {
+    tFollowers[myKey] = Date.now();
+  } else {
+    delete tFollowers[myKey];
+  }
+  try { localStorage.setItem('userFollowers_' + targetKey, JSON.stringify(tFollowers)); } catch {}
+  if (_currentViewingUid) {
+    try { localStorage.setItem('userFollowers_' + _currentViewingUid, JSON.stringify(tFollowers)); } catch {}
+  }
+
   // 2. Optimistic UI updates (FIX NaN: usar variable numérica segura)
   const countEl = document.getElementById('pviewFollowersCount');
   if (isNaN(_currentFollowersCount) || _currentFollowersCount == null) {
@@ -13481,24 +13505,35 @@ window.toggleFollowTargetUser = async function() {
   try {
     const followerRef = ref(db, `userFollowers/${targetKey}/${myKey}`);
     const followingRef = ref(db, `userFollowing/${myKey}/${targetKey}`);
+    const token = localStorage.getItem('exani_fb_token');
+    const authQ = token ? `?auth=${encodeURIComponent(token)}` : '';
+
     if (newFollowState) {
       const ts = Date.now();
-      await set(followerRef, ts);
-      await set(followingRef, ts);
+      await set(followerRef, ts).catch(() => {});
+      await set(followingRef, ts).catch(() => {});
       if (_currentViewingUid) {
         await set(ref(db, `userFollowers/${_currentViewingUid}/${myKey}`), ts).catch(() => {});
       }
       if (_currentViewingAccount && _toSafeKey(_currentViewingAccount) !== targetKey) {
         await set(ref(db, `userFollowers/${_toSafeKey(_currentViewingAccount)}/${myKey}`), ts).catch(() => {});
       }
+      if (authQ) {
+        fetch(`https://exani-dash-adeff-default-rtdb.firebaseio.com/userFollowers/${targetKey}/${myKey}.json${authQ}`, { method: 'PUT', body: JSON.stringify(ts) }).catch(() => {});
+        fetch(`https://exani-dash-adeff-default-rtdb.firebaseio.com/userFollowing/${myKey}/${targetKey}.json${authQ}`, { method: 'PUT', body: JSON.stringify(ts) }).catch(() => {});
+      }
     } else {
-      await set(followerRef, null);
-      await set(followingRef, null);
+      await set(followerRef, null).catch(() => {});
+      await set(followingRef, null).catch(() => {});
       if (_currentViewingUid) {
         await set(ref(db, `userFollowers/${_currentViewingUid}/${myKey}`), null).catch(() => {});
       }
       if (_currentViewingAccount && _toSafeKey(_currentViewingAccount) !== targetKey) {
         await set(ref(db, `userFollowers/${_toSafeKey(_currentViewingAccount)}/${myKey}`), null).catch(() => {});
+      }
+      if (authQ) {
+        fetch(`https://exani-dash-adeff-default-rtdb.firebaseio.com/userFollowers/${targetKey}/${myKey}.json${authQ}`, { method: 'DELETE' }).catch(() => {});
+        fetch(`https://exani-dash-adeff-default-rtdb.firebaseio.com/userFollowing/${myKey}/${targetKey}.json${authQ}`, { method: 'DELETE' }).catch(() => {});
       }
     }
   } catch(e) {
@@ -13680,7 +13715,7 @@ window.openProfileView = async function(username, role, picture, targetUid, acco
   if (followingCountEl) followingCountEl.textContent = String(cachedFgCount);
 
   // Insignias y Roles sólidos según visibleBadges
-  function renderRoles(badgesConf) {
+  function renderRoles(badgesConf, streakVal) {
     if (!rolesContainer) return;
     const vb = badgesConf || { role: true, streak: true, exams: true, archive: true, friends: true };
     let rolesHTML = '';
@@ -13692,7 +13727,8 @@ window.openProfileView = async function(username, role, picture, targetUid, acco
       }
     }
     if (vb.streak !== false) {
-      rolesHTML += '<span class="pview-role-tag tag-streak"><span class="role-dot"></span>Racha Activa 🔥</span>';
+      const stStr = (typeof streakVal === 'number' && streakVal > 0) ? ` (${streakVal}d)` : '';
+      rolesHTML += `<span class="pview-role-tag tag-streak"><span class="role-dot"></span>Racha Activa${stStr} 🔥</span>`;
     }
     if (vb.exams !== false) {
       rolesHTML += '<span class="pview-role-tag tag-score"><span class="role-dot"></span>Simulacros EXANI 📋</span>';
@@ -13702,7 +13738,7 @@ window.openProfileView = async function(username, role, picture, targetUid, acco
     }
     rolesContainer.innerHTML = rolesHTML;
   }
-  renderRoles(cachedSocials.visibleBadges);
+  renderRoles(cachedSocials.visibleBadges, cachedSocials.streak);
 
   // Renderizar descripción y redes sociales
   function renderSocialLinks(soc) {
@@ -13739,16 +13775,31 @@ window.openProfileView = async function(username, role, picture, targetUid, acco
   renderSocialLinks(cachedSocials);
   overlay.classList.add('show');
 
-  // Sincronizar en tiempo real desde Firebase
+  // Sincronizar en tiempo real desde Firebase (con timeout seguro y fallback REST)
   try {
     const queryPath = effectiveUid ? ('userSocials/' + effectiveUid) : ('userSocials/' + _currentViewingKey);
-    const snap = await new Promise(res => {
-      onValue(ref(db, queryPath), res, { onlyOnce: true });
-    });
-    const fbSocials = snap.exists() ? snap.val() : {};
-    const mergedSocials = { ...cachedSocials, ...fbSocials };
+    let fbSocials = null;
+    try {
+      const snap = await Promise.race([
+        get(ref(db, queryPath)),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1500))
+      ]);
+      if (snap && snap.exists()) fbSocials = snap.val();
+    } catch(e) {}
 
-    if (snap.exists()) {
+    const token = localStorage.getItem('exani_fb_token');
+    const authQ = token ? `?auth=${encodeURIComponent(token)}` : '';
+
+    if (!fbSocials) {
+      try {
+        const r = await fetch(`https://exani-dash-adeff-default-rtdb.firebaseio.com/${queryPath}.json${authQ}`);
+        if (r.ok) fbSocials = await r.json();
+      } catch(e) {}
+    }
+
+    const mergedSocials = { ...cachedSocials, ...(fbSocials || {}) };
+
+    if (fbSocials) {
       try { localStorage.setItem('userSocials_' + _currentViewingKey, JSON.stringify(mergedSocials)); } catch {}
       if (effectiveUid) {
         try { localStorage.setItem('userSocials_' + effectiveUid, JSON.stringify(mergedSocials)); } catch {}
@@ -13763,34 +13814,55 @@ window.openProfileView = async function(username, role, picture, targetUid, acco
       }
     }
 
-    // Consultar seguidores en tiempo real desde Firebase (para usuarios externos)
+    // Consultar seguidores en tiempo real desde Firebase para cada clave candidata (SDK get + REST fetch)
     for (const ck of candidateKeys) {
+      let fData = null;
+      let fgData = null;
       try {
-        const fSnap = await new Promise(res => {
-          onValue(ref(db, 'userFollowers/' + ck), res, { onlyOnce: true });
-        });
-        if (fSnap && fSnap.exists()) {
-          const val = fSnap.val();
-          const count = typeof val === 'number' ? val : (typeof val === 'object' && val !== null ? Object.keys(val).length : 0);
-          if (count > _currentFollowersCount) {
-            _currentFollowersCount = count;
-            if (followersCountEl) followersCountEl.textContent = String(count);
-          }
-        }
+        const snap = await Promise.race([
+          get(ref(db, 'userFollowers/' + ck)),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1000))
+        ]);
+        if (snap && snap.exists()) fData = snap.val();
       } catch(e) {}
+
+      if (!fData) {
+        try {
+          const r = await fetch(`https://exani-dash-adeff-default-rtdb.firebaseio.com/userFollowers/${ck}.json${authQ}`);
+          if (r.ok) fData = await r.json();
+        } catch(e) {}
+      }
+
+      if (fData) {
+        const count = typeof fData === 'number' ? fData : (typeof fData === 'object' && fData !== null ? Object.keys(fData).length : 0);
+        if (count > _currentFollowersCount) {
+          _currentFollowersCount = count;
+          if (followersCountEl) followersCountEl.textContent = String(count);
+        }
+      }
+
       try {
-        const fgSnap = await new Promise(res => {
-          onValue(ref(db, 'userFollowing/' + ck), res, { onlyOnce: true });
-        });
-        if (fgSnap && fgSnap.exists()) {
-          const val = fgSnap.val();
-          const count = typeof val === 'number' ? val : (typeof val === 'object' && val !== null ? Object.keys(val).length : 0);
-          if (count > _currentFollowingCount) {
-            _currentFollowingCount = count;
-            if (followingCountEl) followingCountEl.textContent = String(count);
-          }
-        }
+        const snap = await Promise.race([
+          get(ref(db, 'userFollowing/' + ck)),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1000))
+        ]);
+        if (snap && snap.exists()) fgData = snap.val();
       } catch(e) {}
+
+      if (!fgData) {
+        try {
+          const r = await fetch(`https://exani-dash-adeff-default-rtdb.firebaseio.com/userFollowing/${ck}.json${authQ}`);
+          if (r.ok) fgData = await r.json();
+        } catch(e) {}
+      }
+
+      if (fgData) {
+        const count = typeof fgData === 'number' ? fgData : (typeof fgData === 'object' && fgData !== null ? Object.keys(fgData).length : 0);
+        if (count > _currentFollowingCount) {
+          _currentFollowingCount = count;
+          if (followingCountEl) followingCountEl.textContent = String(count);
+        }
+      }
     }
 
     if (isSelf) {
@@ -13813,7 +13885,7 @@ window.openProfileView = async function(username, role, picture, targetUid, acco
       if (effectiveUid) _userPicCache[effectiveUid] = finalPhoto;
     }
 
-    renderRoles(mergedSocials.visibleBadges);
+    renderRoles(mergedSocials.visibleBadges, mergedSocials.streak);
     renderSocialLinks(mergedSocials);
   } catch(e) {
     console.warn('Profile view load warning:', e);
@@ -16654,7 +16726,51 @@ function updateStreak() {
     localStorage.setItem(key, JSON.stringify(data));
   }
 
+  // Sincronizar racha en Firebase en tiempo real
+  _syncStreakToFirebase(newStreak, today);
+
   renderStreakBar(newStreak, data.lastDay === today ? 'ya estudiaste hoy' : '');
+}
+
+function _syncStreakToFirebase(streak, lastDay) {
+  try {
+    const uid = (window._fbCurrentUser && window._fbCurrentUser.uid) || localStorage.getItem('exani_fb_uid');
+    const u = (window.S && window.S.user) || '';
+    const safeU = u ? encodeURIComponent(u).replace(/[.#$/\[\]]/g, '_') : null;
+    const token = localStorage.getItem('exani_fb_token');
+    const authQ = token ? `?auth=${encodeURIComponent(token)}` : '';
+    const payload = { streak, lastDay, _updated: Date.now() };
+
+    if (window._fbDB) {
+      const { db: _db, ref: _ref, update: _update, set: _set } = window._fbDB;
+      if (uid) {
+        _update(_ref(_db, 'userSocials/' + uid), { streak, streakLastDay: lastDay }).catch(() => {});
+        _set(_ref(_db, 'streaks/' + uid), payload).catch(() => {});
+      }
+      if (safeU) {
+        _set(_ref(_db, 'streaks/' + safeU), payload).catch(() => {});
+      }
+    }
+    // Respaldo REST
+    if (authQ && uid) {
+      fetch(`https://exani-dash-adeff-default-rtdb.firebaseio.com/userSocials/${uid}/streak.json${authQ}`, {
+        method: 'PUT',
+        body: JSON.stringify(streak)
+      }).catch(() => {});
+      fetch(`https://exani-dash-adeff-default-rtdb.firebaseio.com/streaks/${uid}.json${authQ}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    }
+    if (authQ && safeU) {
+      fetch(`https://exani-dash-adeff-default-rtdb.firebaseio.com/streaks/${safeU}.json${authQ}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    }
+  } catch(e) {
+    console.warn('Streak sync error:', e);
+  }
 }
 
 function renderStreakBar(streak, note) {
@@ -16684,6 +16800,7 @@ function markStudyDay() {
   const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0,10);
   const streak = (data.lastDay === yesterday) ? (data.streak || 0) + 1 : 1;
   localStorage.setItem(key, JSON.stringify({ streak, lastDay: today }));
+  _syncStreakToFirebase(streak, today);
 }
 
 // ══════════════════════════════════════════════════════
