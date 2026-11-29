@@ -165,6 +165,103 @@ button,input{font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer}
 .ranking-topbar-btn:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(245,158,11,.45)}
 
 /* ── PROFILE VIEWER MODAL ── */
+/* ── DISCORD-STYLE PROFILE CARD & SOLID BADGES (NO NEON, NO TRANSPARENCY) ── */
+.pview-modal{
+  background:#ffffff;border-radius:22px;width:min(360px,92vw);padding:0;
+  box-shadow:0 24px 64px rgba(0,0,0,.22);position:relative;animation:fadeUp .2s ease;
+  overflow:hidden;border:1px solid var(--b2);
+}
+.pview-banner{
+  height:88px;
+  background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#0d9488 100%);
+  position:relative;
+}
+.pview-close{
+  position:absolute;top:10px;right:12px;background:rgba(0,0,0,.35);
+  border:none;border-radius:50%;width:28px;height:28px;color:#fff;
+  font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  z-index:10;transition:background .15s;
+}
+.pview-close:hover{background:rgba(0,0,0,.65)}
+.pview-modal-body{
+  padding:0 22px 24px;position:relative;
+}
+.pview-avatar-wrap{
+  width:78px;height:78px;border-radius:50%;
+  background:linear-gradient(135deg,var(--teal),#065f46);
+  color:#fff;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center;
+  margin:-42px auto 12px;overflow:hidden;position:relative;
+  border:4px solid #ffffff;box-shadow:0 4px 14px rgba(0,0,0,.15);flex-shrink:0;
+}
+.pview-avatar-wrap img{width:100%;height:100%;object-fit:cover}
+.pview-uname{
+  font-size:18px;font-weight:800;text-align:center;color:var(--text);
+  display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px;
+}
+.pview-uname.is-admin{color:#92400e}
+.pview-action-row{
+  display:flex;justify-content:center;margin-bottom:12px;
+}
+.pview-follow-btn{
+  background:#0d9488;color:#ffffff;border:none;border-radius:20px;
+  padding:6px 20px;font-size:12.5px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;transition:all .18s;
+  box-shadow:0 2px 8px rgba(13,148,136,.25);font-family:inherit;
+}
+.pview-follow-btn:hover{background:#0f766e;transform:translateY(-1px)}
+.pview-follow-btn.following{background:#334155;color:#f8fafc;box-shadow:none}
+.pview-follow-btn.following:hover{background:#b91c1c;color:#fff}
+.pview-stats-row{
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;
+  margin-bottom:14px;
+}
+.pview-stat-chip{
+  display:flex;align-items:center;gap:6px;font-size:12px;
+}
+.pview-stat-num{font-weight:800;color:var(--text);font-size:13px}
+.pview-stat-lbl{color:var(--muted);font-weight:600}
+.pview-stat-divider{width:1px;height:14px;background:#cbd5e1}
+
+/* Solid roles & badges: completely opaque, zero transparent neon */
+.pview-roles-container{
+  display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:14px;
+}
+.pview-role-tag{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;
+  border-radius:7px;font-size:11px;font-weight:700;letter-spacing:.2px;
+  box-shadow:0 1px 2px rgba(0,0,0,.08);
+}
+.pview-role-tag .role-dot{
+  width:6px;height:6px;border-radius:50%;flex-shrink:0;
+}
+.pview-role-tag.tag-admin{
+  background:#78350f !important;color:#ffffff !important;border:1px solid #92400e;
+}
+.pview-role-tag.tag-admin .role-dot{background:#fde68a !important}
+.pview-role-tag.tag-medic{
+  background:#1e3a8a !important;color:#ffffff !important;border:1px solid #1d4ed8;
+}
+.pview-role-tag.tag-medic .role-dot{background:#93c5fd !important}
+.pview-role-tag.tag-streak{
+  background:#9a3412 !important;color:#ffffff !important;border:1px solid #c2410c;
+}
+.pview-role-tag.tag-streak .role-dot{background:#fdba74 !important}
+.pview-role-tag.tag-score{
+  background:#065f46 !important;color:#ffffff !important;border:1px solid #047857;
+}
+.pview-role-tag.tag-score .role-dot{background:#6ee7b7 !important}
+.pview-role-tag.tag-friends{
+  background:#581c87 !important;color:#ffffff !important;border:1px solid #7e22ce;
+}
+.pview-role-tag.tag-friends .role-dot{background:#d8b4fe !important}
+
+.pview-desc-card{
+  background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;
+  padding:10px 14px;margin-bottom:14px;text-align:center;
+}
+.pview-desc-text{font-size:12.5px;color:#334155;line-height:1.5;font-style:italic}
+
 .pview-overlay{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:500;
   display:none;align-items:center;justify-content:center;backdrop-filter:blur(5px)}
 .pview-overlay.show{display:flex}
@@ -13166,37 +13263,159 @@ window.updateProfileUI = function() {
   if (chatMsgs) chatMsgs.classList.toggle('is-admin-viewer', S.role === 'Administrador');
 };
 
-// ── Perfil: ver usuario del chat ──
+// ── Perfil: ver usuario estilo Discord (Seguidores, Amigos y Roles Sólidos) ──
+let _currentViewingUser = '';
+let _currentViewingKey  = '';
+
+function _toSafeKey(u) {
+  return encodeURIComponent(u || 'default').replace(/[.#$/\[\]]/g, '_');
+}
+
+window.toggleFollowTargetUser = async function() {
+  const myUser = (window.S && window.S.user) || '';
+  if (!myUser || myUser === '—') {
+    alert('Debes iniciar sesión para seguir a otros compañeros.');
+    return;
+  }
+  if (!_currentViewingUser || _currentViewingUser === myUser) return;
+
+  const myKey = _toSafeKey(myUser);
+  const targetKey = _currentViewingKey;
+
+  const followBtn = document.getElementById('pviewFollowBtn');
+  const isFollowing = followBtn && followBtn.classList.contains('following');
+  const newFollowState = !isFollowing;
+
+  // 1. Optimistic LocalStorage update
+  let myFollowing = {};
+  try { myFollowing = JSON.parse(localStorage.getItem('userFollowing_' + myKey) || '{}'); } catch {}
+  if (newFollowState) {
+    myFollowing[targetKey] = Date.now();
+  } else {
+    delete myFollowing[targetKey];
+  }
+  try { localStorage.setItem('userFollowing_' + myKey, JSON.stringify(myFollowing)); } catch {}
+
+  // 2. Optimistic UI updates
+  const countEl = document.getElementById('pviewFollowersCount');
+  let count = parseInt(countEl?.textContent || '0', 10);
+  count = Math.max(0, count + (newFollowState ? 1 : -1));
+  if (countEl) countEl.textContent = count;
+
+  if (followBtn) {
+    if (newFollowState) {
+      followBtn.className = 'pview-follow-btn following';
+      followBtn.textContent = '✓ Siguiendo';
+      followBtn.title = 'Clic para dejar de seguir';
+    } else {
+      followBtn.className = 'pview-follow-btn';
+      followBtn.textContent = '+ Seguir';
+      followBtn.title = 'Seguir a este compañero';
+    }
+  }
+
+  // Comprobar badge de amigos mutuos
+  _updateMutualFriendsBadge(targetKey, myKey, newFollowState);
+
+  // 3. Sincronizar en Firebase Realtime Database
+  try {
+    const followerRef = ref(db, `userFollowers/${targetKey}/${myKey}`);
+    const followingRef = ref(db, `userFollowing/${myKey}/${targetKey}`);
+    if (newFollowState) {
+      const ts = Date.now();
+      await set(followerRef, ts);
+      await set(followingRef, ts);
+    } else {
+      await set(followerRef, null);
+      await set(followingRef, null);
+    }
+  } catch(e) {
+    console.warn('Firebase follow error:', e);
+  }
+};
+
+async function _updateMutualFriendsBadge(targetKey, myKey, myFollowsTarget) {
+  const container = document.getElementById('pviewRolesContainer');
+  if (!container) return;
+  let existingFriendBadge = container.querySelector('.tag-friends');
+
+  if (!myFollowsTarget) {
+    if (existingFriendBadge) existingFriendBadge.remove();
+    return;
+  }
+
+  // Verificar si el usuario objetivo también me sigue
+  try {
+    const snap = await new Promise(res => {
+      onValue(ref(db, `userFollowing/${targetKey}/${myKey}`), res, { onlyOnce: true });
+    });
+    const targetFollowsMe = snap.exists() && snap.val() !== null;
+    if (targetFollowsMe && !existingFriendBadge) {
+      const badge = document.createElement('span');
+      badge.className = 'pview-role-tag tag-friends';
+      badge.innerHTML = '<span class="role-dot"></span>Amigos de estudio 🤝';
+      container.appendChild(badge);
+    }
+  } catch(e) {}
+}
+
 window.openProfileView = async function(username, role, picture) {
   const overlay = document.getElementById('pviewOverlay');
   const avatarEl = document.getElementById('pviewAvatar');
   const nameEl   = document.getElementById('pviewName');
-  const roleEl   = document.getElementById('pviewRole');
+  const descCard = document.getElementById('pviewDescCard');
   const descEl   = document.getElementById('pviewDesc');
   const socialsEl = document.getElementById('pviewSocials');
+  const actionRow = document.getElementById('pviewActionRow');
+  const followBtn = document.getElementById('pviewFollowBtn');
+  const followersCountEl = document.getElementById('pviewFollowersCount');
+  const followingCountEl = document.getElementById('pviewFollowingCount');
+  const rolesContainer  = document.getElementById('pviewRolesContainer');
 
+  _currentViewingUser = username;
+  _currentViewingKey  = _toSafeKey(username);
+
+  const myUser = (window.S && window.S.user) || '';
+  const myKey  = _toSafeKey(myUser);
+  const isSelf = myUser && myUser === username;
   const isAdmin = role === 'Administrador';
 
-  // Nombre con badge dorado si es admin
+  // Nombre
   nameEl.className = 'pview-uname' + (isAdmin ? ' is-admin' : '');
   nameEl.innerHTML = escapeHTML(username) + (isAdmin
     ? ' <span class="pview-verified-badge" title="Administrador verificado">✓</span>'
     : '');
 
-  // Role pill con estilo especial para admin
-  roleEl.textContent = role || 'Aspirante';
-  roleEl.className = 'pview-role-pill' + (isAdmin ? ' admin-pill' : '');
+  // Botón de seguir
+  if (actionRow && followBtn) {
+    if (isSelf) {
+      actionRow.style.display = 'none';
+    } else {
+      actionRow.style.display = 'flex';
+      let myFollowing = {};
+      try { myFollowing = JSON.parse(localStorage.getItem('userFollowing_' + myKey) || '{}'); } catch {}
+      const isFollowing = !!myFollowing[_currentViewingKey];
+      if (isFollowing) {
+        followBtn.className = 'pview-follow-btn following';
+        followBtn.textContent = '✓ Siguiendo';
+        followBtn.title = 'Clic para dejar de seguir';
+      } else {
+        followBtn.className = 'pview-follow-btn';
+        followBtn.textContent = '+ Seguir';
+        followBtn.title = 'Seguir a este compañero';
+      }
+    }
+  }
 
-  // Ocultar desc hasta cargar
-  descEl.style.display = 'none';
-  descEl.textContent = '';
+  // Contadores iniciales
+  if (followersCountEl) followersCountEl.textContent = '…';
+  if (followingCountEl) followingCountEl.textContent = '…';
 
   // Avatar
   avatarEl.innerHTML = '';
-  if (picture) {
+  if (picture && /^https?:\/\//.test(picture)) {
     const img = document.createElement('img');
-    // FIX: solo cargar imágenes con protocolo seguro
-    img.src = (picture && /^https:\/\//.test(picture)) ? picture : '';
+    img.src = picture;
     img.alt = username;
     img.onerror = () => { avatarEl.textContent = (username||'?').slice(0,2).toUpperCase(); };
     avatarEl.appendChild(img);
@@ -13204,60 +13423,98 @@ window.openProfileView = async function(username, role, picture) {
     avatarEl.textContent = (username||'?').slice(0,2).toUpperCase();
   }
 
-  // Reset socials
-  socialsEl.innerHTML = '<div class="pview-no-socials">Cargando…</div>';
+  // Insignias y Roles con fondos sólidos bien cubiertos (sin transparencias)
+  if (rolesContainer) {
+    let rolesHTML = '';
+    if (isAdmin) {
+      rolesHTML += '<span class="pview-role-tag tag-admin"><span class="role-dot"></span>Administrador 🛡️</span>';
+    } else {
+      rolesHTML += `<span class="pview-role-tag tag-medic"><span class="role-dot"></span>${escapeHTML(role || 'Aspirante Médico')} 🩺</span>`;
+    }
+    rolesHTML += '<span class="pview-role-tag tag-streak"><span class="role-dot"></span>Racha Activa 🔥</span>';
+    rolesHTML += '<span class="pview-role-tag tag-score"><span class="role-dot"></span>Simulacros EXANI 📋</span>';
+    rolesContainer.innerHTML = rolesHTML;
+  }
+
+  // Ocultar desc hasta cargar
+  if (descCard) descCard.style.display = 'none';
+  if (descEl) descEl.textContent = '';
+  if (socialsEl) socialsEl.innerHTML = '<div class="pview-no-socials">Cargando…</div>';
 
   overlay.classList.add('show');
 
-  // Fetch socials + description from Firebase
+  // Cargar seguidores y seguidos desde Firebase
   try {
+    // 1. Seguidores de este usuario
+    onValue(ref(db, `userFollowers/${_currentViewingKey}`), (snap) => {
+      const followersData = snap.exists() ? snap.val() : {};
+      const numFollowers = Object.keys(followersData).length;
+      if (followersCountEl) followersCountEl.textContent = numFollowers;
+    }, { onlyOnce: true });
+
+    // 2. A quiénes sigue este usuario
+    onValue(ref(db, `userFollowing/${_currentViewingKey}`), (snap) => {
+      const followingData = snap.exists() ? snap.val() : {};
+      const numFollowing = Object.keys(followingData).length;
+      if (followingCountEl) followingCountEl.textContent = numFollowing;
+
+      // Si target me sigue a mí Y yo lo sigo a él -> amigos mutuos
+      if (!isSelf && myKey && followingData[myKey]) {
+        let myFollowing = {};
+        try { myFollowing = JSON.parse(localStorage.getItem('userFollowing_' + myKey) || '{}'); } catch {}
+        if (myFollowing[_currentViewingKey] && rolesContainer && !rolesContainer.querySelector('.tag-friends')) {
+          const badge = document.createElement('span');
+          badge.className = 'pview-role-tag tag-friends';
+          badge.innerHTML = '<span class="role-dot"></span>Amigos de estudio 🤝';
+          rolesContainer.appendChild(badge);
+        }
+      }
+    }, { onlyOnce: true });
+
+    // 3. Socials + descripción
     const snap = await new Promise(res => {
-      const _profKey = encodeURIComponent(username).replace(/[.#$/\[\]]/g, '_');
-      const socialsQuery = ref(db, 'userSocials/' + _profKey);
-      onValue(socialsQuery, res, { onlyOnce: true });
+      onValue(ref(db, 'userSocials/' + _currentViewingKey), res, { onlyOnce: true });
     });
     const socials = snap.exists() ? snap.val() : {};
 
-    // Mostrar descripción si existe
-    if (socials.desc) {
+    if (socials.desc && descEl && descCard) {
       descEl.textContent = '"' + socials.desc + '"';
-      descEl.style.display = 'block';
+      descCard.style.display = 'block';
     }
 
-    // Función para mostrar @usuario en vez de URL completa
     function socialDisplay(url) {
       try {
         const u = new URL(url);
         const parts = u.pathname.replace(/\/+$/, '').split('/').filter(Boolean);
         const last = parts[parts.length - 1] || '';
-        const handle = last.startsWith('@') ? last : '@' + last;
-        return handle;
+        return last.startsWith('@') ? last : '@' + last;
       } catch { return url; }
     }
 
     const links = [
-      { key: 'ig', label: 'Instagram', icon: 'https://cdn-icons-png.flaticon.com/512/2111/2111463.png', bg: '' },
-      { key: 'tt', label: 'TikTok',    icon: 'https://cdn-icons-png.flaticon.com/512/3669/3669950.png', bg: '' },
+      { key: 'ig', label: 'Instagram', icon: 'https://cdn-icons-png.flaticon.com/512/2111/2111463.png' },
+      { key: 'tt', label: 'TikTok',    icon: 'https://cdn-icons-png.flaticon.com/512/3669/3669950.png' }
     ].filter(l => socials[l.key]);
 
-    socialsEl.innerHTML = '';
-    if (links.length === 0) {
-      socialsEl.innerHTML = '<div class="pview-no-socials">Sin redes sociales configuradas.</div>';
-    } else {
-      links.forEach(l => {
-        const a = document.createElement('a');
-        a.className = 'pview-social-link';
-        // FIX Open Redirect: solo permitir URLs https://
-        const rawUrl = socials[l.key] || '';
-        if (!/^https:\/\//.test(rawUrl)) return; // skip URLs no-https
-        a.href = rawUrl; a.target = '_blank'; a.rel = 'noopener noreferrer';
-        const imgStyle = l.bg ? `background:${l.bg};border-radius:5px;padding:2px;` : '';
-        a.innerHTML = `<img class="myp-social-icon" src="${l.icon}" alt="${l.label}" style="${imgStyle}"/>${escapeHTML(socialDisplay(socials[l.key]))}`;
-        socialsEl.appendChild(a);
-      });
+    if (socialsEl) {
+      socialsEl.innerHTML = '';
+      if (links.length === 0) {
+        socialsEl.innerHTML = '<div class="pview-no-socials">Sin redes sociales configuradas.</div>';
+      } else {
+        links.forEach(l => {
+          const a = document.createElement('a');
+          a.className = 'pview-social-link';
+          const rawUrl = socials[l.key] || '';
+          if (!/^https:\/\//.test(rawUrl)) return;
+          a.href = rawUrl; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          a.innerHTML = `<img class="myp-social-icon" src="${l.icon}" alt="${l.label}"/>${escapeHTML(socialDisplay(rawUrl))}`;
+          socialsEl.appendChild(a);
+        });
+      }
     }
   } catch(e) {
-    socialsEl.innerHTML = '<div class="pview-no-socials">Error al cargar perfil.</div>';
+    console.warn('Profile view fetch error:', e);
+    if (socialsEl) socialsEl.innerHTML = '<div class="pview-no-socials">Sin redes sociales configuradas.</div>';
   }
 };
 
@@ -14353,18 +14610,49 @@ window._enterDash = function(user, role, picture, email) {
 };
 </script>
 
-<!-- PROFILE VIEWER MODAL -->
+<!-- PROFILE VIEWER MODAL (ESTILO DISCORD CON SEGUIDORES Y ROLES SOLIDOS) -->
 <div class="pview-overlay" id="pviewOverlay" onclick="closePView(event)">
   <div class="pview-modal">
-    <button class="pview-close" onclick="document.getElementById('pviewOverlay').classList.remove('show')">✕</button>
-    <div class="pview-avatar-wrap" id="pviewAvatar">?</div>
-    <div class="pview-center">
-      <div class="pview-uname" id="pviewName">—</div>
-      <div><span class="pview-role-pill" id="pviewRole">—</span></div>
-      <div class="pview-desc" id="pviewDesc" style="display:none"></div>
+    <!-- Banner superior -->
+    <div class="pview-banner">
+      <button class="pview-close" onclick="document.getElementById('pviewOverlay').classList.remove('show')">✕</button>
     </div>
-    <div class="pview-socials" id="pviewSocials">
-      <div class="pview-no-socials" id="pviewNoSocials">Sin redes sociales configuradas.</div>
+    <div class="pview-modal-body">
+      <div class="pview-avatar-wrap" id="pviewAvatar">?</div>
+      <div class="pview-center">
+        <div class="pview-uname" id="pviewName">—</div>
+
+        <!-- Botón de seguir / dejar de seguir -->
+        <div class="pview-action-row" id="pviewActionRow">
+          <button class="pview-follow-btn" id="pviewFollowBtn" onclick="toggleFollowTargetUser()">+ Seguir</button>
+        </div>
+
+        <!-- Contadores de seguidores y siguiendo -->
+        <div class="pview-stats-row">
+          <div class="pview-stat-chip">
+            <span class="pview-stat-num" id="pviewFollowersCount">0</span>
+            <span class="pview-stat-lbl">Seguidores</span>
+          </div>
+          <div class="pview-stat-divider"></div>
+          <div class="pview-stat-chip">
+            <span class="pview-stat-num" id="pviewFollowingCount">0</span>
+            <span class="pview-stat-lbl">Siguiendo</span>
+          </div>
+        </div>
+
+        <!-- Roles e insignias sólidas estilo Discord -->
+        <div class="pview-roles-container" id="pviewRolesContainer">
+          <!-- Generado dinámicamente -->
+        </div>
+
+        <!-- Biografía / Descripción -->
+        <div class="pview-desc-card" id="pviewDescCard" style="display:none">
+          <div class="pview-desc-text" id="pviewDesc"></div>
+        </div>
+      </div>
+      <div class="pview-socials" id="pviewSocials">
+        <div class="pview-no-socials" id="pviewNoSocials">Sin redes sociales configuradas.</div>
+      </div>
     </div>
   </div>
 </div>

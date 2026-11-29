@@ -138,6 +138,37 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
   .streak-num{font-size:36px}
   .streak-flame-big{font-size:42px}
 }
+
+/* ── ROLES E INSIGNIAS CON FONDOS SOLIDOS (NO NEON, NO TRANSPARENTE) ── */
+.discord-solid-role{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 14px;
+  border-radius:8px;font-size:12px;font-weight:700;letter-spacing:.2px;
+  box-shadow:0 1px 3px rgba(0,0,0,.1);
+}
+.discord-solid-role .role-dot{
+  width:7px;height:7px;border-radius:50%;flex-shrink:0;
+}
+.role-admin-solid{
+  background:#78350f !important;color:#ffffff !important;border:1px solid #92400e;
+}
+.role-admin-solid .role-dot{background:#fde68a !important}
+.role-medic-solid{
+  background:#1e3a8a !important;color:#ffffff !important;border:1px solid #1d4ed8;
+}
+.role-medic-solid .role-dot{background:#93c5fd !important}
+.role-streak-solid{
+  background:#9a3412 !important;color:#ffffff !important;border:1px solid #c2410c;
+}
+.role-streak-solid .role-dot{background:#fdba74 !important}
+.role-score-solid{
+  background:#065f46 !important;color:#ffffff !important;border:1px solid #047857;
+}
+.role-score-solid .role-dot{background:#6ee7b7 !important}
+.role-friends-solid{
+  background:#581c87 !important;color:#ffffff !important;border:1px solid #7e22ce;
+}
+.role-friends-solid .role-dot{background:#d8b4fe !important}
+
 </style>
 </head>
 <body>
@@ -174,6 +205,28 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
   <div class="stat-box">
     <div class="stat-val" id="statStreak">—</div>
     <div class="stat-lbl">Racha 🔥</div>
+  </div>
+</div>
+
+<!-- BARRA DE COMUNIDAD: SEGUIDORES Y SIGUIENDO -->
+<div class="community-stats-bar" style="max-width:580px;margin:16px auto 0;display:flex;justify-content:center;align-items:center;gap:20px;padding:12px 20px;background:#fff;border:1px solid var(--b2);border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.04)">
+  <div style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--text)">
+    <span style="font-size:18px">👥</span> <span id="pFollowersCount" style="font-size:16px;font-weight:800;color:var(--teal)">0</span> <span style="font-size:12.5px;color:var(--muted);font-weight:600">Seguidores</span>
+  </div>
+  <div style="width:1px;height:18px;background:var(--b2)"></div>
+  <div style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--text)">
+    <span style="font-size:18px">🤝</span> <span id="pFollowingCount" style="font-size:16px;font-weight:800;color:var(--teal)">0</span> <span style="font-size:12.5px;color:var(--muted);font-weight:600">Siguiendo</span>
+  </div>
+</div>
+
+<!-- ROLES E INSIGNIAS (ESTILO DISCORD SOLIDO, SIN TRANSPARENCIAS) -->
+<div class="section" style="margin-top:28px">
+  <div class="section-head">
+    <span class="section-icon">🛡️</span>
+    <span class="section-title">Roles e Insignias</span>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px" id="pRolesContainer">
+    <!-- Se genera dinámicamente con fondos sólidos -->
   </div>
 </div>
 
@@ -418,6 +471,40 @@ async function init() {
   renderChartPass(passed, totalExams - passed);
   renderBestList(byExam);
   renderHistList(entries.slice(0,20));
+
+  // Cargar seguidores y seguidos en perfil.html
+  try {
+    const fRes = await fetch(FB_URL + '/userFollowers/' + safeKey + '.json').then(r => r.json()).catch(() => null);
+    const numFollowers = (fRes && typeof fRes === 'object') ? Object.keys(fRes).length : 0;
+    const elF = document.getElementById('pFollowersCount');
+    if (elF) elF.textContent = numFollowers;
+  } catch(e) {}
+
+  try {
+    const fgRes = await fetch(FB_URL + '/userFollowing/' + safeKey + '.json').then(r => r.json()).catch(() => null);
+    const numFollowing = (fgRes && typeof fgRes === 'object') ? Object.keys(fgRes).length : 0;
+    const elFg = document.getElementById('pFollowingCount');
+    if (elFg) elFg.textContent = numFollowing;
+  } catch(e) {}
+
+  // Renderizar roles e insignias sólidos (NO transparentes, NO neón)
+  const rCont = document.getElementById('pRolesContainer');
+  if (rCont) {
+    let rHTML = '';
+    if (sess.role === 'Administrador') {
+      rHTML += '<span class="discord-solid-role role-admin-solid"><span class="role-dot"></span>Administrador 🛡️</span>';
+    } else {
+      rHTML += `<span class="discord-solid-role role-medic-solid"><span class="role-dot"></span>${sess.role || 'Aspirante Médico'} 🩺</span>`;
+    }
+    if (streak > 0) {
+      rHTML += `<span class="discord-solid-role role-streak-solid"><span class="role-dot"></span>Racha Activa (${streak}d) 🔥</span>`;
+    }
+    if (bestPct >= 75) {
+      rHTML += '<span class="discord-solid-role role-score-solid"><span class="role-dot"></span>Sobresaliente CENEVAL (>1150) 🏅</span>';
+    }
+    rHTML += '<span class="discord-solid-role role-friends-solid"><span class="role-dot"></span>Comunidad EXANI 👥</span>';
+    rCont.innerHTML = rHTML;
+  }
 }
 
 function renderHero(sess) {
