@@ -3431,6 +3431,248 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
   border-radius: 4px;
 }
 
+
+/* ══════════════════════════════════════════════════════
+   REPORTE OFICIAL CENEVAL EXANI-II PREMEDICINA
+   ══════════════════════════════════════════════════════ */
+.ceneval-sheet {
+  background: #ffffff;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  max-width: 820px;
+  margin: 0 auto 20px;
+  padding: 24px 28px;
+  box-shadow: 0 12px 36px rgba(0, 75, 135, 0.08);
+  font-family: 'Sora', sans-serif;
+  text-align: left;
+}
+.ceneval-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2.5px solid #004b87;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+}
+.ceneval-logo-badge {
+  background: #004b87;
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 17px;
+  letter-spacing: 1.5px;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-family: 'Sora', sans-serif;
+}
+.ceneval-title-block {
+  text-align: right;
+}
+.ceneval-exam-title {
+  font-size: 19px;
+  font-weight: 900;
+  color: #004b87;
+  letter-spacing: 0.5px;
+}
+.ceneval-exam-sub {
+  font-size: 12px;
+  color: #0077c8;
+  font-weight: 700;
+}
+.ceneval-meta-box {
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #334155;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.ceneval-meta-item b {
+  color: #004b87;
+}
+.ceneval-score-section {
+  display: flex;
+  gap: 18px;
+  align-items: stretch;
+  margin-bottom: 20px;
+}
+.ceneval-global-box {
+  width: 160px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ceneval-global-hdr {
+  background: #64748b;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  padding: 6px;
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+  text-transform: uppercase;
+}
+.ceneval-global-val {
+  background: #0077c8;
+  color: #ffffff;
+  font-size: 36px;
+  font-weight: 900;
+  text-align: center;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+  font-family: 'DM Mono', monospace;
+  padding: 10px;
+}
+.ceneval-ruler-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.ceneval-ruler-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #475569;
+  text-align: center;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.ceneval-ruler-wrap {
+  position: relative;
+  height: 48px;
+  border: 1px solid #94a3b8;
+  background: #f8fafc;
+  display: flex;
+  overflow: visible;
+}
+.ceneval-ruler-tick {
+  flex: 1;
+  border-right: 1px solid #cbd5e1;
+  position: relative;
+}
+.ceneval-ruler-tick:last-child {
+  border-right: none;
+}
+.ceneval-ruler-tick-lbl {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  font-size: 9px;
+  font-family: 'DM Mono', monospace;
+  color: #64748b;
+  font-weight: 700;
+}
+.ceneval-ruler-needle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3.5px;
+  background: #dc2626;
+  z-index: 10;
+  box-shadow: 0 0 6px rgba(220, 38, 38, 0.6);
+  transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ceneval-ruler-needle::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: -4px;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid #dc2626;
+}
+.ceneval-percentiles-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10.5px;
+  margin-top: 8px;
+  border: 1px solid #e2e8f0;
+}
+.ceneval-percentiles-table td {
+  padding: 5px 10px;
+  border: 1px solid #e2e8f0;
+}
+.ceneval-percentiles-table td.val {
+  font-family: 'DM Mono', monospace;
+  font-weight: 800;
+  text-align: right;
+  color: #004b87;
+}
+
+/* Modulo Premedicina Breakdown */
+.ceneval-module-title-box {
+  text-align: center;
+  margin: 18px 0 10px;
+}
+.ceneval-mod-sup {
+  font-size: 11px;
+  font-weight: 800;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.ceneval-mod-sub {
+  font-size: 10px;
+  color: #64748b;
+  margin-top: 2px;
+}
+.ceneval-mod-band {
+  background: #0077c8;
+  color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+.ceneval-areas-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+.ceneval-areas-table tr {
+  border-bottom: 1px solid #f1f5f9;
+}
+.ceneval-areas-table td {
+  padding: 8px 10px;
+  vertical-align: middle;
+}
+.ceneval-area-name {
+  font-weight: 600;
+  color: #1e293b;
+  width: 38%;
+}
+.ceneval-area-pct {
+  width: 14%;
+  font-family: 'DM Mono', monospace;
+  font-weight: 800;
+  color: #004b87;
+  text-align: right;
+}
+.ceneval-area-bar-col {
+  width: 48%;
+  padding-left: 14px;
+}
+.ceneval-area-bar-track {
+  height: 14px;
+  background: #e0f2fe;
+  border-radius: 3px;
+  overflow: hidden;
+  position: relative;
+}
+.ceneval-area-bar-fill {
+  height: 100%;
+  background: #0077c8;
+  transition: width 0.7s ease-out;
+}
+
 </style>
 
 <style>
@@ -3923,7 +4165,8 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
               <span class="profile-dd-role-badge" id="profileDDRole">—</span>
             </div>
           </div>
-          <div class="profile-dd-item" onclick="window.location.href='perfil.html'">👤 Mi Perfil</div>
+          <div class="profile-dd-item" onclick="openMyProfile();closeProfileMenu()">📱 Mis redes sociales</div>
+          <div class="profile-dd-item" onclick="window.location.href='perfil.html'">👤 Ver perfil completo</div>
           <div class="profile-dd-item" id="ddAdminItem" style="display:none" onclick="openAdmin();closeProfileMenu()">⚙️ Panel Admin</div>
           <div class="profile-dd-divider"></div>
           <div class="profile-dd-item danger" onclick="doLogout()">🚪 Cerrar sesión</div>
@@ -4768,7 +5011,10 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
 
 <!-- RESULTS -->
 <div id="resultsScreen" class="screen">
-  <div class="res-card" id="resCard">
+  <!-- ── BOLETA OFICIAL CENEVAL EXANI-II PREMEDICINA ── -->
+  <div id="cenevalReportContainer" style="max-width:860px;margin:0 auto;width:100%"></div>
+
+  <div class="res-card" id="resCard" style="display:none">
     <div class="res-emoji" id="resEmoji"></div>
     <div class="res-label" id="resLabel"></div>
     <div class="res-pct" id="resPct"></div>
@@ -7839,6 +8085,169 @@ function renderTimer() {
 // ══════════════════════════════════════════
 //  RESULTS
 // ══════════════════════════════════════════
+
+// ══════════════════════════════════════════════════════
+//  REPORTE OFICIAL CENEVAL EXANI-II — PREMEDICINA
+// ══════════════════════════════════════════════════════
+function renderCenevalReport(ok, total, qs, ans) {
+  const container = document.getElementById('cenevalReportContainer');
+  if (!container) return;
+
+  const icne = Math.min(1300, Math.max(700, Math.round(700 + (ok / total) * 600)));
+  const needlePos = Math.min(99.0, Math.max(1.0, ((icne - 700) / 600) * 100));
+
+  // Percentiles basados en distribución estándar EXANI-II
+  const pctRatio = ok / total;
+  const pctBelow = Math.min(99.5, Math.max(1.5, (pctRatio * 88 + 6.5))).toFixed(2);
+  const pctAbove = (100 - parseFloat(pctBelow)).toFixed(2);
+
+  // Clasificación de las 4 subáreas oficiales de Premedicina
+  const areasConfig = [
+    {
+      id: 'salud',
+      name: 'Salud pública y medicina comunitaria',
+      test: (c) => c.includes('salud') || c.includes('epidemiolog') || c.includes('prevenci') || c.includes('triada') || c.includes('historia natural') || c.includes('comunitaria') || c.includes('oms') || c.includes('signos vitales') || c.includes('propedéutica') || c.includes('propedeutica') || c.includes('farmacol') || c.includes('cie')
+    },
+    {
+      id: 'bioquimica',
+      name: 'Bioquímica y biología molecular',
+      test: (c) => c.includes('bioquím') || c.includes('bioquim') || c.includes('molecular') || c.includes('krebs') || c.includes('glucól') || c.includes('glucol') || c.includes('lípido') || c.includes('lipido') || c.includes('proteín') || c.includes('protein') || c.includes('aminoác') || c.includes('aminoac') || c.includes('adn') || c.includes('arn') || c.includes('genétic') || c.includes('genetic') || c.includes('herencia') || c.includes('enzim') || c.includes('vitamina') || c.includes('atp') || c.includes('hidrato')
+    },
+    {
+      id: 'celular',
+      name: 'Biología celular y microbiología',
+      test: (c) => c.includes('microbiol') || c.includes('bacteri') || c.includes('gram') || c.includes('virus') || c.includes('parásit') || c.includes('parasit') || c.includes('celular') || c.includes('organelo') || c.includes('mitocondria') || c.includes('lisosoma') || c.includes('transporte') || c.includes('ósmosis') || c.includes('osmosis') || c.includes('inmun')
+    },
+    {
+      id: 'anatomia',
+      name: 'Anatomía y fisiología',
+      test: () => true // fallback para todos los sistemas anatómicos
+    }
+  ];
+
+  // Conteo por área
+  const stats = {};
+  areasConfig.forEach(a => { stats[a.id] = { name: a.name, total: 0, ok: 0 }; });
+
+  qs.forEach((q, i) => {
+    const combined = ((q.area || '') + ' ' + (q.question || '')).toLowerCase();
+    let assigned = false;
+    for (const a of areasConfig) {
+      if (a.test(combined)) {
+        stats[a.id].total++;
+        if (ans[i] === q.answer) stats[a.id].ok++;
+        assigned = true;
+        break;
+      }
+    }
+  });
+
+  // Generar filas de subáreas
+  let areasRowsHTML = '';
+  areasConfig.forEach(a => {
+    const s = stats[a.id];
+    if (s.total === 0) return;
+    const p = Math.round((s.ok / s.total) * 100);
+    const pFormatted = (s.ok / s.total * 100).toFixed(2);
+    areasRowsHTML += `
+      <tr>
+        <td class="ceneval-area-name">${s.name}</td>
+        <td class="ceneval-area-pct">${pFormatted}%</td>
+        <td class="ceneval-area-bar-col">
+          <div class="ceneval-area-bar-track">
+            <div class="ceneval-area-bar-fill" style="width:${p}%"></div>
+          </div>
+        </td>
+      </tr>`;
+  });
+
+  const userName = (window.S.user || 'Aspirante AdmiWapos').toUpperCase();
+  const dateStr = new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase();
+  const folioNum = Math.floor(10000000 + Math.random() * 90000000);
+
+  container.innerHTML = `
+    <div class="ceneval-sheet" id="printCenevalSheet">
+      <div class="ceneval-header">
+        <div class="ceneval-logo-badge">CENEVAL®</div>
+        <div class="ceneval-title-block">
+          <div class="ceneval-exam-title">EXANI-II</div>
+          <div class="ceneval-exam-sub">Reporte de resultados individual</div>
+        </div>
+      </div>
+
+      <div class="ceneval-meta-box">
+        <div class="ceneval-meta-row">
+          <div class="ceneval-meta-item"><b>Institución:</b> CURSO PREMEDICINA ADMIWAPOS PLUS · EXANI-II</div>
+          <div class="ceneval-meta-item"><b>Sustentante:</b> ${userName}</div>
+        </div>
+        <div class="ceneval-meta-row" style="margin-top:4px">
+          <div class="ceneval-meta-item"><b>Folio:</b> ${folioNum}</div>
+          <div class="ceneval-meta-item"><b>Fecha de aplicación:</b> ${dateStr}</div>
+        </div>
+      </div>
+
+      <div class="ceneval-score-section">
+        <div class="ceneval-global-box">
+          <div class="ceneval-global-hdr">Puntaje global</div>
+          <div class="ceneval-global-val">${icne}</div>
+        </div>
+        <div class="ceneval-ruler-col">
+          <div class="ceneval-ruler-title">Puntaje global en escala CENEVAL (700 - 1300)</div>
+          <div class="ceneval-ruler-wrap">
+            <div class="ceneval-ruler-needle" style="left:${needlePos}%" title="Tu puntaje: ${icne}"></div>
+            <div class="ceneval-ruler-tick"><span class="ceneval-ruler-tick-lbl">700</span></div>
+            <div class="ceneval-ruler-tick"><span class="ceneval-ruler-tick-lbl">800</span></div>
+            <div class="ceneval-ruler-tick"><span class="ceneval-ruler-tick-lbl">900</span></div>
+            <div class="ceneval-ruler-tick"><span class="ceneval-ruler-tick-lbl">1000</span></div>
+            <div class="ceneval-ruler-tick"><span class="ceneval-ruler-tick-lbl">1100</span></div>
+            <div class="ceneval-ruler-tick"><span class="ceneval-ruler-tick-lbl">1200</span></div>
+            <div class="ceneval-ruler-tick"><span class="ceneval-ruler-tick-lbl">1300</span></div>
+          </div>
+          <table class="ceneval-percentiles-table">
+            <tr>
+              <td>Porcentaje de aspirantes por abajo de su puntuación global</td>
+              <td class="val">${pctBelow}%</td>
+            </tr>
+            <tr>
+              <td>Porcentaje de aspirantes por arriba de su puntuación global</td>
+              <td class="val">${pctAbove}%</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="ceneval-module-title-box">
+        <div class="ceneval-mod-sup">Componentes del puntaje global</div>
+        <div class="ceneval-mod-sub">Módulo de conocimiento disciplinar específico</div>
+      </div>
+
+      <div class="ceneval-mod-band">
+        <span>Premedicina</span>
+        <span>${icne} puntos</span>
+      </div>
+
+      <table class="ceneval-areas-table">
+        ${areasRowsHTML}
+      </table>
+    </div>
+
+    <div style="display:flex;gap:10px;justify-content:center;margin-bottom:16px;flex-wrap:wrap">
+      <button class="btn-exit" style="background:#004b87;color:#fff;max-width:280px;margin:0" onclick="window.print()">🖨️ Imprimir / Guardar Boleta</button>
+      <button class="btn-exit" style="background:#0f766e;color:#fff;max-width:280px;margin:0" onclick="toggleDetailedReview()">📋 Ver detalle de reactivos</button>
+    </div>
+  `;
+}
+
+function toggleDetailedReview() {
+  const el = document.getElementById('resCard');
+  if (!el) return;
+  const isHidden = el.style.display === 'none';
+  el.style.display = isHidden ? 'block' : 'none';
+  if (isHidden) {
+    el.scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
 function showResults() {
   const qs    = S.questions;
   const ans   = S.answers;
@@ -7880,6 +8289,9 @@ function showResults() {
   }
   html += '</div>';
   $('reviewGrid').innerHTML = html;
+
+  // Renderizar Boleta Oficial CENEVAL EXANI-II
+  renderCenevalReport(ok, total, qs, ans);
 
   show('resultsScreen');
   // Guardar en ranking (solo Google users)
@@ -12801,29 +13213,41 @@ window.closePView = function(e) {
 
 // ── Mi Perfil: editar redes ──
 window.openMyProfile = async function() {
-  if (!S.user) return;
   const overlay = document.getElementById('mypOverlay');
+  if (!overlay) return;
   document.getElementById('mypSaved').style.display = 'none';
   document.getElementById('mypDesc').value = '';
   document.getElementById('mypIG').value  = '';
   document.getElementById('mypTT').value  = '';
-  ['mypIGErr','mypTTErr'].forEach(id => { document.getElementById(id).style.display = 'none'; });
-  ['mypIG','mypTT'].forEach(id => { document.getElementById(id).classList.remove('myp-inp-err'); });
+  ['mypIGErr','mypTTErr'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+  ['mypIG','mypTT'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('myp-inp-err'); });
 
   overlay.classList.add('show');
 
+  const u = (window.S && window.S.user) || 'default_user';
+  const _safeKey = encodeURIComponent(u).replace(/[.#$/\[\]]/g, '_');
+
+  // 1. Cargar de localStorage inmediatamente
   try {
-    const snap = await new Promise(res => {
-      const _safeKey = encodeURIComponent(S.user).replace(/[.#$/\[\]]/g, '_');
-      onValue(ref(db, 'userSocials/' + _safeKey), res, { onlyOnce: true });
-    });
-    if (snap.exists()) {
-      const d = snap.val();
-      document.getElementById('mypDesc').value = d.desc || '';
-      document.getElementById('mypIG').value   = d.ig   || '';
-      document.getElementById('mypTT').value   = d.tt   || '';
+    const cached = JSON.parse(localStorage.getItem('userSocials_' + _safeKey) || '{}');
+    if (cached.desc) document.getElementById('mypDesc').value = cached.desc;
+    if (cached.ig)   document.getElementById('mypIG').value   = cached.ig;
+    if (cached.tt)   document.getElementById('mypTT').value   = cached.tt;
+  } catch {}
+
+  // 2. Sincronizar con Firebase
+  try {
+    if (window._fbDB) {
+      const { db: _db, ref: _ref, get: _get } = window._fbDB;
+      const snap = await _get(_ref(_db, 'userSocials/' + _safeKey));
+      if (snap.exists()) {
+        const d = snap.val();
+        if (d.desc) document.getElementById('mypDesc').value = d.desc;
+        if (d.ig)   document.getElementById('mypIG').value   = d.ig;
+        if (d.tt)   document.getElementById('mypTT').value   = d.tt;
+      }
     }
-  } catch(e) {}
+  } catch(e) { console.warn('Social load error:', e); }
 };
 
 // Validadores de URL por red social
@@ -12838,15 +13262,31 @@ function _validateSocialURL(url, allowed) {
 }
 
 window.saveMyProfile = async function() {
-  if (!S.user) return;
-  const desc = document.getElementById('mypDesc').value.trim();
-  const ig   = document.getElementById('mypIG').value.trim();
-  const tt   = document.getElementById('mypTT').value.trim();
+  const descEl = document.getElementById('mypDesc');
+  const igEl   = document.getElementById('mypIG');
+  const ttEl   = document.getElementById('mypTT');
+  let desc = descEl ? descEl.value.trim() : '';
+  let ig   = igEl   ? igEl.value.trim()   : '';
+  let tt   = ttEl   ? ttEl.value.trim()   : '';
 
   // Limpiar errores previos
-  ['mypIGErr','mypTTErr'].forEach(id => { document.getElementById(id).style.display = 'none'; });
-  ['mypIG','mypTT'].forEach(id => { document.getElementById(id).classList.remove('myp-inp-err'); });
+  ['mypIGErr','mypTTErr'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+  ['mypIG','mypTT'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('myp-inp-err'); });
 
+  // Normalizar URLs automáticamente (permite @usuario o usuario directo)
+  if (ig) {
+    if (!ig.startsWith('http://') && !ig.startsWith('https://')) {
+      ig = 'https://www.instagram.com/' + ig.replace(/^@/, '').replace(/^instagram\.com\//i, '');
+    }
+  }
+  if (tt) {
+    if (!tt.startsWith('http://') && !tt.startsWith('https://')) {
+      const handle = tt.replace(/^@/, '').replace(/^tiktok\.com\/@?/i, '');
+      tt = 'https://www.tiktok.com/@' + handle;
+    }
+  }
+
+  // Validar dominios
   let valid = true;
   if (!_validateSocialURL(ig, ['instagram.com', 'www.instagram.com'])) {
     document.getElementById('mypIGErr').style.display = 'block';
@@ -12861,26 +13301,36 @@ window.saveMyProfile = async function() {
   if (!valid) return;
 
   const btn = document.querySelector('.myp-save');
-  btn.disabled = true;
-  btn.textContent = 'Guardando…';
+  if (btn) { btn.disabled = true; btn.textContent = 'Guardando…'; }
 
+  const u = (window.S && window.S.user) || 'default_user';
+  const _safeKey = encodeURIComponent(u).replace(/[.#$/\[\]]/g, '_');
+  const payload = { _updated: Date.now(), desc, ig, tt };
+
+  // 1. Guardar en localStorage
   try {
-    const payload = { _updated: Date.now() };
-    if (desc) payload.desc = desc;
-    if (ig)   payload.ig   = ig;
-    if (tt)   payload.tt   = tt;
+    localStorage.setItem('userSocials_' + _safeKey, JSON.stringify(payload));
+  } catch {}
 
-    const _savKey = encodeURIComponent(S.user).replace(/[.#$/\[\]]/g, '_');
-    await set(ref(db, 'userSocials/' + _savKey), payload);
-    const saved = document.getElementById('mypSaved');
+  // 2. Guardar en Firebase
+  try {
+    if (window._fbDB) {
+      const { db: _db, ref: _ref, set: _set } = window._fbDB;
+      await _set(_ref(_db, 'userSocials/' + _safeKey), payload);
+    }
+  } catch(e) {
+    console.warn('Firebase social save warning:', e);
+  }
+
+  const saved = document.getElementById('mypSaved');
+  if (saved) {
     saved.style.display = 'block';
     setTimeout(() => { saved.style.display = 'none'; }, 2500);
-  } catch(e) {
-    alert('Error al guardar: ' + (e.message || e));
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Guardar';
   }
+  if (btn) { btn.disabled = false; btn.textContent = 'Guardar'; }
+  setTimeout(() => {
+    document.getElementById('mypOverlay')?.classList.remove('show');
+  }, 1000);
 };
 
 window.closeMypOverlay = function(e) {

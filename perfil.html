@@ -176,8 +176,46 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
   </div>
 </div>
 
-<!-- RACHA -->
+
+<!-- REDES SOCIALES Y BIO -->
 <div class="section" style="margin-top:64px">
+  <div class="section-head">
+    <span class="section-icon">📱</span>
+    <span class="section-title">Redes Sociales y Bio</span>
+    <button class="top-back" style="font-size:12px;padding:4px 12px;cursor:pointer;margin-left:auto" onclick="openEditSocials()">✏️ Editar</button>
+  </div>
+  <div style="background:var(--card);border:1.5px solid var(--b2);border-radius:var(--radius);padding:18px 20px">
+    <div id="pBioText" style="font-size:13.5px;color:var(--text);margin-bottom:14px;line-height:1.5;font-style:italic">"Sin descripción configurada."</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap" id="pSocialLinks">
+      <span style="font-size:12.5px;color:var(--muted)">Sin redes sociales configuradas. Toca <b>Editar</b> para agregar tus perfiles.</span>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDICION DE REDES -->
+<div class="myp-overlay" id="pSocialOverlay" onclick="if(event.target===this)closeEditSocials()" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:300;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:18px;max-width:440px;width:100%;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,.2)">
+    <div style="font-size:18px;font-weight:800;color:var(--text);margin-bottom:6px">📱 Mis Redes Sociales</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:16px">Personaliza tu biografía y tus redes para que otros estudiantes puedan seguirte.</div>
+    
+    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;color:var(--text)">📝 Biografía / Descripción</label>
+    <input id="inpBio" style="width:100%;padding:10px 12px;border:1.5px solid var(--b2);border-radius:10px;font-family:'Sora',sans-serif;font-size:13px;margin-bottom:12px;outline:none" placeholder="Cuéntanos algo sobre ti…" maxlength="120"/>
+
+    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;color:var(--text)">📷 Instagram</label>
+    <input id="inpIG" style="width:100%;padding:10px 12px;border:1.5px solid var(--b2);border-radius:10px;font-family:'Sora',sans-serif;font-size:13px;margin-bottom:12px;outline:none" placeholder="@tu_usuario o link"/>
+
+    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;color:var(--text)">🎵 TikTok</label>
+    <input id="inpTT" style="width:100%;padding:10px 12px;border:1.5px solid var(--b2);border-radius:10px;font-family:'Sora',sans-serif;font-size:13px;margin-bottom:18px;outline:none" placeholder="@tu_usuario o link"/>
+
+    <div style="display:flex;justify-content:flex-end;gap:10px">
+      <button onclick="closeEditSocials()" style="padding:9px 16px;background:#f1f5f9;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted)">Cancelar</button>
+      <button id="btnSaveSocials" onclick="saveEditSocials()" style="padding:9px 18px;background:var(--teal);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- RACHA -->
+<div class="section" style="margin-top:20px">
   <div class="section-head">
     <span class="section-icon">🔥</span>
     <span class="section-title">Racha de estudio</span>
@@ -530,6 +568,121 @@ function renderHistList(entries) {
   }).join('');
 }
 
+
+// ── GESTION DE REDES SOCIALES EN PERFIL ──
+function getSocialKey() {
+  const sess = getSession();
+  const u = (sess && sess.user) || 'default_user';
+  return encodeURIComponent(u).replace(/[.#$/\[\]]/g, '_');
+}
+
+async function loadSocials() {
+  const safeKey = getSocialKey();
+  let data = {};
+  try {
+    data = JSON.parse(localStorage.getItem('userSocials_' + safeKey) || '{}');
+  } catch {}
+
+  // Intento desde Firebase
+  try {
+    const res = await fetch(FB_URL + '/userSocials/' + safeKey + '.json').then(r => r.json()).catch(() => null);
+    if (res && typeof res === 'object') {
+      data = { ...data, ...res };
+      localStorage.setItem('userSocials_' + safeKey, JSON.stringify(data));
+    }
+  } catch {}
+
+  renderSocialsUI(data);
+}
+
+function renderSocialsUI(data) {
+  const bioEl = document.getElementById('pBioText');
+  const linksEl = document.getElementById('pSocialLinks');
+  if (bioEl) {
+    bioEl.textContent = data.desc ? `"${data.desc}"` : '"Sin descripción configurada."';
+    bioEl.style.color = data.desc ? 'var(--text)' : 'var(--muted)';
+  }
+
+  if (!linksEl) return;
+  const badges = [];
+  if (data.ig) {
+    const handle = data.ig.replace(/https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '');
+    badges.push(`
+      <a href="${data.ig}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;background:#fdf2f8;border:1.5px solid #fbcfe8;border-radius:12px;padding:8px 14px;color:#db2777;text-decoration:none;font-weight:700;font-size:12.5px;transition:transform .15s" onmouseenter="this.style.transform='scale(1.04)'" onmouseleave="this.style.transform=''">
+        <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" style="width:18px;height:18px" alt="IG"/>
+        <span>@${handle}</span>
+      </a>`);
+  }
+  if (data.tt) {
+    const handle = data.tt.replace(/https?:\/\/(www\.)?tiktok\.com\/@?/i, '').replace(/\/.*$/, '');
+    badges.push(`
+      <a href="${data.tt}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;background:#f1f5f9;border:1.5px solid #cbd5e1;border-radius:12px;padding:8px 14px;color:#0f172a;text-decoration:none;font-weight:700;font-size:12.5px;transition:transform .15s" onmouseenter="this.style.transform='scale(1.04)'" onmouseleave="this.style.transform=''">
+        <img src="https://cdn-icons-png.flaticon.com/512/3669/3669950.png" style="width:18px;height:18px" alt="TikTok"/>
+        <span>@${handle}</span>
+      </a>`);
+  }
+
+  if (badges.length) {
+    linksEl.innerHTML = badges.join('');
+  } else {
+    linksEl.innerHTML = '<span style="font-size:12.5px;color:var(--muted)">Sin redes configuradas. Toca <b>Editar</b> para agregar tus perfiles de Instagram o TikTok.</span>';
+  }
+}
+
+function openEditSocials() {
+  const safeKey = getSocialKey();
+  let data = {};
+  try { data = JSON.parse(localStorage.getItem('userSocials_' + safeKey) || '{}'); } catch {}
+
+  document.getElementById('inpBio').value = data.desc || '';
+  document.getElementById('inpIG').value  = data.ig   || '';
+  document.getElementById('inpTT').value  = data.tt   || '';
+
+  const modal = document.getElementById('pSocialOverlay');
+  if (modal) modal.style.display = 'flex';
+}
+
+function closeEditSocials() {
+  const modal = document.getElementById('pSocialOverlay');
+  if (modal) modal.style.display = 'none';
+}
+
+async function saveEditSocials() {
+  const bio = document.getElementById('inpBio').value.trim();
+  let ig    = document.getElementById('inpIG').value.trim();
+  let tt    = document.getElementById('inpTT').value.trim();
+
+  if (ig && !ig.startsWith('http://') && !ig.startsWith('https://')) {
+    ig = 'https://www.instagram.com/' + ig.replace(/^@/, '').replace(/^instagram\.com\//i, '');
+  }
+  if (tt && !tt.startsWith('http://') && !tt.startsWith('https://')) {
+    tt = 'https://www.tiktok.com/@' + tt.replace(/^@/, '').replace(/^tiktok\.com\/@?/i, '');
+  }
+
+  const btn = document.getElementById('btnSaveSocials');
+  if (btn) { btn.disabled = true; btn.textContent = 'Guardando…'; }
+
+  const safeKey = getSocialKey();
+  const payload = { _updated: Date.now(), desc: bio, ig, tt };
+
+  // Guardar en localStorage
+  try { localStorage.setItem('userSocials_' + safeKey, JSON.stringify(payload)); } catch {}
+
+  // Guardar en Firebase REST
+  try {
+    await fetch(FB_URL + '/userSocials/' + safeKey + '.json', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch(e) { console.warn('FB social save error', e); }
+
+  renderSocialsUI(payload);
+  if (btn) { btn.disabled = false; btn.textContent = 'Guardar'; }
+  closeEditSocials();
+}
+
+loadSocials();
 init();
 </script>
 </body>
