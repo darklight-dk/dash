@@ -26,30 +26,157 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
 .top-back:hover{background:var(--b2);color:var(--text)}
 .top-title{font-size:15px;font-weight:800;color:var(--text);flex:1}
 
-/* HERO */
-.hero{background:#0f766e;
-  padding:32px 20px 72px;text-align:center;position:relative}
-.hero::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:32px;
-  background:var(--bg);border-radius:32px 32px 0 0}
-.avatar-wrap{position:relative;display:inline-block;margin-bottom:14px}
-.avatar{width:84px;height:84px;border-radius:50%;border:3px solid rgba(255,255,255,.6);
-  object-fit:cover;display:block;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-.avatar-initials{width:84px;height:84px;border-radius:50%;border:3px solid rgba(255,255,255,.6);
-  background:#115e59;display:flex;align-items:center;
-  justify-content:center;font-size:30px;font-weight:900;color:#fff;
-  box-shadow:0 2px 8px rgba(0,0,0,.15)}
-.avatar-badge{position:absolute;bottom:0;right:0;width:24px;height:24px;border-radius:50%;
-  background:var(--card);border:2px solid var(--card);display:flex;align-items:center;
-  justify-content:center;font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
-.hero-name{font-size:20px;font-weight:800;color:#fff;margin-bottom:4px}
-.hero-role{font-size:11px;font-weight:700;color:rgba(255,255,255,.9);
-  background:rgba(255,255,255,.2);border-radius:20px;padding:3px 12px;
-  display:inline-block;margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase}
-.hero-email{font-size:11px;color:rgba(255,255,255,.7)}
+/* HERO PROFILE CARD WITH 16:9 BANNER */
+.hero{
+  background:var(--card);
+  border-radius:22px;
+  max-width:680px;
+  margin:18px auto 20px;
+  box-shadow:0 10px 32px rgba(0,0,0,.07);
+  border:1px solid var(--b2);
+  overflow:hidden;
+  position:relative;
+  padding:0;
+  text-align:left;
+}
+.hero-banner{
+  width:100%;
+  aspect-ratio:16 / 9;
+  max-height:220px;
+  background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#0d9488 100%);
+  background-size:cover;
+  background-position:center;
+  position:relative;
+}
+.hero-body{
+  padding:14px 22px 20px;
+  position:relative;
+}
+.hero-header-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+}
+.hero-header-left{
+  flex:1;
+  min-width:0;
+  padding-top:4px;
+}
+.hero-name{
+  font-size:24px;
+  font-weight:800;
+  color:var(--text);
+  margin-bottom:4px;
+  word-break:break-word;
+}
+.hero-community-stats{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:13px;
+  font-weight:600;
+  color:var(--muted);
+  margin-bottom:8px;
+}
+.hero-stat-chip b{
+  color:var(--teal);
+  font-weight:800;
+}
+.hero-stat-sep{
+  color:#cbd5e1;
+}
+.hero-meta-row{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:4px;
+}
+.hero-role{
+  font-size:11px;
+  font-weight:700;
+  color:#0f766e;
+  background:rgba(13,148,136,.12);
+  border:1px solid rgba(13,148,136,.25);
+  border-radius:20px;
+  padding:3px 12px;
+  letter-spacing:.4px;
+  text-transform:uppercase;
+}
+.hero-edit-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:#f0fdf4;
+  border:1.5px solid #86efac;
+  color:#15803d;
+  font-family:'Sora',sans-serif;
+  font-size:11.5px;
+  font-weight:700;
+  padding:4px 12px;
+  border-radius:20px;
+  cursor:pointer;
+  transition:all .15s;
+}
+.hero-edit-btn:hover{
+  background:#dcfce7;
+  transform:translateY(-1px);
+}
+.hero-email{
+  font-size:11.5px;
+  color:var(--muted);
+}
+.hero-header-right{
+  flex-shrink:0;
+  margin-left:16px;
+}
+.avatar-wrap{
+  position:relative;
+  margin-top:-52px;
+  flex-shrink:0;
+}
+.avatar{
+  width:88px;
+  height:88px;
+  border-radius:50%;
+  border:4px solid #ffffff;
+  object-fit:cover;
+  display:block;
+  box-shadow:0 4px 16px rgba(0,0,0,.18);
+}
+.avatar-initials{
+  width:88px;
+  height:88px;
+  border-radius:50%;
+  border:4px solid #ffffff;
+  background:linear-gradient(135deg,var(--teal),#065f46);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:32px;
+  font-weight:900;
+  color:#fff;
+  box-shadow:0 4px 16px rgba(0,0,0,.18);
+}
+.avatar-badge{
+  position:absolute;
+  bottom:2px;
+  right:2px;
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  background:var(--card);
+  border:2px solid #ffffff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:12px;
+  box-shadow:0 1px 4px rgba(0,0,0,.15);
+}
 
 /* STATS FLOAT */
 .stats-float{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
-  margin:-42px 16px 0;position:relative;z-index:10}
+  max-width:680px;margin:0 auto 16px;padding:0;position:relative;z-index:10}
 .stat-box{background:var(--card);border-radius:12px;padding:12px 8px;text-align:center;
   box-shadow:0 1px 3px rgba(0,0,0,.06);border:1px solid var(--b2)}
 .stat-val{font-size:20px;font-weight:800;color:var(--teal);font-family:'DM Mono',monospace;line-height:1}
@@ -179,14 +306,33 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
 </div>
 
 <div class="hero">
-  <div class="avatar-wrap" id="avatarWrap">
-    <div class="avatar-initials" id="avatarEl">?</div>
-    <div class="avatar-badge" id="avatarBadge">👤</div>
+  <!-- Banner horizontal 16:9 -->
+  <div class="hero-banner" id="heroBannerEl"></div>
+  <div class="hero-body">
+    <div class="hero-header-row">
+      <!-- Parte izquierda: Nombre arriba, Seguidores y Siguiendo abajo -->
+      <div class="hero-header-left">
+        <div class="hero-name" id="heroName">Cargando…</div>
+        <div class="hero-community-stats">
+          <span class="hero-stat-chip">👥 <b id="pFollowersCount">0</b> Seguidores</span>
+          <span class="hero-stat-sep">•</span>
+          <span class="hero-stat-chip">🤝 <b id="pFollowingCount">0</b> Siguiendo</span>
+        </div>
+        <div class="hero-meta-row">
+          <span class="hero-role" id="heroRole">—</span>
+          <button type="button" onclick="openEditSocials()" class="hero-edit-btn">✏️ Editar perfil y banner</button>
+        </div>
+        <div class="hero-email" id="heroEmail"></div>
+      </div>
+      <!-- Parte derecha: Avatar montado sobre el banner (tape un poquitito) -->
+      <div class="hero-header-right">
+        <div class="avatar-wrap" id="avatarWrap">
+          <div class="avatar-initials" id="avatarEl">?</div>
+          <div class="avatar-badge" id="avatarBadge">👤</div>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="hero-name" id="heroName">Cargando…</div>
-  <div class="hero-role" id="heroRole">—</div>
-  <div class="hero-email" id="heroEmail"></div>
-  <button type="button" onclick="openEditSocials()" style="display:inline-flex;align-items:center;gap:6px;background:rgba(13,148,136,.1);border:1.5px solid rgba(13,148,136,.3);color:var(--teal);font-family:'Sora',sans-serif;font-size:12px;font-weight:700;padding:6px 14px;border-radius:20px;cursor:pointer;margin-top:10px;transition:all .15s">✏️ Editar foto y nombre</button>
 </div>
 
 <div class="stats-float">
@@ -208,16 +354,7 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
   </div>
 </div>
 
-<!-- BARRA DE COMUNIDAD: SEGUIDORES Y SIGUIENDO -->
-<div class="community-stats-bar" style="max-width:580px;margin:16px auto 0;display:flex;justify-content:center;align-items:center;gap:20px;padding:12px 20px;background:#fff;border:1px solid var(--b2);border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.04)">
-  <div style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--text)">
-    <span style="font-size:18px">👥</span> <span id="pFollowersCount" style="font-size:16px;font-weight:800;color:var(--teal)">0</span> <span style="font-size:12.5px;color:var(--muted);font-weight:600">Seguidores</span>
-  </div>
-  <div style="width:1px;height:18px;background:var(--b2)"></div>
-  <div style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--text)">
-    <span style="font-size:18px">🤝</span> <span id="pFollowingCount" style="font-size:16px;font-weight:800;color:var(--teal)">0</span> <span style="font-size:12.5px;color:var(--muted);font-weight:600">Siguiendo</span>
-  </div>
-</div>
+
 
 <!-- ROLES E INSIGNIAS (ESTILO DISCORD SOLIDO, SIN TRANSPARENCIAS) -->
 <div class="section" style="margin-top:28px">
@@ -435,6 +572,13 @@ async function init() {
   const sess = getSession();
   if (!sess) { window.location.href = 'index.html'; return; }
 
+  // Cargar banner desde caché local inmediatamente
+  const socKey = getSocialKey();
+  try {
+    const cachedSoc = JSON.parse(localStorage.getItem('userSocials_' + socKey) || '{}');
+    if (cachedSoc.banner && !sess.banner) sess.banner = cachedSoc.banner;
+  } catch {}
+
   renderHero(sess);
 
   const safeKey = getSafeKey(sess);
@@ -519,27 +663,34 @@ async function init() {
 
 function renderHero(sess) {
   const roleEmoji = { 'Administrador':'⚙️','Moderador':'🛡️','Profesor':'📖','Estudiante':'🎓','Aspirante':'🌱' };
-  document.getElementById('heroName').textContent  = sess.user || 'Usuario';
-  document.getElementById('heroRole').textContent  = sess.role || 'Estudiante';
-  document.getElementById('heroEmail').textContent = sess.googleEmail || '';
-  document.getElementById('avatarBadge').textContent = roleEmoji[sess.role] || '👤';
-  document.getElementById('avatarEl').textContent = (sess.user||'?').slice(0,2).toUpperCase();
+  const hName = document.getElementById('heroName');
+  if (hName) hName.textContent  = sess.user || 'Usuario';
+  const hRole = document.getElementById('heroRole');
+  if (hRole) hRole.textContent  = sess.role || 'Estudiante';
+  const hEmail = document.getElementById('heroEmail');
+  if (hEmail) hEmail.textContent = sess.googleEmail || '';
+  const aBadge = document.getElementById('avatarBadge');
+  if (aBadge) aBadge.textContent = roleEmoji[sess.role] || '👤';
+  const aEl = document.getElementById('avatarEl');
+  if (aEl) aEl.textContent = (sess.user||'?').slice(0,2).toUpperCase();
 
-  const heroEl = document.querySelector('.hero');
-  if (heroEl) {
+  const heroBanner = document.getElementById('heroBannerEl');
+  if (heroBanner) {
     if (sess.banner) {
-      heroEl.style.backgroundImage = `url("${sess.banner}")`;
-      heroEl.style.backgroundSize = 'cover';
-      heroEl.style.backgroundPosition = 'center';
+      heroBanner.style.backgroundImage = `url("${sess.banner}")`;
+      heroBanner.style.backgroundSize = 'cover';
+      heroBanner.style.backgroundPosition = 'center';
     } else {
-      heroEl.style.background = '#0f766e';
-      heroEl.style.backgroundImage = 'none';
+      heroBanner.style.backgroundImage = 'linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#0d9488 100%)';
     }
   }
   if (sess.googlePicture) {
-    document.getElementById('avatarWrap').innerHTML =
-      `<img class="avatar" src="${sess.googlePicture}" onerror="this.style.display='none'" alt=""/>
-       <div class="avatar-badge">${roleEmoji[sess.role]||'👤'}</div>`;
+    const aWrap = document.getElementById('avatarWrap');
+    if (aWrap) {
+      aWrap.innerHTML =
+        `<img class="avatar" src="${sess.googlePicture}" onerror="this.style.display='none'" alt=""/>
+         <div class="avatar-badge" id="avatarBadge">${roleEmoji[sess.role]||'👤'}</div>`;
+    }
   }
 }
 
@@ -722,12 +873,40 @@ async function loadSocials() {
     data = JSON.parse(localStorage.getItem('userSocials_' + safeKey) || '{}');
   } catch {}
 
+  // Si ya tenemos banner en localStorage, mostrarlo inmediatamente
+  if (data.banner) {
+    const heroBanner = document.getElementById('heroBannerEl');
+    if (heroBanner) {
+      heroBanner.style.backgroundImage = `url("${data.banner}")`;
+      heroBanner.style.backgroundSize = 'cover';
+      heroBanner.style.backgroundPosition = 'center';
+    }
+    const sess = getSession();
+    if (sess) {
+      sess.banner = data.banner;
+      localStorage.setItem('exani_session', JSON.stringify(sess));
+    }
+  }
+
   // Intento desde Firebase
   try {
     const res = await fetch(FB_URL + '/userSocials/' + safeKey + '.json').then(r => r.json()).catch(() => null);
     if (res && typeof res === 'object') {
       data = { ...data, ...res };
       localStorage.setItem('userSocials_' + safeKey, JSON.stringify(data));
+      if (data.banner) {
+        const heroBanner = document.getElementById('heroBannerEl');
+        if (heroBanner) {
+          heroBanner.style.backgroundImage = `url("${data.banner}")`;
+          heroBanner.style.backgroundSize = 'cover';
+          heroBanner.style.backgroundPosition = 'center';
+        }
+        const sess = getSession();
+        if (sess) {
+          sess.banner = data.banner;
+          localStorage.setItem('exani_session', JSON.stringify(sess));
+        }
+      }
     }
   } catch {}
 
@@ -988,7 +1167,11 @@ async function saveEditSocials() {
     if (!sess.accountUser) sess.accountUser = _origPName;
     if (nameChanged) sess.user = newName;
     if (photoChanged) sess.googlePicture = _stagedPPhoto || null;
-    if (_stagedPBanner !== undefined) sess.banner = _stagedPBanner || null;
+    if (_stagedPBanner !== undefined) {
+    sess.banner = _stagedPBanner || null;
+    localStorage.setItem('exani_session', JSON.stringify(sess));
+    renderHero(sess);
+  }
     localStorage.setItem('exani_session', JSON.stringify(sess));
     renderHero(sess);
   }

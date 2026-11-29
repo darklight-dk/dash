@@ -5680,10 +5680,11 @@ function doRegister() {
 // Expuesta en window para que el módulo Firebase pueda llamarla
 window._enterDash = function _enterDash(user, role, picture, email) {
   S.user          = user;
+  S.accountUser   = S.accountUser || user;
   S.role          = role;
   S.googlePicture = picture || null;
   S.googleEmail   = email  || '';
-  localStorage.setItem('exani_session', JSON.stringify({ user, role, googlePicture: S.googlePicture, googleEmail: S.googleEmail }));
+  localStorage.setItem('exani_session', JSON.stringify({ user, accountUser: S.accountUser, role, googlePicture: S.googlePicture, googleEmail: S.googleEmail, banner: S.banner || null }));
   $('loginErr').style.display = 'none';
   updateProfileUI();
   // Actualizar chip de usuario en modeScreen
@@ -9744,9 +9745,11 @@ loadCatalog();   // carga exams/catalog.json y renderiza las tarjetas
     // ── Aplicar sesión inmediatamente (sin esperar Firebase) ──
     // Esto evita el flash de login al refrescar
     window.S.user          = sess.user;
+    window.S.accountUser   = sess.accountUser || sess.user;
     window.S.role          = sess.role;
     window.S.googlePicture = sess.googlePicture || null;
     window.S.googleEmail   = sess.googleEmail   || '';
+    window.S.banner        = sess.banner        || null;
     localStorage.setItem('exani_loginTs', Date.now());
     updateProfileUI();
 
@@ -13190,24 +13193,21 @@ document.addEventListener('click', (e) => {
 // FIX Slowmode client-side - rastrear último mensaje enviado
 let _lastChatMsgTs = 0;
 
-window.sendChatMsg = function() {
+window.sendChatMsg = async function() {
   if (!S.user) { alert('Iniciá sesión para chatear.'); return; }
   if (window._spChatEnabled === false) { alert('El chat está deshabilitado por el administrador.'); return; }
   if (_spSettingsSnap.chatReadonly && S.role !== 'Administrador') { alert('El chat está en modo solo lectura.'); return; }
   const input = document.getElementById('chatInput');
+  if (!input) return;
   const text  = (input.value || '').trim();
-  if (!text) return;
-  // FIX: bloquear mensajes con solo espacios/chars invisibles o texto repetido masivo
+  if (!text && !_pendingImg) return;
   if (text.length > 300) { alert('Máximo 300 caracteres.'); return; }
-  if (/^[\s​‌‍﻿]+$/.test(text)) return; // solo whitespace invisible
-  // Anti-spam: bloquear si el mensaje es idéntico al anterior enviado
-  if (text === window._lastSentMsg) {
+  if (text && /^[\s​‌‍﻿]+$/.test(text)) return;
+  if (text && text === window._lastSentMsg) {
     alert('No puedes enviar el mismo mensaje dos veces seguidas.');
     return;
   }
-  window._lastSentMsg = text;
 
-  // FIX Slowmode: aplicar cooldown client-side para no-admins
   const slowSecs = (_spSettingsSnap.slowmode || 0);
   if (slowSecs > 0 && S.role !== 'Administrador') {
     const elapsed = (Date.now() - _lastChatMsgTs) / 1000;
@@ -13217,27 +13217,24 @@ window.sendChatMsg = function() {
       return;
     }
   }
-  _lastChatMsgTs = Date.now();
 
-  // FIX: usar serverTimestamp() en vez de Date.now() del cliente (no manipulable)
-  // Build message object con doble gamertag (display name + usuario de registro)
   const myAccount = S.accountUser || S.user || 'usuario';
   const myUid = (window._fbCurrentUser && window._fbCurrentUser.uid) || null;
+  const nowTs = Date.now();
+
   const msgObj = {
-    name:        S.user,                  // Gamertag público (display name)
-    accountUser: myAccount,               // Gamertag original de registro
-    uid:         myUid,                   // Identificador único de Firebase
+    name:        S.user || 'Usuario',
+    accountUser: myAccount,
     role:        S.role || 'Aspirante',
-    picture:     S.googlePicture || null,
-    ts:          serverTimestamp(),
+    ts:          nowTs,
   };
+  if (myUid) msgObj.uid = myUid;
+  if (S.googlePicture) msgObj.picture = S.googlePicture;
+  if (text) msgObj.text = text;
 
   if (_pendingImg) {
     msgObj.imageData = _pendingImg;
-    if (text) msgObj.text = text;
     cancelImg();
-  } else {
-    msgObj.text = text;
   }
 
   if (_replyTo) {
@@ -13245,11 +13242,34 @@ window.sendChatMsg = function() {
     cancelReply();
   }
 
-  push(msgsRef, msgObj);
+  window._lastSentMsg = text;
+  _lastChatMsgTs = Date.now();
 
+  const savedText = input.value;
   input.value = '';
   input.style.height = 'auto';
   document.getElementById('chatMentions')?.classList.remove('show');
+
+  try {
+    if (window._fbDB) {
+      await push(msgsRef, msgObj);
+    } else {
+      throw new Error('Firebase DB unready');
+    }
+  } catch(sdkErr) {
+    console.warn('Firebase push failed, trying REST fallback:', sdkErr);
+    try {
+      await fetch('https://exani-dash-adeff-default-rtdb.firebaseio.com/chat/messages.json', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(msgObj)
+      });
+    } catch(restErr) {
+      console.error('All send mechanisms failed:', restErr);
+      input.value = savedText; // Restaurar texto si falló
+      alert('Error al enviar mensaje: ' + (sdkErr.message || restErr.message));
+    }
+  }
 };
 
 // ── Toggle chat ──
