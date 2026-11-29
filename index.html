@@ -7413,7 +7413,7 @@ function closeProfileMenu() {
 // ══════════════════════════════════════════
 //  ZIP HANDLING
 // ══════════════════════════════════════════
-async function handleFile(file) {
+async function handleFile(file, catalogMeta = null) {
   if (!file || !file.name.endsWith('.zip')) {
     showDashError('Solo se aceptan archivos <code>.zip</code>'); return;
   }
@@ -7433,10 +7433,23 @@ async function handleFile(file) {
     const jsonText = await jsonFile.async('string');
     const parsed = JSON.parse(jsonText);
 
+    // ── 1.1 Leer meta.json si existe en el ZIP ──
+    const metaFile = Object.values(zip.files).find(f =>
+      !f.dir && f.name.match(/(meta|metadata)\.json$/i)
+    );
+    let metaFromFile = {};
+    if (metaFile) {
+      try {
+        metaFromFile = JSON.parse(await metaFile.async('string')) || {};
+      } catch (err) {
+        console.warn('Error leyendo meta.json del ZIP:', err);
+      }
+    }
+
     // Soportar tanto array directo como { meta, questions }
     const data = Array.isArray(parsed)
-      ? { meta: {}, questions: parsed }
-      : parsed;
+      ? { meta: metaFromFile, questions: parsed }
+      : { ...parsed, meta: { ...metaFromFile, ...(parsed.meta || {}) } };
 
     if (!data.questions?.length) throw new Error('El JSON no contiene preguntas.');
 
@@ -7450,7 +7463,23 @@ async function handleFile(file) {
         answer: (a || 'A').toString().trim().toUpperCase()
       };
     });
-    S.currentExamMeta = data.meta || {};
+
+    // Combinar metadatos: del archivo, del catálogo o inferir del nombre
+    let finalMeta = { ...data.meta };
+    if (catalogMeta) {
+      finalMeta = { ...finalMeta, ...catalogMeta };
+    } else if (!finalMeta.titulo && window.CATALOG) {
+      const matchInCat = window.CATALOG.find(c =>
+        (c.path && c.path.includes(file.name)) || c.archivo === file.name || c.file === file.name
+      );
+      if (matchInCat) finalMeta = { ...finalMeta, ...matchInCat };
+    }
+    if (!finalMeta.titulo) {
+      finalMeta.titulo = file.name.replace(/\.zip$/i, '').replace(/[-_]/g, ' ');
+    }
+
+    S.currentExamMeta = finalMeta;
+    S.meta = finalMeta;
     S.rawZip = zip;  // guardar para re-exportar desde admin
 
     // ── 2. Load all images from images/ folder ──
@@ -7468,7 +7497,7 @@ async function handleFile(file) {
     }
 
     // ── 3. Set timer from meta and start directly ──
-    const meta = data.meta || {};
+    const meta = finalMeta;
     if (meta.tiempo_minutos) {
       S.timerSecs = meta.tiempo_minutos * 60;
     }
@@ -7860,11 +7889,11 @@ function showResults() {
   if (adminResBtn) adminResBtn.style.display = S.role === 'Administrador' ? '' : 'none';
 
   // ── Nuevas features ──
-  const examTitleRes = (window.S.currentExamMeta?.titulo || window.S.meta?.titulo || '').trim();
-  markStudyDay();                              // racha
-  savePersonalScore(examTitleRes, pct);        // dificultad personal
-  renderHistChart(examTitleRes);               // historial visual
-  loadDuelBanner(pct, examTitleRes);           // duelo vs promedio
+  const examTitleRes = (window.S.currentExamMeta?.titulo || window.S.meta?.titulo || window.S.currentExamMeta?.title || 'Simulador').trim();
+  markStudyDay();                                     // racha
+  savePersonalScore(examTitleRes, pct, ok, total);    // dificultad personal e historial de intentos
+  renderHistChart(examTitleRes);                      // historial visual
+  loadDuelBanner(pct, examTitleRes);                  // duelo vs promedio
 
   // Re-render tras guardar score personal (pequeño delay para localStorage)
   setTimeout(() => {
@@ -7879,13 +7908,9 @@ function showResults() {
 
 function exitToLogin() {
   stopTimer();
-  if (S.user) {
-    // Mantener sesión — volver al dashboard
-    updateStreak();
-    show('dashScreen');
-  } else {
-    show('loginScreen');
-  }
+  updateStreak();
+  show('dashScreen');
+  if (typeof eeRender === 'function') eeRender();
 }
 
 // ══════════════════════════════════════════
@@ -8624,7 +8649,7 @@ async function loadCatalogExam(idx) {
     const blob = await resp.blob();
     const name = path.split('/').pop();
     const file = new File([blob], name, { type: 'application/zip' });
-    await handleFile(file);
+    await handleFile(file, ex);
 
   } catch(e) {
     alert('⚠️ Error al cargar el examen.\n\n' + e.message);
@@ -9017,35 +9042,58 @@ async function loadRankingByExam() {
 
 async function loadRankingMine() {
   $('rankingBody').innerHTML = '<div class="ranking-loading">⏳ Cargando…</div>';
-  if (!window.S.user) {
-    $('rankingBody').innerHTML = '<div class="ranking-empty">🔒 Inicia sesión para ver tu historial</div>';
+  const u = (window.S && window.S.googleEmail) || (window.S && window.S.user) || 'default_user';
+  const keyHist = 'phistory_' + u.replace(/[^a-z0-9]/gi, '_');
+  let localEntries = [];
+  try { localEntries = JSON.parse(localStorage.getItem(keyHist) || '[]'); } catch {}
+  if (!localEntries.length) {
+    try { localEntries = JSON.parse(localStorage.getItem('phistory_default_user') || '[]'); } catch {}
+  }
+
+  let fbEntries = [];
+  if (window.S && window.S.user) {
+    try {
+      const safeKey = window.S.googleEmail
+        ? window.S.googleEmail.replace(/[.#$[\]]/g, '_')
+        : 'u_' + window.S.user.toLowerCase().replace(/[^a-z0-9]/g, '_');
+      const data = await fetch(FB_URL + '/history/' + safeKey + '.json').then(r => r.json());
+      if (data) fbEntries = Object.values(data);
+    } catch (e) {
+      console.warn('FB history fetch error', e);
+    }
+  }
+
+  // Combinar entradas locales y remotas sin duplicados
+  const allMap = new Map();
+  [...localEntries, ...fbEntries].forEach(e => {
+    if (!e || !e.exam) return;
+    const k = `${e.exam}_${Math.round((e.ts||0)/1000)}`;
+    if (!allMap.has(k)) allMap.set(k, e);
+  });
+  const entries = Array.from(allMap.values()).sort((a,b) => (b.ts||0) - (a.ts||0));
+
+  if (!entries.length) {
+    $('rankingBody').innerHTML = '<div class="ranking-empty">Aún no tienes exámenes completados 📚<br><span style="font-size:12px;color:var(--muted)">¡Termina un examen para ver tu historial aquí!</span></div>';
     return;
   }
-  try {
-    const safeKey = window.S.googleEmail
-      ? window.S.googleEmail.replace(/[.#$[\]]/g, '_')
-      : 'u_' + window.S.user.toLowerCase().replace(/[^a-z0-9]/g, '_');
-    const data = await fetch(FB_URL + '/history/' + safeKey + '.json').then(r => r.json());
-    if (!data) { $('rankingBody').innerHTML = '<div class="ranking-empty">Aún no tienes exámenes completados 📚<br><span style="font-size:12px;color:var(--muted)">¡Termina un examen para ver tu historial!</span></div>'; return; }
-    const entries = Object.values(data).sort((a,b) => b.ts - a.ts);
-    let html = `<div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:12px">TUS ÚLTIMOS ${Math.min(entries.length,20)} EXÁMENES</div>`;
-    html += entries.slice(0,20).map(e => {
-      const examName = (e.exam && e.exam !== 'undefined') ? e.exam : 'Examen sin nombre';
-      const date = e.ts ? new Date(e.ts).toLocaleDateString('es-MX', {day:'numeric',month:'short',year:'numeric'}) : '—';
-      const col = e.pct >= 60 ? 'var(--teal)' : 'var(--red)';
-      const pct = e.pct != null ? e.pct : 0;
-      const ok = e.ok ?? '—';
-      const total = e.total ?? '—';
-      return `<div class="ranking-row">
-        <div style="flex:1">
-          <div style="font-size:13px;font-weight:700;color:var(--text)">${examName}</div>
-          <div style="font-size:11px;color:var(--muted)">${date} · ${ok}/${total} correctas</div>
-        </div>
-        <div style="font-size:18px;font-weight:900;color:${col};font-family:'JetBrains Mono',monospace">${pct}%</div>
-      </div>`;
-    }).join('');
-    $('rankingBody').innerHTML = html;
-  } catch { $('rankingBody').innerHTML = '<div class="ranking-empty">❌ Error</div>'; }
+
+  let html = `<div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:12px">TUS ÚLTIMOS ${Math.min(entries.length,25)} INTENTOS</div>`;
+  html += entries.slice(0, 25).map(e => {
+    const examName = (e.exam && e.exam !== 'undefined' && e.exam !== 'Examen sin nombre') ? e.exam : 'Examen de práctica';
+    const date = e.ts ? new Date(e.ts).toLocaleDateString('es-MX', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '—';
+    const pct = e.pct != null ? e.pct : 0;
+    const col = pct >= 60 ? 'var(--teal)' : 'var(--red)';
+    const ok = e.ok ?? '—';
+    const total = e.total ?? '—';
+    return `<div class="ranking-row" style="animation:fadeIn .2s ease-out">
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:700;color:var(--text)">${examName}</div>
+        <div style="font-size:11px;color:var(--muted)">${date} · ${ok}/${total} correctas</div>
+      </div>
+      <div style="font-size:18px;font-weight:900;color:${col};font-family:'JetBrains Mono',monospace">${pct}%</div>
+    </div>`;
+  }).join('');
+  $('rankingBody').innerHTML = html;
 }
 
 function renderRankingList(entries) {
@@ -15200,32 +15248,62 @@ function markStudyDay() {
 // ══════════════════════════════════════════════════════
 function getPersonalDiffBadge(titulo) {
   if (!titulo) return '';
-  const u = window.S && window.S.googleEmail ? window.S.googleEmail : (window.S && window.S.user ? window.S.user : null);
-  if (!u) return '';
-  const key   = 'pscores_' + u.replace(/[^a-z0-9]/gi,'_');
-  let scores  = {};
-  try { scores = JSON.parse(localStorage.getItem(key) || '{}'); } catch {}
-  const examScores = scores[titulo];
+  const u = (window.S && window.S.googleEmail) ? window.S.googleEmail : ((window.S && window.S.user) ? window.S.user : 'default_user');
+  const keyScores = 'pscores_' + u.replace(/[^a-z0-9]/gi,'_');
+  let scores = {};
+  try { scores = JSON.parse(localStorage.getItem(keyScores) || '{}'); } catch {}
+  let examScores = scores[titulo];
+
+  if (!examScores || !examScores.length) {
+    try {
+      const defScores = JSON.parse(localStorage.getItem('pscores_default_user') || '{}');
+      examScores = defScores[titulo];
+    } catch {}
+  }
+
   if (!examScores || !examScores.length) {
     return '<span class="diff-badge diff-new">🆕 Sin intentos</span>';
   }
+
   const best = Math.max(...examScores);
-  if (best >= 60) return '<span class="diff-badge diff-easy">✅ Aprobado · ' + best + '%</span>';
-  return '<span class="diff-badge diff-hard">🔥 Retador · Mejor: ' + best + '%</span>';
+  const count = examScores.length;
+  const labelInt = count === 1 ? '1 intento' : `${count} intentos`;
+  if (best >= 60) {
+    return `<span class="diff-badge diff-easy" title="${count} intento(s) registrado(s)">✅ Aprobado · ${best}% <span style="font-size:10px;opacity:.85">(${labelInt})</span></span>`;
+  }
+  return `<span class="diff-badge diff-hard" title="${count} intento(s) registrado(s)">🔥 Retador · Mejor: ${best}% <span style="font-size:10px;opacity:.85">(${labelInt})</span></span>`;
 }
 
-// Guardar score personal para el indicador de dificultad
-function savePersonalScore(titulo, pct) {
-  const u = window.S && window.S.googleEmail ? window.S.googleEmail : (window.S && window.S.user ? window.S.user : null);
-  if (!u || !titulo) return;
-  const key  = 'pscores_' + u.replace(/[^a-z0-9]/gi,'_');
+// Guardar score personal para el indicador de dificultad e historial completo
+function savePersonalScore(titulo, pct, ok, total) {
+  const u = (window.S && window.S.googleEmail) ? window.S.googleEmail : ((window.S && window.S.user) ? window.S.user : 'default_user');
+  if (!titulo) return;
+
+  // 1. Array de porcentajes para badges y gráficos
+  const keyScores = 'pscores_' + u.replace(/[^a-z0-9]/gi,'_');
   let scores = {};
-  try { scores = JSON.parse(localStorage.getItem(key) || '{}'); } catch {}
+  try { scores = JSON.parse(localStorage.getItem(keyScores) || '{}'); } catch {}
   if (!scores[titulo]) scores[titulo] = [];
   scores[titulo].push(pct);
-  // Mantener solo los últimos 20 intentos por examen
-  if (scores[titulo].length > 20) scores[titulo] = scores[titulo].slice(-20);
-  localStorage.setItem(key, JSON.stringify(scores));
+  if (scores[titulo].length > 30) scores[titulo] = scores[titulo].slice(-30);
+  localStorage.setItem(keyScores, JSON.stringify(scores));
+
+  // 2. Historial detallado de intentos individuales (local y persistente)
+  const keyHist = 'phistory_' + u.replace(/[^a-z0-9]/gi,'_');
+  let history = [];
+  try { history = JSON.parse(localStorage.getItem(keyHist) || '[]'); } catch {}
+  history.unshift({
+    exam: titulo,
+    pct: pct,
+    ok: ok ?? 0,
+    total: total ?? (window.S?.questions?.length || 0),
+    ts: Date.now()
+  });
+  if (history.length > 50) history = history.slice(0, 50);
+  localStorage.setItem(keyHist, JSON.stringify(history));
+
+  // 3. Forzar re-render de las tarjetas para que el badge de intentos se actualice de inmediato
+  if (typeof eeRender === 'function') eeRender();
 }
 
 // ══════════════════════════════════════════════════════
@@ -15278,15 +15356,38 @@ let _histChartInstance = null;
 function renderHistChart(titulo) {
   const wrap = document.getElementById('histChartWrap');
   if (!wrap) return;
-  const u = window.S && window.S.googleEmail ? window.S.googleEmail : (window.S && window.S.user ? window.S.user : null);
-  if (!u) return;
-  const key  = 'pscores_' + u.replace(/[^a-z0-9]/gi,'_');
+  const u = (window.S && window.S.googleEmail) ? window.S.googleEmail : ((window.S && window.S.user) ? window.S.user : 'default_user');
+  const key = 'pscores_' + u.replace(/[^a-z0-9]/gi,'_');
   let scores = {};
   try { scores = JSON.parse(localStorage.getItem(key) || '{}'); } catch {}
-  const arr = scores[titulo];
-  if (!arr || arr.length < 2) return; // necesita al menos 2 intentos
+  let arr = scores[titulo];
+  if (!arr || !arr.length) {
+    try {
+      const defScores = JSON.parse(localStorage.getItem('pscores_default_user') || '{}');
+      arr = defScores[titulo];
+    } catch {}
+  }
+  if (!arr || !arr.length) return;
 
   wrap.style.display = 'block';
+
+  if (arr.length === 1) {
+    wrap.innerHTML = `
+      <div class="hist-chart-title">📈 Tu progreso en este examen</div>
+      <div style="background:rgba(13,148,136,.06);border:1.5px dashed var(--teal);border-radius:12px;padding:16px;text-align:center;margin-top:10px">
+        <div style="font-size:15px;font-weight:800;color:var(--teal)">🎯 ¡Primer intento registrado con éxito!</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.4">
+          Puntaje de este intento: <b style="color:var(--teal)">${arr[0]}%</b>.<br/>
+          ¡Al realizar tu segundo intento se activará aquí la gráfica comparativa de tu evolución!
+        </div>
+      </div>`;
+    return;
+  }
+
+  wrap.innerHTML = `
+    <div class="hist-chart-title">📈 Tu progreso en este examen (${arr.length} intentos)</div>
+    <canvas id="histChart" height="120"></canvas>`;
+
   const ctx = document.getElementById('histChart').getContext('2d');
   if (_histChartInstance) _histChartInstance.destroy();
 
