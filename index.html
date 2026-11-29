@@ -196,10 +196,19 @@ button,input{font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer}
 .pview-center{text-align:center}
 
 /* ── MY PROFILE EDITOR ── */
+.myp-limit-pill{padding:9px 12px;border-radius:12px;font-size:11.5px;line-height:1.45;margin-bottom:14px;display:flex;align-items:flex-start;gap:8px}
+.myp-limit-pill.available{background:rgba(13,148,136,.08);border:1px solid rgba(13,148,136,.3);color:#0f766e}
+.myp-limit-pill.locked{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+.myp-avatar-preview-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:16px}
+.myp-avatar-preview-box{position:relative;width:80px;height:80px}
+.myp-avatar-preview{width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 4px 16px rgba(0,0,0,.12);background:linear-gradient(135deg,var(--teal),#065f46);color:#fff;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.myp-photo-badge{position:absolute;bottom:-2px;right:-2px;width:28px;height:28px;border-radius:50%;background:#0d9488;color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.15);transition:transform .15s}
+.myp-photo-badge:hover{transform:scale(1.1)}
+
 .myp-overlay{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:500;
   display:none;align-items:center;justify-content:center;backdrop-filter:blur(5px)}
 .myp-overlay.show{display:flex}
-.myp-modal{background:#fff;border-radius:24px;width:min(380px,92vw);padding:32px 28px;
+.myp-modal{background:#fff;border-radius:24px;width:min(420px,94vw);max-height:90vh;overflow-y:auto;padding:26px 24px;
   box-shadow:0 24px 64px rgba(0,0,0,.18);animation:fadeUp .2s ease}
 .myp-title{font-size:17px;font-weight:800;color:var(--text);margin-bottom:6px}
 .myp-sub{font-size:12px;color:var(--muted);margin-bottom:22px}
@@ -7623,25 +7632,33 @@ function updateProfileUI() {
   const initials = name.slice(0,2).toUpperCase();
 
   function setAvatar(smallId, bigId, imgClass) {
-    const small = $(smallId);
-    const big   = $(bigId);
-    if (!small || !big) return;
-    if (pic) {
-      // Reemplazar el div de iniciales por una imagen real
-      const mkImg = (id) => {
-        const img = document.createElement('img');
-        img.src = pic; img.alt = name;
-        img.className = imgClass;
-        img.id = id;
-        img.onerror = () => { img.style.display='none'; };
-        return img;
-      };
-      small.parentNode.replaceChild(mkImg(smallId), small);
-      big.parentNode.replaceChild(mkImg(bigId), big);
-    } else {
-      small.textContent = initials;
-      big.textContent   = initials;
-    }
+    [ { id: smallId, cls: imgClass }, { id: bigId, cls: imgClass } ].forEach(item => {
+      let el = $(item.id);
+      if (!el) return;
+      if (pic) {
+        if (el.tagName === 'IMG') {
+          el.src = pic;
+          el.style.display = '';
+        } else {
+          const img = document.createElement('img');
+          img.src = pic; img.alt = name;
+          img.className = el.className;
+          img.id = item.id;
+          img.onerror = () => { img.style.display='none'; };
+          el.parentNode.replaceChild(img, el);
+        }
+      } else {
+        if (el.tagName === 'IMG') {
+          const div = document.createElement('div');
+          div.className = item.cls || el.className;
+          div.id = item.id;
+          div.textContent = initials;
+          el.parentNode.replaceChild(div, el);
+        } else {
+          el.textContent = initials;
+        }
+      }
+    });
   }
 
   setAvatar('profileAvatarSmall',      'profileAvatarBig',      'profile-avatar');
@@ -13249,40 +13266,161 @@ window.closePView = function(e) {
     document.getElementById('pviewOverlay').classList.remove('show');
 };
 
-// ── Mi Perfil: editar redes ──
+// ── Mi Perfil: edición con límite diario de 24h ──
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+let _stagedPhoto = undefined;
+let _origName = '';
+let _origPhoto = '';
+let _canEditIdentity = true;
+
+function _getUserStorageKey() {
+  const u = (window.S && (window.S.googleEmail || window.S.user)) || 'default_user';
+  return encodeURIComponent(u).replace(/[.#$/\[\]]/g, '_');
+}
+
+function _renderMypAvatarPreview(photoUrl, name) {
+  const p = document.getElementById('mypAvatarPreview');
+  const removeBtn = document.getElementById('mypPhotoRemoveBtn');
+  if (!p) return;
+  const initials = (name || window.S.user || '?').slice(0, 2).toUpperCase();
+  if (photoUrl) {
+    p.innerHTML = `<img src="${photoUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" alt=""/>`;
+    if (removeBtn && _canEditIdentity) removeBtn.style.display = 'inline-block';
+  } else {
+    p.innerHTML = initials;
+    if (removeBtn) removeBtn.style.display = 'none';
+  }
+}
+
+window.handleMypPhotoSelect = function(input) {
+  if (!_canEditIdentity) return;
+  const file = input.files && input.files[0];
+  if (!file || !file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const maxDim = 200;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      _stagedPhoto = canvas.toDataURL('image/jpeg', 0.82);
+      _renderMypAvatarPreview(_stagedPhoto, document.getElementById('mypName')?.value);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+
+window.removeMypPhoto = function() {
+  if (!_canEditIdentity) return;
+  _stagedPhoto = '';
+  _renderMypAvatarPreview('', document.getElementById('mypName')?.value);
+};
+
 window.openMyProfile = async function() {
   const overlay = document.getElementById('mypOverlay');
   if (!overlay) return;
   document.getElementById('mypSaved').style.display = 'none';
-  document.getElementById('mypDesc').value = '';
-  document.getElementById('mypIG').value  = '';
-  document.getElementById('mypTT').value  = '';
-  ['mypIGErr','mypTTErr'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
-  ['mypIG','mypTT'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('myp-inp-err'); });
+  const nameEl = document.getElementById('mypName');
+  const descEl = document.getElementById('mypDesc');
+  const igEl   = document.getElementById('mypIG');
+  const ttEl   = document.getElementById('mypTT');
+  if (descEl) descEl.value = '';
+  if (igEl)   igEl.value   = '';
+  if (ttEl)   ttEl.value   = '';
+  ['mypNameErr','mypIGErr','mypTTErr'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+  ['mypName','mypIG','mypTT'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('myp-inp-err'); });
 
-  overlay.classList.add('show');
+  _origName = (window.S && window.S.user) || '';
+  _origPhoto = (window.S && window.S.googlePicture) || '';
+  _stagedPhoto = _origPhoto;
+  if (nameEl) nameEl.value = _origName;
 
-  const u = (window.S && window.S.user) || 'default_user';
-  const _safeKey = encodeURIComponent(u).replace(/[.#$/\[\]]/g, '_');
+  const key = _getUserStorageKey();
+  let lastEdit = Number(localStorage.getItem('lastProfileUpdate_' + key) || 0);
 
-  // 1. Cargar de localStorage inmediatamente
+  // 1. Cargar datos locales
   try {
-    const cached = JSON.parse(localStorage.getItem('userSocials_' + _safeKey) || '{}');
-    if (cached.desc) document.getElementById('mypDesc').value = cached.desc;
-    if (cached.ig)   document.getElementById('mypIG').value   = cached.ig;
-    if (cached.tt)   document.getElementById('mypTT').value   = cached.tt;
+    const cached = JSON.parse(localStorage.getItem('userSocials_' + key) || '{}');
+    if (cached.desc && descEl) descEl.value = cached.desc;
+    if (cached.ig   && igEl)   igEl.value   = cached.ig;
+    if (cached.tt   && ttEl)   ttEl.value   = cached.tt;
+    if (cached.lastProfileUpdate) lastEdit = Math.max(lastEdit, Number(cached.lastProfileUpdate));
   } catch {}
 
-  // 2. Sincronizar con Firebase
+  // 2. Evaluar restricción de 24 horas
+  const elapsed = Date.now() - lastEdit;
+  _canEditIdentity = !lastEdit || (elapsed >= ONE_DAY_MS);
+
+  const pill = document.getElementById('mypDailyLimitPill');
+  const photoBtn = document.getElementById('mypPhotoBtn');
+  const photoBadgeBtn = document.getElementById('mypPhotoBadgeBtn');
+  const removeBtn = document.getElementById('mypPhotoRemoveBtn');
+
+  if (_canEditIdentity) {
+    if (pill) {
+      pill.className = 'myp-limit-pill available';
+      pill.innerHTML = '<span>✅ <b>Cambio disponible:</b> Puedes actualizar tu nombre y foto de perfil hoy (1 cambio cada 24 horas).</span>';
+    }
+    if (nameEl) { nameEl.disabled = false; nameEl.style.opacity = '1'; nameEl.style.cursor = ''; }
+    if (photoBtn) { photoBtn.disabled = false; photoBtn.style.opacity = '1'; }
+    if (photoBadgeBtn) { photoBadgeBtn.disabled = false; photoBadgeBtn.style.opacity = '1'; }
+  } else {
+    const rem = ONE_DAY_MS - elapsed;
+    const hrs = Math.floor(rem / 3600000);
+    const mins = Math.floor((rem % 3600000) / 60000);
+    const timeStr = hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+    if (pill) {
+      pill.className = 'myp-limit-pill locked';
+      pill.innerHTML = `<span>🔒 <b>Límite activo:</b> Tu nombre y foto están bloqueados por seguridad. Próximo cambio disponible en: <b>${timeStr}</b>.<br><small style="color:var(--muted)">Puedes editar tu biografía y redes sociales en cualquier momento.</small></span>`;
+    }
+    if (nameEl) { nameEl.disabled = true; nameEl.style.opacity = '0.65'; nameEl.style.cursor = 'not-allowed'; }
+    if (photoBtn) { photoBtn.disabled = true; photoBtn.style.opacity = '0.5'; }
+    if (photoBadgeBtn) { photoBadgeBtn.disabled = true; photoBadgeBtn.style.opacity = '0.5'; }
+    if (removeBtn) removeBtn.style.display = 'none';
+  }
+
+  _renderMypAvatarPreview(_stagedPhoto, _origName);
+  overlay.classList.add('show');
+
+  // 3. Sincronizar con Firebase en segundo plano
   try {
     if (window._fbDB) {
       const { db: _db, ref: _ref, get: _get } = window._fbDB;
-      const snap = await _get(_ref(_db, 'userSocials/' + _safeKey));
+      const snap = await _get(_ref(_db, 'userSocials/' + key));
       if (snap.exists()) {
         const d = snap.val();
-        if (d.desc) document.getElementById('mypDesc').value = d.desc;
-        if (d.ig)   document.getElementById('mypIG').value   = d.ig;
-        if (d.tt)   document.getElementById('mypTT').value   = d.tt;
+        if (d.desc && descEl) descEl.value = d.desc;
+        if (d.ig   && igEl)   igEl.value   = d.ig;
+        if (d.tt   && ttEl)   ttEl.value   = d.tt;
+        if (d.lastProfileUpdate) {
+          const fbLast = Number(d.lastProfileUpdate);
+          if (fbLast > lastEdit) {
+            localStorage.setItem('lastProfileUpdate_' + key, String(fbLast));
+            const newElapsed = Date.now() - fbLast;
+            if (newElapsed < ONE_DAY_MS) {
+              _canEditIdentity = false;
+              if (nameEl) { nameEl.disabled = true; nameEl.style.opacity = '0.65'; nameEl.style.cursor = 'not-allowed'; }
+              if (photoBtn) photoBtn.disabled = true;
+              if (photoBadgeBtn) photoBadgeBtn.disabled = true;
+              if (removeBtn) removeBtn.style.display = 'none';
+              const newRem = ONE_DAY_MS - newElapsed;
+              const newHrs = Math.floor(newRem / 3600000);
+              const newMins = Math.floor((newRem % 3600000) / 60000);
+              if (pill) {
+                pill.className = 'myp-limit-pill locked';
+                pill.innerHTML = `<span>🔒 <b>Límite activo:</b> Próximo cambio disponible en: <b>${newHrs}h ${newMins}m</b>.</span>`;
+              }
+            }
+          }
+        }
       }
     }
   } catch(e) { console.warn('Social load error:', e); }
@@ -13293,25 +13431,39 @@ function _validateSocialURL(url, allowed) {
   if (!url) return true; // vacío = ok, se borra
   try {
     const u = new URL(url);
-    // FIX: forzar solo HTTPS, bloquear javascript:, data:, etc.
     if (u.protocol !== 'https:') return false;
     return allowed.some(domain => u.hostname === domain || u.hostname.endsWith('.' + domain));
   } catch { return false; }
 }
 
 window.saveMyProfile = async function() {
+  const nameEl = document.getElementById('mypName');
   const descEl = document.getElementById('mypDesc');
   const igEl   = document.getElementById('mypIG');
   const ttEl   = document.getElementById('mypTT');
-  let desc = descEl ? descEl.value.trim() : '';
-  let ig   = igEl   ? igEl.value.trim()   : '';
-  let tt   = ttEl   ? ttEl.value.trim()   : '';
+  let newName = nameEl ? nameEl.value.trim() : _origName;
+  let desc    = descEl ? descEl.value.trim() : '';
+  let ig      = igEl   ? igEl.value.trim()   : '';
+  let tt      = ttEl   ? ttEl.value.trim()   : '';
 
   // Limpiar errores previos
-  ['mypIGErr','mypTTErr'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
-  ['mypIG','mypTT'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('myp-inp-err'); });
+  ['mypNameErr','mypIGErr','mypTTErr'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+  ['mypName','mypIG','mypTT'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('myp-inp-err'); });
 
-  // Normalizar URLs automáticamente (permite @usuario o usuario directo)
+  // Validar nombre si se intentó cambiar
+  const nameChanged = _canEditIdentity && newName && (newName !== _origName);
+  const photoChanged = _canEditIdentity && (_stagedPhoto !== undefined && _stagedPhoto !== _origPhoto);
+  const identityChanged = nameChanged || photoChanged;
+
+  if (nameChanged) {
+    if (newName.length < 2 || newName.length > 32 || /[<>]/.test(newName)) {
+      document.getElementById('mypNameErr').style.display = 'block';
+      if (nameEl) nameEl.classList.add('myp-inp-err');
+      return;
+    }
+  }
+
+  // Normalizar URLs automáticamente
   if (ig) {
     if (!ig.startsWith('http://') && !ig.startsWith('https://')) {
       ig = 'https://www.instagram.com/' + ig.replace(/^@/, '').replace(/^instagram\.com\//i, '');
@@ -13341,20 +13493,62 @@ window.saveMyProfile = async function() {
   const btn = document.querySelector('.myp-save');
   if (btn) { btn.disabled = true; btn.textContent = 'Guardando…'; }
 
-  const u = (window.S && window.S.user) || 'default_user';
-  const _safeKey = encodeURIComponent(u).replace(/[.#$/\[\]]/g, '_');
-  const payload = { _updated: Date.now(), desc, ig, tt };
+  const key = _getUserStorageKey();
+  let updatedTs = undefined;
+
+  if (identityChanged) {
+    updatedTs = Date.now();
+    localStorage.setItem('lastProfileUpdate_' + key, String(updatedTs));
+
+    // Aplicar a sesión
+    if (nameChanged) window.S.user = newName;
+    if (photoChanged) window.S.googlePicture = _stagedPhoto || null;
+
+    try {
+      const sessStr = localStorage.getItem('exani_session');
+      if (sessStr) {
+        const sess = JSON.parse(sessStr);
+        sess.user = window.S.user;
+        sess.googlePicture = window.S.googlePicture;
+        localStorage.setItem('exani_session', JSON.stringify(sess));
+      }
+    } catch {}
+
+    // Actualizar UI completa en caliente
+    updateProfileUI();
+    syncSidebar();
+    const mAvatar = document.getElementById('modeUserAvatar');
+    const mName = document.getElementById('modeUserName');
+    if (mName) mName.textContent = window.S.user;
+    if (mAvatar) {
+      if (window.S.googlePicture) {
+        mAvatar.innerHTML = `<img src="${window.S.googlePicture}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" alt=""/>`;
+      } else {
+        mAvatar.textContent = (window.S.user || '?').slice(0, 2).toUpperCase();
+      }
+    }
+  }
+
+  const payload = {
+    _updated: Date.now(),
+    desc,
+    ig,
+    tt,
+    name: window.S.user,
+    picture: window.S.googlePicture
+  };
+  if (updatedTs) payload.lastProfileUpdate = updatedTs;
 
   // 1. Guardar en localStorage
   try {
-    localStorage.setItem('userSocials_' + _safeKey, JSON.stringify(payload));
+    localStorage.setItem('userSocials_' + key, JSON.stringify(payload));
   } catch {}
 
   // 2. Guardar en Firebase
   try {
     if (window._fbDB) {
-      const { db: _db, ref: _ref, set: _set } = window._fbDB;
-      await _set(_ref(_db, 'userSocials/' + _safeKey), payload);
+      const { db: _db, ref: _ref, update: _update } = window._fbDB;
+      await _update(_ref(_db, 'userSocials/' + key), payload);
     }
   } catch(e) {
     console.warn('Firebase social save warning:', e);
@@ -13362,13 +13556,16 @@ window.saveMyProfile = async function() {
 
   const saved = document.getElementById('mypSaved');
   if (saved) {
+    saved.textContent = identityChanged
+      ? '✓ Perfil y redes actualizados (Límite diario registrado)'
+      : '✓ Guardado correctamente';
     saved.style.display = 'block';
     setTimeout(() => { saved.style.display = 'none'; }, 2500);
   }
   if (btn) { btn.disabled = false; btn.textContent = 'Guardar'; }
   setTimeout(() => {
     document.getElementById('mypOverlay')?.classList.remove('show');
-  }, 1000);
+  }, 1100);
 };
 
 window.closeMypOverlay = function(e) {
@@ -14175,8 +14372,34 @@ window._enterDash = function(user, role, picture, email) {
 <!-- MY PROFILE EDITOR MODAL -->
 <div class="myp-overlay" id="mypOverlay" onclick="closeMypOverlay(event)">
   <div class="myp-modal">
-    <div class="myp-title">👤 Mi Perfil</div>
-    <div class="myp-sub">Personaliza tu perfil. Todo será visible para otros usuarios.</div>
+    <div class="myp-title">👤 Editar Mi Perfil</div>
+    <div class="myp-sub">Personaliza tu foto, nombre y redes. Visible para toda la comunidad.</div>
+
+    <!-- AVATAR / FOTO -->
+    <div class="myp-avatar-preview-wrap">
+      <div class="myp-avatar-preview-box">
+        <div class="myp-avatar-preview" id="mypAvatarPreview">?</div>
+        <button type="button" class="myp-photo-badge" id="mypPhotoBadgeBtn" onclick="document.getElementById('mypPhotoInp').click()" title="Subir foto de perfil">📷</button>
+      </div>
+      <input type="file" id="mypPhotoInp" accept="image/*" style="display:none" onchange="handleMypPhotoSelect(this)"/>
+      <div style="display:flex;gap:10px;margin-top:8px;align-items:center">
+        <button type="button" id="mypPhotoBtn" onclick="document.getElementById('mypPhotoInp').click()" style="background:none;border:none;font-size:11.5px;color:var(--teal);font-weight:700;cursor:pointer;padding:2px 4px">📸 Cambiar foto</button>
+        <button type="button" id="mypPhotoRemoveBtn" onclick="removeMypPhoto()" style="background:none;border:none;font-size:11.5px;color:var(--red);font-weight:600;cursor:pointer;padding:2px 4px;display:none">✕ Quitar foto</button>
+      </div>
+    </div>
+
+    <!-- DAILY LIMIT PILL -->
+    <div class="myp-limit-pill available" id="mypDailyLimitPill">
+      <span>⏰ <b>Límite diario:</b> Puedes cambiar tu nombre y foto 1 vez cada 24 horas.</span>
+    </div>
+
+    <!-- NOMBRE -->
+    <div class="myp-field">
+      <label class="myp-label">👤 Nombre para mostrar</label>
+      <input class="myp-inp" id="mypName" placeholder="Tu nombre…" maxlength="32" type="text"/>
+      <div class="myp-field-err" id="mypNameErr">⚠️ El nombre debe tener entre 2 y 32 caracteres.</div>
+    </div>
+
     <div class="myp-field">
       <label class="myp-label">📝 Descripción</label>
       <input class="myp-inp" id="mypDesc" placeholder="Cuéntanos algo sobre ti…" maxlength="120" type="text"/>
