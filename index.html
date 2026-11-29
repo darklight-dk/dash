@@ -7440,7 +7440,16 @@ async function handleFile(file) {
 
     if (!data.questions?.length) throw new Error('El JSON no contiene preguntas.');
 
-    S.questions = data.questions;
+    const _L = ['A','B','C','D','E','F'];
+    S.questions = data.questions.map(q => {
+      let a = q.answer || q.respuesta;
+      if (!a && q.answerIdx !== undefined) a = _L[q.answerIdx];
+      if (!a && q.correct !== undefined) a = typeof q.correct === 'number' ? _L[q.correct] : q.correct;
+      return {
+        ...q,
+        answer: (a || 'A').toString().trim().toUpperCase()
+      };
+    });
     S.currentExamMeta = data.meta || {};
     S.rawZip = zip;  // guardar para re-exportar desde admin
 
