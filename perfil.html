@@ -536,6 +536,11 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
 <script>
 const FB_URL = 'https://exani-dash-adeff-default-rtdb.firebaseio.com';
 
+function getFbAuthQuery() {
+  const token = localStorage.getItem('exani_fb_token');
+  return token ? `?auth=${encodeURIComponent(token)}` : '';
+}
+
 function getSession() {
   try {
     const s = JSON.parse(localStorage.getItem('exani_session') || 'null');
@@ -590,7 +595,8 @@ async function init() {
   try { streakData = JSON.parse(localStorage.getItem(sKey) || '{}'); } catch {}
 
   // Leer historial de Firebase
-  const fbHistory = await fetch(FB_URL + '/history/' + safeKey + '.json')
+  const authQ = getFbAuthQuery();
+  const fbHistory = await fetch(FB_URL + '/history/' + safeKey + '.json' + authQ)
     .then(r => r.json()).catch(() => null);
 
   const entries = [];
@@ -626,19 +632,40 @@ async function init() {
   renderBestList(byExam);
   renderHistList(entries.slice(0,20));
 
-  // Cargar seguidores y seguidos en perfil.html
+  // Cargar seguidores y seguidos en perfil.html (caché local inmediato + sync Firebase)
+  let cachedFCount = 0;
+  let cachedFgCount = 0;
   try {
-    const fRes = await fetch(FB_URL + '/userFollowers/' + safeKey + '.json').then(r => r.json()).catch(() => null);
-    const numFollowers = (fRes && typeof fRes === 'object') ? Object.keys(fRes).length : 0;
-    const elF = document.getElementById('pFollowersCount');
-    if (elF) elF.textContent = numFollowers;
+    const fObj = JSON.parse(localStorage.getItem('userFollowers_' + safeKey) || '{}');
+    cachedFCount = Object.keys(fObj).length;
+  } catch {}
+  try {
+    const fgObj = JSON.parse(localStorage.getItem('userFollowing_' + safeKey) || '{}');
+    cachedFgCount = Object.keys(fgObj).length;
+  } catch {}
+  const elF = document.getElementById('pFollowersCount');
+  if (elF) elF.textContent = cachedFCount;
+  const elFg = document.getElementById('pFollowingCount');
+  if (elFg) elFg.textContent = cachedFgCount;
+
+  try {
+    const fAuthQ = getFbAuthQuery();
+    const fRes = await fetch(FB_URL + '/userFollowers/' + safeKey + '.json' + fAuthQ).then(r => r.json()).catch(() => null);
+    if (fRes && typeof fRes === 'object') {
+      const numFollowers = Object.keys(fRes).length;
+      if (elF) elF.textContent = numFollowers;
+      try { localStorage.setItem('userFollowers_' + safeKey, JSON.stringify(fRes)); } catch {}
+    }
   } catch(e) {}
 
   try {
-    const fgRes = await fetch(FB_URL + '/userFollowing/' + safeKey + '.json').then(r => r.json()).catch(() => null);
-    const numFollowing = (fgRes && typeof fgRes === 'object') ? Object.keys(fgRes).length : 0;
-    const elFg = document.getElementById('pFollowingCount');
-    if (elFg) elFg.textContent = numFollowing;
+    const fgAuthQ = getFbAuthQuery();
+    const fgRes = await fetch(FB_URL + '/userFollowing/' + safeKey + '.json' + fgAuthQ).then(r => r.json()).catch(() => null);
+    if (fgRes && typeof fgRes === 'object') {
+      const numFollowing = Object.keys(fgRes).length;
+      if (elFg) elFg.textContent = numFollowing;
+      try { localStorage.setItem('userFollowing_' + safeKey, JSON.stringify(fgRes)); } catch {}
+    }
   } catch(e) {}
 
   // Renderizar roles e insignias sólidos (NO transparentes, NO neón)
@@ -890,7 +917,8 @@ async function loadSocials() {
 
   // Intento desde Firebase
   try {
-    const res = await fetch(FB_URL + '/userSocials/' + safeKey + '.json').then(r => r.json()).catch(() => null);
+    const socAuthQ = getFbAuthQuery();
+    const res = await fetch(FB_URL + '/userSocials/' + safeKey + '.json' + socAuthQ).then(r => r.json()).catch(() => null);
     if (res && typeof res === 'object') {
       data = { ...data, ...res };
       localStorage.setItem('userSocials_' + safeKey, JSON.stringify(data));
@@ -905,6 +933,14 @@ async function loadSocials() {
         if (sess) {
           sess.banner = data.banner;
           localStorage.setItem('exani_session', JSON.stringify(sess));
+        }
+      }
+      if (data.picture) {
+        const sess = getSession();
+        if (sess && !sess.googlePicture) {
+          sess.googlePicture = data.picture;
+          localStorage.setItem('exani_session', JSON.stringify(sess));
+          renderHero(sess);
         }
       }
     }
@@ -1195,7 +1231,8 @@ async function saveEditSocials() {
 
   // Guardar en Firebase REST
   try {
-    await fetch(FB_URL + '/userSocials/' + safeKey + '.json', {
+    const saveAuthQ = getFbAuthQuery();
+    await fetch(FB_URL + '/userSocials/' + safeKey + '.json' + saveAuthQ, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
