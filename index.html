@@ -1598,24 +1598,323 @@ button,input{font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer}
 .cb.eq{background:#065f46;color:#fff;border-color:#065f46}
 .cb.fn{background:#e2e8f0;border-color:var(--b2)}
 
-/* results */
-#resultsScreen{flex-direction:column;align-items:center;justify-content:flex-start;
-  background:var(--dark);padding:40px 20px;overflow-y:auto}
-.res-card{background:var(--panel);border-radius:24px;padding:48px;
-  max-width:600px;width:100%;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.1)}
-.res-card.pass{border:2px solid var(--teal);box-shadow:0 0 64px rgba(13,148,136,.1)}
-.res-card.fail{border:2px solid var(--red);box-shadow:0 0 64px rgba(220,38,38,.1)}
-.res-emoji{font-size:72px;margin-bottom:16px}
-.res-label{font-size:30px;font-weight:900;margin-bottom:8px}
-.res-pct{font-size:88px;font-weight:900;font-family:'JetBrains Mono',monospace;line-height:1}
-.res-card.pass .res-pct{color:var(--teal)}.res-card.fail .res-pct{color:var(--red)}
-.res-sub{color:var(--muted);font-size:16px;margin-top:8px}
-.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px}
-.s-box{background:var(--card);border-radius:14px;padding:18px;border:1px solid var(--b2)}
-.s-lbl{color:var(--muted);font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
-.s-val{font-size:32px;font-weight:800;font-family:'JetBrains Mono',monospace}
-.review-grid{margin-top:24px;background:var(--card);border-radius:14px;
-  padding:20px;max-height:300px;overflow-y:auto;text-align:center;border:1px solid var(--b2)}
+/* ══════════════════════════════════════════════════════
+   MODERN WIDESCREEN RESULTS DASHBOARD (CENEVAL ALIGNED)
+   ══════════════════════════════════════════════════════ */
+#resultsScreen{
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  background:var(--bg);
+  padding:32px 20px 80px;
+  overflow-y:auto;
+  min-height:100vh;
+}
+.res-dashboard-container{
+  max-width:1140px;
+  width:100%;
+  margin:0 auto;
+}
+.res-card{
+  background:var(--card);
+  border:1.5px solid var(--b2);
+  border-radius:24px;
+  padding:32px;
+  box-shadow:0 12px 40px rgba(0,0,0,.06);
+  margin:0 auto 28px;
+  width:100%;
+  box-sizing:border-box;
+}
+.res-header-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:16px;
+  padding-bottom:20px;
+  border-bottom:1px solid var(--b2);
+  margin-bottom:24px;
+}
+.res-header-left{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.res-exam-tag{
+  font-size:11px;
+  font-weight:800;
+  color:var(--teal);
+  text-transform:uppercase;
+  letter-spacing:.8px;
+}
+.res-main-title{
+  font-size:24px;
+  font-weight:800;
+  color:var(--text);
+  margin:0;
+}
+.res-uni-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:#eef2ff;
+  border:1px solid #c7d2fe;
+  color:#4338ca;
+  padding:4px 12px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:700;
+}
+
+/* Dashboard Grid: Score on left, Metrics on right */
+.res-dashboard-grid{
+  display:grid;
+  grid-template-columns:1.1fr 1fr;
+  gap:24px;
+  align-items:stretch;
+  margin-bottom:28px;
+}
+@media (max-width:860px){
+  .res-dashboard-grid{grid-template-columns:1fr}
+}
+
+/* Score Panel */
+.res-score-panel{
+  background:linear-gradient(145deg,var(--card) 0%,rgba(13,148,136,.04) 100%);
+  border:1.5px solid var(--b2);
+  border-radius:20px;
+  padding:24px 28px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.res-status-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:12px;
+  font-weight:800;
+  padding:5px 14px;
+  border-radius:20px;
+  width:fit-content;
+  margin-bottom:12px;
+  letter-spacing:.3px;
+  text-transform:uppercase;
+}
+.res-status-chip.status-outstanding{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.res-status-chip.status-passed{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}
+.res-status-chip.status-developing{background:#fff1f2;color:#be123c;border:1px solid #fecdd3}
+
+.res-score-big{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  line-height:1;
+  margin-bottom:6px;
+}
+.res-score-num{
+  font-size:64px;
+  font-weight:900;
+  font-family:'DM Mono',monospace;
+  color:var(--text);
+  letter-spacing:-1px;
+}
+.res-score-unit{
+  font-size:22px;
+  font-weight:700;
+  color:var(--muted);
+}
+.res-scale-caption{
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--muted);
+  margin-bottom:18px;
+}
+
+/* Ceneval Ruler Bar */
+.res-ceneval-bar-wrap{margin-bottom:16px}
+.res-ceneval-bar-track{
+  position:relative;
+  height:10px;
+  border-radius:5px;
+  background:linear-gradient(to right,#ef4444 0%,#f59e0b 50%,#10b981 100%);
+  margin-bottom:6px;
+}
+.res-ceneval-bar-pin{
+  position:absolute;
+  top:-4px;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:#ffffff;
+  border:3px solid #0f172a;
+  box-shadow:0 2px 6px rgba(0,0,0,.25);
+  transform:translateX(-50%);
+  transition:left .5s ease;
+}
+.res-ceneval-bar-labels{
+  display:flex;
+  justify-content:space-between;
+  font-size:10.5px;
+  font-weight:700;
+  color:var(--muted);
+}
+.res-pct-pill{
+  background:var(--bg);
+  border:1px solid var(--b2);
+  border-radius:12px;
+  padding:10px 14px;
+  font-size:13px;
+  color:var(--text);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+/* 4 Metric Cards Grid */
+.res-metrics-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:14px;
+}
+.res-metric-card{
+  background:var(--bg);
+  border:1.5px solid var(--b2);
+  border-radius:16px;
+  padding:18px 16px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  transition:transform .15s ease,border-color .15s ease;
+}
+.res-metric-card:hover{transform:translateY(-2px);border-color:var(--muted)}
+.rm-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.rm-icon{font-size:20px}
+.rm-pct{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:12px}
+.metric-ok .rm-pct{background:#dcfce7;color:#15803d}
+.metric-fail .rm-pct{background:#fee2e2;color:#b91c1c}
+.metric-blank .rm-pct{background:#fef3c7;color:#b45309}
+.metric-total .rm-pct{background:#e2e8f0;color:#334155}
+.rm-num{
+  font-size:32px;
+  font-weight:800;
+  font-family:'DM Mono',monospace;
+  color:var(--text);
+  line-height:1;
+  margin-bottom:4px;
+}
+.rm-lbl{
+  font-size:11.5px;
+  font-weight:700;
+  text-transform:uppercase;
+  color:var(--muted);
+  letter-spacing:.5px;
+}
+
+/* Interactive Breakdown Section */
+.res-breakdown-section{
+  background:var(--card);
+  border:1.5px solid var(--b2);
+  border-radius:20px;
+  padding:24px 28px;
+  margin-bottom:24px;
+}
+.res-breakdown-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:16px;
+  margin-bottom:20px;
+}
+.res-breakdown-title{font-size:18px;font-weight:800;color:var(--text);margin-bottom:2px}
+.res-breakdown-sub{font-size:12.5px;color:var(--muted)}
+.res-filter-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.res-ftab{
+  background:var(--bg);
+  border:1.5px solid var(--b2);
+  border-radius:12px;
+  padding:7px 14px;
+  font-size:12px;
+  font-weight:700;
+  color:var(--muted);
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.res-ftab:hover{border-color:var(--teal);color:var(--text)}
+.res-ftab.active{background:#f0fdfa;border-color:#0d9488;color:#0f766e}
+
+/* Grid of questions */
+.review-grid-modern{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(76px,1fr));
+  gap:10px;
+}
+.q-chip-btn{
+  background:var(--bg);
+  border:1.5px solid var(--b2);
+  border-radius:12px;
+  padding:10px 6px;
+  text-align:center;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+  transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;
+  user-select:none;
+}
+.q-chip-btn:hover{
+  transform:translateY(-3px);
+  box-shadow:0 6px 16px rgba(0,0,0,.08);
+}
+.q-chip-num{font-size:10.5px;font-family:'DM Mono',monospace;font-weight:700;color:var(--muted)}
+.q-chip-ans{font-size:18px;font-weight:900;font-family:'DM Mono',monospace;line-height:1.1}
+.q-chip-tag{font-size:9.5px;font-weight:800;border-radius:4px;padding:1px 4px;margin-top:2px}
+.q-chip-btn.is-correct{background:rgba(16,185,129,.06);border-color:rgba(16,185,129,.35)}
+.q-chip-btn.is-correct .q-chip-ans{color:#059669}
+.q-chip-btn.is-correct .q-chip-tag{background:#d1fae5;color:#065f46}
+
+.q-chip-btn.is-wrong{background:rgba(239,68,68,.06);border-color:rgba(239,68,68,.35)}
+.q-chip-btn.is-wrong .q-chip-ans{color:#dc2626}
+.q-chip-btn.is-wrong .q-chip-tag{background:#fee2e2;color:#991b1b}
+
+.q-chip-btn.is-blank{background:rgba(245,158,11,.06);border-color:rgba(245,158,11,.35)}
+.q-chip-btn.is-blank .q-chip-ans{color:#d97706}
+.q-chip-btn.is-blank .q-chip-tag{background:#fef3c7;color:#92400e}
+
+/* Action Buttons Bar */
+.res-actions-bar{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin-top:24px;
+  margin-bottom:32px;
+}
+.res-btn-action{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:13px 22px;
+  border-radius:14px;
+  font-family:'Sora',sans-serif;
+  font-size:13.5px;
+  font-weight:700;
+  cursor:pointer;
+  border:none;
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.res-btn-action:hover{
+  transform:translateY(-2px);
+  box-shadow:0 4px 14px rgba(0,0,0,.12);
+}
+.res-btn-action.primary{background:linear-gradient(135deg,var(--teal),#0f766e);color:#ffffff}
+.res-btn-action.secondary{background:#004b87;color:#ffffff}
+.res-btn-action.gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#ffffff}
+.res-btn-action.outline{background:var(--card);border:1.5px solid var(--b2);color:var(--text)}
+
 .btn-exit{margin-top:24px;width:100%;background:linear-gradient(135deg,var(--teal),#065f46);
   border:none;border-radius:14px;padding:17px;font-size:16px;font-weight:800;
   color:#ffffff;letter-spacing:1px}
@@ -2696,14 +2995,13 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
   .btn-prev,.btn-next{padding:11px 18px;font-size:14px}
 
   /* Results */
-  #resultsScreen{padding:20px 12px}
-  .res-card{padding:28px 18px;border-radius:18px}
-  .res-pct{font-size:64px}
-  .res-label{font-size:22px}
-  .res-grid{grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
-  .s-box{padding:12px}
-  .s-val{font-size:24px}
-  .review-grid{padding:14px;max-height:260px}
+  #resultsScreen{padding:16px 10px 60px}
+  .res-card{padding:20px 14px;border-radius:18px}
+  .res-score-num{font-size:48px}
+  .res-metrics-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .review-grid-modern{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+  .res-breakdown-section{padding:18px 14px}
+  .res-btn-action{width:100%;text-align:center}
 
   /* Overlays */
   .ov-card{padding:28px 20px}
@@ -5192,51 +5490,150 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
   <button class="btn-resume" onclick="togglePause()">▶ Continuar examen</button>
 </div>
 
-<!-- RESULTS -->
+<!-- RESULTS (MODERN RESPONSIVE DASHBOARD CENEVAL) -->
 <div id="resultsScreen" class="screen">
-  <!-- ── BOLETA OFICIAL CENEVAL EXANI-II PREMEDICINA ── -->
-  <div id="cenevalReportContainer" style="max-width:860px;margin:0 auto;width:100%"></div>
+  <div class="res-dashboard-container">
+    <div class="res-card" id="resCard">
+      <!-- Hidden legacy targets for safety -->
+      <div style="display:none" id="resEmoji"></div>
+      <div style="display:none" id="resLabel"></div>
+      <div style="display:none" id="resPct"></div>
+      <div style="display:none" id="resSub"></div>
 
-  <div class="res-card" id="resCard" style="display:none">
-    <div class="res-emoji" id="resEmoji"></div>
-    <div class="res-label" id="resLabel"></div>
-    <div class="res-pct" id="resPct"></div>
-    <div class="res-sub" id="resSub"></div>
-    <div class="res-grid">
-      <div class="s-box"><div class="s-lbl">Correctas</div><div class="s-val" id="rOk" style="color:var(--teal)"></div></div>
-      <div class="s-box"><div class="s-lbl">Incorrectas</div><div class="s-val" id="rFail" style="color:var(--red)"></div></div>
-      <div class="s-box"><div class="s-lbl">Sin responder</div><div class="s-val" id="rBlank" style="color:var(--amber)"></div></div>
-      <div class="s-box"><div class="s-lbl">Total</div><div class="s-val" id="rTotal" style="color:var(--muted)"></div></div>
-    </div>
-    <div class="review-grid" id="reviewGrid"></div>
-    <button class="btn-exit" style="background:linear-gradient(135deg,#0d9488,#0f766e);margin-bottom:6px" onclick="openReviewMode()">📖 Revisar respuestas</button>
-    <button class="btn-exit" onclick="exitToLogin()">Volver al inicio</button>
-    <button class="btn-exit" style="background:linear-gradient(135deg,#f59e0b,#d97706);margin-top:10px" onclick="openRanking()">🏆 Ver ranking global</button>
-    <!-- ── DUELO VS PROMEDIO ── -->
-    <div class="duel-banner" id="duelBanner">
-      <div class="duel-title">⚔️ Duelo vs el grupo</div>
-      <div class="duel-row">
-        <div class="duel-col">
-          <div class="duel-col-label">Tu resultado</div>
-          <div class="duel-col-pct me" id="duelMe">—%</div>
+      <!-- Barra superior con Título de examen y chip de usuario/universidad -->
+      <div class="res-header-bar">
+        <div class="res-header-left">
+          <span class="res-exam-tag" id="resExamTag">Simulador Oficial EXANI-II</span>
+          <h2 class="res-main-title" id="resExamTitle">Resultados del Examen</h2>
         </div>
-        <div class="duel-vs">VS</div>
-        <div class="duel-col">
-          <div class="duel-col-label">Promedio del grupo</div>
-          <div class="duel-col-pct avg" id="duelAvg">—%</div>
+        <div class="res-header-right" id="resUserBadgeBox">
+          <!-- Usuario e Institución dinámico -->
         </div>
       </div>
-      <div class="duel-verdict" id="duelVerdict"></div>
+
+      <!-- Dashboard Grid: Escala CENEVAL a la izquierda + 4 Métricas a la derecha -->
+      <div class="res-dashboard-grid">
+        <div class="res-score-panel">
+          <div class="res-status-chip status-developing" id="resStatusChip">En desarrollo</div>
+          <div class="res-score-big">
+            <span class="res-score-num" id="resCenevalScore">700</span>
+            <span class="res-score-unit">pts</span>
+          </div>
+          <div class="res-scale-caption">Puntaje global en escala CENEVAL (700 - 1300 pts)</div>
+          
+          <!-- Barra gráfica CENEVAL con indicador de posición -->
+          <div class="res-ceneval-bar-wrap">
+            <div class="res-ceneval-bar-track">
+              <div class="res-ceneval-bar-pin" id="resCenevalBarPin" style="left:2%"></div>
+            </div>
+            <div class="res-ceneval-bar-labels">
+              <span>700 (Mín)</span>
+              <span>1000 (Acreditado)</span>
+              <span>1300 (Máx)</span>
+            </div>
+          </div>
+
+          <div class="res-pct-pill" id="resPctPill">
+            <span>📊 <b><span id="resPctVal">0</span>%</b> de precisión (<span id="resScoreRatio">0 de 0 correctas</span>)</span>
+          </div>
+        </div>
+
+        <!-- 4 Tarjetas de Métricas -->
+        <div class="res-metrics-grid">
+          <div class="res-metric-card metric-ok">
+            <div class="rm-top">
+              <span class="rm-icon">✅</span>
+              <span class="rm-pct" id="rOkPct">0%</span>
+            </div>
+            <div class="rm-num" id="rOk">0</div>
+            <div class="rm-lbl">Correctas</div>
+          </div>
+          <div class="res-metric-card metric-fail">
+            <div class="rm-top">
+              <span class="rm-icon">❌</span>
+              <span class="rm-pct" id="rFailPct">0%</span>
+            </div>
+            <div class="rm-num" id="rFail">0</div>
+            <div class="rm-lbl">Incorrectas</div>
+          </div>
+          <div class="res-metric-card metric-blank">
+            <div class="rm-top">
+              <span class="rm-icon">⏳</span>
+              <span class="rm-pct" id="rBlankPct">0%</span>
+            </div>
+            <div class="rm-num" id="rBlank">0</div>
+            <div class="rm-lbl">Sin responder</div>
+          </div>
+          <div class="res-metric-card metric-total">
+            <div class="rm-top">
+              <span class="rm-icon">📋</span>
+              <span class="rm-pct">100%</span>
+            </div>
+            <div class="rm-num" id="rTotal">0</div>
+            <div class="rm-lbl">Total Reactivos</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desglose Interactivo de Respuestas (Aprovecha toda la pantalla en PC) -->
+      <div class="res-breakdown-section">
+        <div class="res-breakdown-head">
+          <div>
+            <div class="res-breakdown-title">📋 Detalle Interactivo de Reactivos</div>
+            <div class="res-breakdown-sub">Haz clic en cualquier pregunta para ver su explicación y solución paso a paso</div>
+          </div>
+          <!-- Filtros de navegación -->
+          <div class="res-filter-tabs">
+            <button type="button" class="res-ftab active" id="tabFilterAll" onclick="filterReviewGrid('all', this)">Todas (<span id="fCountAll">0</span>)</button>
+            <button type="button" class="res-ftab" id="tabFilterOk" onclick="filterReviewGrid('ok', this)">✅ Correctas (<span id="fCountOk">0</span>)</button>
+            <button type="button" class="res-ftab" id="tabFilterWrong" onclick="filterReviewGrid('wrong', this)">❌ Incorrectas (<span id="fCountWrong">0</span>)</button>
+            <button type="button" class="res-ftab" id="tabFilterBlank" onclick="filterReviewGrid('blank', this)">⏳ Omitidas (<span id="fCountBlank">0</span>)</button>
+          </div>
+        </div>
+
+        <!-- Grid de Reactivos Moderna -->
+        <div class="review-grid-modern" id="reviewGrid"></div>
+      </div>
+
+      <!-- Barra de Botones de Acción -->
+      <div class="res-actions-bar">
+        <button class="res-btn-action primary" onclick="openReviewMode()">📖 Modo revisión paso a paso</button>
+        <button class="res-btn-action secondary" onclick="scrollToCenevalSheet()">📜 Ver Boleta Oficial CENEVAL</button>
+        <button class="res-btn-action gold" onclick="openRanking()">🏆 Ver Ranking Global</button>
+        <button class="res-btn-action outline" onclick="exitToLogin()">🏠 Volver al inicio</button>
+      </div>
+
+      <!-- Duelo vs el grupo & Historial -->
+      <div class="duel-banner" id="duelBanner">
+        <div class="duel-title">⚔️ Duelo vs el grupo</div>
+        <div class="duel-row">
+          <div class="duel-col">
+            <div class="duel-col-label">Tu resultado</div>
+            <div class="duel-col-pct me" id="duelMe">—%</div>
+          </div>
+          <div class="duel-vs">VS</div>
+          <div class="duel-col">
+            <div class="duel-col-label">Promedio del grupo</div>
+            <div class="duel-col-pct avg" id="duelAvg">—%</div>
+          </div>
+        </div>
+        <div class="duel-verdict" id="duelVerdict"></div>
+      </div>
+
+      <div class="hist-chart-wrap" id="histChartWrap">
+        <div class="hist-chart-title">📈 Tu progreso en este examen</div>
+        <canvas id="histChart" height="120"></canvas>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+        <button class="ai-diag-btn" id="btnAIDiagnosis" onclick="openDiagModal()">&#x25C9; Diagnóstico de BOBI</button>
+        <button class="ai-practice-btn" id="btnAIPractice" onclick="openPracticeFromResults()">🧩 Practicar mis temas débiles</button>
+        <button class="btn-exit" id="btnResultsAdmin" style="display:none;background:var(--teal);color:#fff;border:none;margin-top:8px" onclick="openAdmin()">⚙️ Editar imágenes del examen</button>
+      </div>
     </div>
 
-    <!-- ── HISTORIAL DE INTENTOS ── -->
-    <div class="hist-chart-wrap" id="histChartWrap">
-      <div class="hist-chart-title">📈 Tu progreso en este examen</div>
-      <canvas id="histChart" height="120"></canvas>
-    </div>
-    <button class="ai-diag-btn" id="btnAIDiagnosis" onclick="openDiagModal()">&#x25C9; Diagnóstico de BOBI</button>
-    <button class="ai-practice-btn" id="btnAIPractice" onclick="openPracticeFromResults()">🧩 Practicar mis temas débiles</button>
-    <button class="btn-exit" id="btnResultsAdmin" style="display:none;background:var(--teal);color:#fff;border:none;margin-top:8px" onclick="openAdmin()">⚙️ Editar imágenes del examen</button>
+    <!-- ── BOLETA OFICIAL CENEVAL EXANI-II PREMEDICINA ── -->
+    <div id="cenevalReportContainer" style="max-width:1080px;margin:24px auto 0;width:100%"></div>
   </div>
 </div>
 
@@ -8438,20 +8835,39 @@ function renderCenevalReport(ok, total, qs, ans) {
 
     <div style="display:flex;gap:10px;justify-content:center;margin-bottom:16px;flex-wrap:wrap">
       <button class="btn-exit" style="background:#004b87;color:#fff;max-width:280px;margin:0" onclick="window.print()">🖨️ Imprimir / Guardar Boleta</button>
-      <button class="btn-exit" style="background:#0f766e;color:#fff;max-width:280px;margin:0" onclick="toggleDetailedReview()">📋 Ver detalle de reactivos</button>
+      <button class="btn-exit" style="background:#0f766e;color:#fff;max-width:280px;margin:0" onclick="scrollToDashboardTop()">⬆️ Volver al panel de resultados</button>
     </div>
   `;
 }
 
-function toggleDetailedReview() {
+window.scrollToDashboardTop = function() {
   const el = document.getElementById('resCard');
-  if (!el) return;
-  const isHidden = el.style.display === 'none';
-  el.style.display = isHidden ? 'block' : 'none';
-  if (isHidden) {
-    el.scrollIntoView({ behavior: 'smooth' });
-  }
-}
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
+};
+
+window.filterReviewGrid = function(filter, btn) {
+  document.querySelectorAll('.res-ftab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const items = document.querySelectorAll('.q-chip-btn');
+  items.forEach(el => {
+    const type = el.getAttribute('data-type');
+    if (filter === 'all' || type === filter) {
+      el.style.display = 'flex';
+    } else {
+      el.style.display = 'none';
+    }
+  });
+};
+
+window.scrollToCenevalSheet = function() {
+  const el = document.getElementById('printCenevalSheet') || document.getElementById('cenevalReportContainer');
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
+};
+
+window.toggleDetailedReview = function() {
+  const el = document.getElementById('resCard');
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
+};
 
 function showResults() {
   const qs    = S.questions;
@@ -8461,39 +8877,92 @@ function showResults() {
   const fail  = Object.keys(ans).length - ok;
   const blank = total - Object.keys(ans).length;
   const pct   = Math.round((ok / total) * 100);
-  const pass  = pct >= 60;
+  const icne  = Math.min(1300, Math.max(700, Math.round(700 + (ok / total) * 600)));
+  const pass  = icne >= 1000;
 
-  $('resCard').className   = 'res-card ' + (pass ? 'pass' : 'fail');
-  $('resEmoji').textContent = pass ? '🎉' : '📚';
-  $('resLabel').textContent = pass ? '¡APROBADO!' : 'Sigue practicando';
-  $('resPct').textContent   = pct + '%';
-  $('resSub').textContent   = `${ok} de ${total} respuestas correctas`;
-  $('rOk').textContent    = ok;
-  $('rFail').textContent  = fail;
-  $('rBlank').textContent = blank;
-  $('rTotal').textContent = total;
+  // Actualizar Score CENEVAL
+  const cScoreEl = document.getElementById('resCenevalScore');
+  if (cScoreEl) cScoreEl.textContent = icne;
 
-  // Detail grid — clickable cells, centered
-  const letters = ['A','B','C','D','E'];
-  let html = `<div style="font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;text-align:center">
-    Detalle de respuestas &nbsp;·&nbsp; <span style="color:var(--teal)">Toca para ver la explicación</span></div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">`;
+  const pctValEl = document.getElementById('resPctVal');
+  if (pctValEl) pctValEl.textContent = pct;
+
+  const ratioEl = document.getElementById('resScoreRatio');
+  if (ratioEl) ratioEl.textContent = `${ok} de ${total} correctas`;
+
+  // Status chip CENEVAL
+  let statusText = 'En desarrollo (Sigue practicando)';
+  let statusCls  = 'status-developing';
+  if (icne >= 1150) {
+    statusText = '🌟 Sobresaliente CENEVAL';
+    statusCls  = 'status-outstanding';
+  } else if (icne >= 1000) {
+    statusText = '✅ Satisfactorio (Acreditado)';
+    statusCls  = 'status-passed';
+  }
+  const sChip = document.getElementById('resStatusChip');
+  if (sChip) {
+    sChip.textContent = statusText;
+    sChip.className = 'res-status-chip ' + statusCls;
+  }
+
+  // Pin en barra gráfica CENEVAL
+  const pinPos = Math.min(98, Math.max(2, ((icne - 700) / 600) * 100));
+  const pinEl = document.getElementById('resCenevalBarPin');
+  if (pinEl) pinEl.style.left = pinPos + '%';
+
+  // Título de examen y usuario/universidad
+  const examTitleRes = (window.S.currentExamMeta?.titulo || window.S.meta?.titulo || window.S.currentExamMeta?.title || 'Simulador EXANI-II').trim();
+  const titleEl = document.getElementById('resExamTitle');
+  if (titleEl) titleEl.textContent = examTitleRes;
+
+  const uBadgeBox = document.getElementById('resUserBadgeBox');
+  if (uBadgeBox) {
+    const uName = (window.S && window.S.user) || 'Aspirante';
+    const uInst = (window.S && window.S.institucion) || '';
+    uBadgeBox.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        <span style="font-weight:700;color:var(--text);font-size:13.5px">👤 ${escapeHTML(uName)}</span>
+        ${uInst ? `<span class="res-uni-pill">🏛️ ${escapeHTML(uInst)}</span>` : ''}
+      </div>`;
+  }
+
+  // Métricas
+  const rOkEl = $('rOk'); if (rOkEl) rOkEl.textContent = ok;
+  const rOkPct = document.getElementById('rOkPct'); if (rOkPct) rOkPct.textContent = Math.round((ok / (total || 1)) * 100) + '%';
+  const rFailEl = $('rFail'); if (rFailEl) rFailEl.textContent = fail;
+  const rFailPct = document.getElementById('rFailPct'); if (rFailPct) rFailPct.textContent = Math.round((fail / (total || 1)) * 100) + '%';
+  const rBlankEl = $('rBlank'); if (rBlankEl) rBlankEl.textContent = blank;
+  const rBlankPct = document.getElementById('rBlankPct'); if (rBlankPct) rBlankPct.textContent = Math.round((blank / (total || 1)) * 100) + '%';
+  const rTotalEl = $('rTotal'); if (rTotalEl) rTotalEl.textContent = total;
+
+  const fcAll = document.getElementById('fCountAll'); if (fcAll) fcAll.textContent = total;
+  const fcOk = document.getElementById('fCountOk'); if (fcOk) fcOk.textContent = ok;
+  const fcWrong = document.getElementById('fCountWrong'); if (fcWrong) fcWrong.textContent = fail;
+  const fcBlank = document.getElementById('fCountBlank'); if (fcBlank) fcBlank.textContent = blank;
+
+  // Compatibilidad legacy si algún elemento existe
+  if ($('resLabel')) $('resLabel').textContent = statusText;
+  if ($('resPct')) $('resPct').textContent = pct + '%';
+  if ($('resSub')) $('resSub').textContent = `${ok} de ${total} respuestas correctas`;
+
+  // Matriz interactiva de reactivos con filtros
+  let html = '';
   for (let i = 0; i < total; i++) {
     const ua = ans[i], ca = qs[i].answer;
     const right = ua === ca;
-    const col = !ua ? 'var(--amber)' : right ? 'var(--teal)' : 'var(--red)';
-    const bg  = !ua ? 'rgba(217,119,6,.06)' : right ? 'rgba(13,148,136,.08)' : 'rgba(220,38,38,.08)';
-    const bdr = !ua ? '#d97706' : right ? 'var(--teal)' : 'var(--red)';
-    html += `<button onclick="openExplModal(${i})" style="background:${bg};border:2px solid ${bdr};border-radius:10px;
-      padding:8px;text-align:center;cursor:pointer;width:64px;transition:transform .15s;-webkit-tap-highlight-color:transparent"
-      onmouseenter="this.style.transform='scale(1.08)'" onmouseleave="this.style.transform=''">
-      <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace">${i+1}</div>
-      <div style="font-size:17px;font-weight:800;color:${col};font-family:'JetBrains Mono',monospace">${ua||'—'}</div>
-      ${ua && !right ? `<div style="font-size:10px;color:var(--muted)">✓${ca}</div>` : ''}
-    </button>`;
+    const type = !ua ? 'blank' : (right ? 'ok' : 'wrong');
+    const cls = !ua ? 'is-blank' : (right ? 'is-correct' : 'is-wrong');
+    const tagText = !ua ? 'Omitida' : (right ? 'Correcta' : `✓ ${ca}`);
+    html += `
+      <button type="button" class="q-chip-btn ${cls}" data-type="${type}" onclick="openExplModal(${i})" title="Reactivo ${i+1}: clic para ver explicación">
+        <span class="q-chip-num">#${i+1}</span>
+        <span class="q-chip-ans">${ua || '—'}</span>
+        <span class="q-chip-tag">${tagText}</span>
+      </button>`;
   }
-  html += '</div>';
-  $('reviewGrid').innerHTML = html;
+  const rGrid = $('reviewGrid');
+  if (rGrid) rGrid.innerHTML = html;
 
   // Renderizar Boleta Oficial CENEVAL EXANI-II
   renderCenevalReport(ok, total, qs, ans);
@@ -8506,7 +8975,6 @@ function showResults() {
   if (adminResBtn) adminResBtn.style.display = S.role === 'Administrador' ? '' : 'none';
 
   // ── Nuevas features ──
-  const examTitleRes = (window.S.currentExamMeta?.titulo || window.S.meta?.titulo || window.S.currentExamMeta?.title || 'Simulador').trim();
   markStudyDay();                                     // racha
   savePersonalScore(examTitleRes, pct, ok, total);    // dificultad personal e historial de intentos
   renderHistChart(examTitleRes);                      // historial visual
