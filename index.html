@@ -433,6 +433,26 @@ button,input{font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer}
   padding:8px 16px;font-size:13px;cursor:pointer;transition:all .15s;font-family:'Plus Jakarta Sans',sans-serif}
 .btn-add-opt:hover{border-color:var(--teal);color:var(--teal)}
 .qed-img-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* ── TABLAS & CUADRÍCULAS ── */
+.q-table-wrap{overflow-x:auto;margin:14px 0;border-radius:8px;border:1px solid #cbd5e1;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.q-table{width:100%;border-collapse:collapse;font-size:13.5px;color:#0f172a;text-align:left;line-height:1.55}
+.q-table thead tr{background:#f8fafc;border-bottom:1.5px solid #cbd5e1}
+.q-table th{padding:10px 14px;font-weight:700;color:#0f172a;border-right:1px solid #e2e8f0;white-space:nowrap;font-size:13px}
+.q-table th:last-child{border-right:none}
+.q-table tbody tr{border-bottom:1px solid #e2e8f0;background:#ffffff;transition:background .1s}
+.q-table tbody tr:last-child{border-bottom:none}
+.q-table tbody tr:hover{background:#f8fafc}
+.q-table td{padding:10px 14px;border-right:1px solid #e2e8f0;vertical-align:top;color:#334155}
+.q-table td:last-child{border-right:none}
+.btn-qed-quick-tbl{background:#f0fdfa;border:1px solid #99f6e4;color:#0f766e;font-weight:700;font-size:11.5px;border-radius:6px;padding:4px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:all .15s;font-family:inherit}
+.btn-qed-quick-tbl:hover{background:#ccfbf1;border-color:#5eead4}
+.btn-tbl-preset{background:#f8fafc;border:1px solid var(--b2);border-radius:6px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;color:var(--text);font-family:inherit;transition:all .15s}
+.btn-tbl-preset:hover{background:#f1f5f9;border-color:#94a3b8}
+.btn-tbl-pm{background:#f1f5f9;border:1px solid var(--b2);border-radius:6px;padding:3px 8px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-tbl-pm:hover{background:#e2e8f0}
+.q-text-p{margin:0 0 10px 0;line-height:1.7}
+
 .qed-footer{padding:16px 24px;border-top:1px solid var(--b2);display:flex;justify-content:flex-end;
   gap:10px;flex-shrink:0}
 .qed-btn-cancel{background:none;border:1px solid var(--b2);border-radius:8px;padding:10px 20px;
@@ -4264,7 +4284,12 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
     </div>
     <div class="qed-body">
       <div class="qed-field">
-        <label class="qed-label">Texto de la pregunta *</label>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+          <label class="qed-label" style="margin-bottom:0">Texto de la pregunta *</label>
+          <button type="button" class="btn-qed-quick-tbl" onclick="qedOpenTableBuilder()">
+            📋 Añadir Tabla / Cuadrícula
+          </button>
+        </div>
         <textarea id="qedText" class="qed-textarea" placeholder="Escribe la pregunta aquí..." rows="3"></textarea>
       </div>
       <div class="qed-field">
@@ -4293,33 +4318,72 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
         </div>
       </details>
 
-      <!-- ── MATEMÁTICAS ── -->
-      <details id="qedMathDetails" style="border:1px solid #a78bfa;border-radius:10px;padding:0">
-        <summary style="padding:10px 14px;font-size:12px;font-weight:800;color:#7c3aed;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px">
-          <span>📐</span> Matemáticas (opcional)
-          <span style="margin-left:auto;font-size:10px;color:var(--muted);font-weight:400">▼ expandir</span>
+      <!-- ── TABLAS, CUADRÍCULAS & GRÁFICAS ── -->
+      <details id="qedMathDetails" style="border:1.5px solid #0d9488;border-radius:10px;padding:0;background:#fafafa">
+        <summary style="padding:11px 14px;font-size:12px;font-weight:800;color:#0d9488;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px">
+          <span>📊</span> Tablas, Cuadrículas & Gráficas (opcional)
+          <span style="margin-left:auto;font-size:10px;color:var(--muted);font-weight:500">▼ expandir</span>
         </summary>
-        <div style="padding:14px;display:flex;flex-direction:column;gap:14px;border-top:1px solid #a78bfa">
+        <div style="padding:14px;display:flex;flex-direction:column;gap:14px;border-top:1px solid #99f6e4;background:#fff;border-radius:0 0 9px 9px">
 
           <!-- Tipo de elemento -->
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="qed-math-type-btn active" onclick="qedSwitchMath(this,'tabla')" data-mtype="tabla"    style="flex:1;padding:8px;border:1.5px solid #7c3aed;border-radius:8px;background:rgba(124,58,237,.1);color:#7c3aed;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s">📋 Tabla</button>
-            <button class="qed-math-type-btn"        onclick="qedSwitchMath(this,'barras')" data-mtype="barras"  style="flex:1;padding:8px;border:1.5px solid var(--b2);border-radius:8px;background:#fff;color:var(--muted);font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s">📊 Barras</button>
-            <button class="qed-math-type-btn"        onclick="qedSwitchMath(this,'linea')" data-mtype="linea"    style="flex:1;padding:8px;border:1.5px solid var(--b2);border-radius:8px;background:#fff;color:var(--muted);font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s">📈 Línea</button>
-            <button class="qed-math-type-btn"        onclick="qedSwitchMath(this,'pastel')" data-mtype="pastel"  style="flex:1;padding:8px;border:1.5px solid var(--b2);border-radius:8px;background:#fff;color:var(--muted);font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s">🥧 Pastel</button>
+            <button type="button" class="qed-math-type-btn active" onclick="qedSwitchMath(this,'tabla')" data-mtype="tabla"    style="flex:1;padding:8px;border:1.5px solid #0d9488;border-radius:8px;background:rgba(13,148,136,.1);color:#0d9488;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s">📋 Tabla / Cuadrícula</button>
+            <button type="button" class="qed-math-type-btn"        onclick="qedSwitchMath(this,'barras')" data-mtype="barras"  style="flex:1;padding:8px;border:1.5px solid var(--b2);border-radius:8px;background:#fff;color:var(--muted);font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s">📊 Barras</button>
+            <button type="button" class="qed-math-type-btn"        onclick="qedSwitchMath(this,'linea')" data-mtype="linea"    style="flex:1;padding:8px;border:1.5px solid var(--b2);border-radius:8px;background:#fff;color:var(--muted);font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s">📈 Línea</button>
+            <button type="button" class="qed-math-type-btn"        onclick="qedSwitchMath(this,'pastel')" data-mtype="pastel"  style="flex:1;padding:8px;border:1.5px solid var(--b2);border-radius:8px;background:#fff;color:var(--muted);font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s">🥧 Pastel</button>
           </div>
 
-          <!-- ── TABLA ── -->
+          <!-- ── TABLA / CUADRÍCULA ── -->
           <div id="qedMathTabla">
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
-              <label style="font-size:12px;color:var(--muted)">Columnas:</label>
-              <input id="qedTblCols" type="number" min="1" max="8" value="3" style="width:55px;border:1px solid var(--b2);border-radius:6px;padding:4px 6px;font-family:inherit;font-size:13px" oninput="qedRebuildTable()"/>
-              <label style="font-size:12px;color:var(--muted)">Filas:</label>
-              <input id="qedTblRows" type="number" min="1" max="10" value="3" style="width:55px;border:1px solid var(--b2);border-radius:6px;padding:4px 6px;font-family:inherit;font-size:13px" oninput="qedRebuildTable()"/>
-              <button onclick="qedRebuildTable()" style="background:#7c3aed;color:#fff;border:none;border-radius:7px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">Actualizar</button>
-              <button onclick="qedRenderMath()" style="background:linear-gradient(135deg,#7c3aed,#5b4fe0);color:#fff;border:none;border-radius:7px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">👁 Previsualizar</button>
+            <!-- Plantillas y Pegar de Excel -->
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+              <span style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase">Plantillas:</span>
+              <button type="button" onclick="qedApplyTablePreset('relacion')" class="btn-tbl-preset">📋 Relación (2 cols)</button>
+              <button type="button" onclick="qedApplyTablePreset('datos')" class="btn-tbl-preset">📊 Datos (3 cols)</button>
+              <button type="button" onclick="qedTogglePasteBox()" class="btn-tbl-preset" style="background:#f0fdf4;border-color:#86efac;color:#166534">📋 Pegar de Excel / Word</button>
             </div>
-            <div id="qedTblInputs" style="overflow-x:auto"></div>
+
+            <!-- Drawer Pegar Excel -->
+            <div id="qedPasteBox" style="display:none;background:#f0fdf4;border:1.5px dashed #86efac;border-radius:8px;padding:12px;margin-bottom:10px">
+              <div style="font-size:12px;font-weight:700;color:#166534;margin-bottom:4px">📋 Pegar datos de Excel, Sheets o Word</div>
+              <div style="font-size:11px;color:#15803d;margin-bottom:6px">Copia cualquier tabla o celdas y pégalas aquí. Se detectarán filas y columnas automáticamente.</div>
+              <textarea id="qedPasteInput" placeholder="Pega aquí tu tabla copiada con Ctrl+V..." rows="4" style="width:100%;border:1px solid #86efac;border-radius:6px;padding:8px;font-family:monospace;font-size:12px;box-sizing:border-box;background:#fff;resize:vertical"></textarea>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <button type="button" onclick="qedApplyPastedData()" style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer">⚡ Convertir a cuadrícula</button>
+                <button type="button" onclick="qedTogglePasteBox(false)" style="background:none;border:1px solid #86efac;color:#166534;border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer">Cancelar</button>
+              </div>
+            </div>
+
+            <!-- Controles de dimensiones -->
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;background:#f8fafc;padding:8px 12px;border-radius:8px;border:1px solid var(--b2)">
+              <label style="font-size:12px;color:var(--muted);font-weight:600">Columnas:</label>
+              <input id="qedTblCols" type="number" min="1" max="8" value="2" style="width:48px;border:1px solid var(--b2);border-radius:6px;padding:4px 6px;font-family:inherit;font-size:13px;text-align:center" oninput="qedRebuildTable()"/>
+              <button type="button" onclick="qedModifyCols(1)" class="btn-tbl-pm" title="Agregar columna">+ Col</button>
+              <button type="button" onclick="qedModifyCols(-1)" class="btn-tbl-pm" title="Quitar columna">- Col</button>
+
+              <span style="width:1px;height:16px;background:var(--b2);margin:0 4px"></span>
+
+              <label style="font-size:12px;color:var(--muted);font-weight:600">Filas:</label>
+              <input id="qedTblRows" type="number" min="1" max="20" value="4" style="width:48px;border:1px solid var(--b2);border-radius:6px;padding:4px 6px;font-family:inherit;font-size:13px;text-align:center" oninput="qedRebuildTable()"/>
+              <button type="button" onclick="qedModifyRows(1)" class="btn-tbl-pm" title="Agregar fila">+ Fila</button>
+              <button type="button" onclick="qedModifyRows(-1)" class="btn-tbl-pm" title="Quitar fila">- Fila</button>
+
+              <button type="button" onclick="qedClearTable()" style="margin-left:auto;background:none;border:none;color:#dc2626;font-size:11px;font-weight:700;cursor:pointer">🗑 Limpiar</button>
+            </div>
+
+            <!-- Grilla interactiva de inputs -->
+            <div id="qedTblInputs" style="overflow-x:auto;margin-bottom:12px"></div>
+
+            <!-- Acciones -->
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">
+              <button type="button" onclick="qedInsertMathIntoQuestion()" style="background:#0d9488;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:inherit;box-shadow:0 2px 6px rgba(13,148,136,.25)">
+                ✅ Insertar Tabla en la Pregunta
+              </button>
+              <button type="button" onclick="qedRenderMath()" style="background:#fff;border:1px solid var(--b2);border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted);font-family:inherit">
+                👁 Previsualizar
+              </button>
+            </div>
           </div>
 
           <!-- ── GRÁFICAS ── -->
@@ -4342,7 +4406,7 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
             </div>
             <!-- Opciones -->
             <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer">
-              <input type="checkbox" id="qedShowValues" checked style="accent-color:#7c3aed"/> Mostrar valores sobre barras
+              <input type="checkbox" id="qedShowValues" checked style="accent-color:#0d9488"/> Mostrar valores sobre barras
             </label>
 
             <!-- Grid de datos -->
@@ -4356,22 +4420,22 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
                 <label style="font-size:11px;color:var(--muted);font-weight:600;display:block;margin-bottom:3px">Nombre(s) de series (separados por coma)</label>
                 <div style="display:flex;gap:6px">
                   <input id="qedSeriesNames" style="flex:1;border:1px solid #a78bfa;border-radius:6px;padding:6px 8px;font-family:inherit;font-size:12px;background:#fff" placeholder="Frecuencia  ó  Grupo A,Grupo B" oninput="qedRebuildChartGrid()"/>
-                  <button onclick="qedRebuildChartGrid()" style="background:#7c3aed;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0">↻</button>
+                  <button type="button" onclick="qedRebuildChartGrid()" style="background:#7c3aed;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0">↻</button>
                 </div>
               </div>
               <div id="qedChartGrid" style="overflow-x:auto"></div>
             </div>
 
-            <button onclick="qedRenderMath()" style="background:linear-gradient(135deg,#7c3aed,#5b4fe0);color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">👁 Previsualizar gráfica</button>
+            <button type="button" onclick="qedRenderMath()" style="background:linear-gradient(135deg,#0d9488,#065f46);color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">👁 Previsualizar gráfica</button>
           </div>
 
           <!-- Preview -->
           <div id="qedMathPreview" style="display:none;flex-direction:column;gap:8px">
             <div style="display:flex;justify-content:space-between;align-items:center">
-              <div style="font-size:11px;font-weight:700;color:#7c3aed;text-transform:uppercase;letter-spacing:.5px">Vista previa</div>
-              <button onclick="qedInsertMathIntoQuestion()" style="background:#7c3aed;color:#fff;border:none;border-radius:7px;padding:5px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">✅ Insertar en pregunta</button>
+              <div style="font-size:11px;font-weight:700;color:#0d9488;text-transform:uppercase;letter-spacing:.5px">Vista previa del examen</div>
+              <button type="button" onclick="qedInsertMathIntoQuestion()" style="background:#0d9488;color:#fff;border:none;border-radius:7px;padding:5px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">✅ Insertar en pregunta</button>
             </div>
-            <div id="qedMathPreviewContent" style="background:#f8fafc;border:1px solid #ddd6fe;border-radius:10px;padding:12px;overflow-x:auto;text-align:center"></div>
+            <div id="qedMathPreviewContent" style="background:#f8fafc;border:1px solid var(--b2);border-radius:10px;padding:12px;overflow-x:auto"></div>
           </div>
 
         </div>
@@ -6738,43 +6802,74 @@ function _refreshNoteBtn(idx, notes) {
   if (mobBtn) mobBtn.textContent = hasNote ? '📝✏️' : '📝';
 }
 
-// ── Renderiza texto de pregunta: detecta [TABLA] y [GRÁFICA ...] ──
+// ── Formatea celda de tabla: negrita, cursiva y KaTeX seguro ──
+function formatTableCell(text) {
+  if (!text) return '';
+  let s = escapeHtml(text.trim());
+  s = s.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/\*(.*?)\*/g, '<em>$1</em>');
+  return s;
+}
+
+// ── Renderiza texto de pregunta: detecta [TABLA], tablas Markdown y [GRÁFICA ...] ──
 function renderQuestionText(raw) {
   if (!raw) return '';
   const lines = raw.split('\n');
   let html = '';
   let i = 0;
   while (i < lines.length) {
-    const line = lines[i];
-    if (line.startsWith('[TABLA]')) {
-      // Parse table: first line is headers (after [TABLA]), next lines are rows
-      const headerLine = line.replace('[TABLA]', '').trim();
-      const headers = headerLine.split('|').map(h => h.trim()).filter(Boolean);
+    const line = lines[i].trim();
+    // Detectar si es tabla Markdown (| col 1 | col 2 |)
+    let isMdTable = false;
+    if (line.startsWith('|') && line.endsWith('|') && i + 1 < lines.length) {
+      const nextL = lines[i+1].trim();
+      if (nextL.startsWith('|') && (nextL.includes('---') || nextL.includes(':-'))) {
+        isMdTable = true;
+      }
+    }
+
+    if (line.startsWith('[TABLA]') || isMdTable) {
+      let headers = [];
       const rows = [];
-      i++;
-      while (i < lines.length && !lines[i].startsWith('[')) {
-        const cells = lines[i].split('|').map(c => c.trim()).filter(Boolean);
-        if (cells.length) rows.push(cells);
+      if (line.startsWith('[TABLA]')) {
+        const headerLine = line.replace('[TABLA]', '').trim();
+        headers = headerLine.split('|').map(h => h.trim());
+        i++;
+      } else if (isMdTable) {
+        headers = line.slice(1, -1).split('|').map(h => h.trim());
+        i += 2; // saltar encabezado y línea separadora
+      }
+
+      while (i < lines.length) {
+        const l = lines[i].trim();
+        if (!l || l.startsWith('[') || !l.includes('|')) break;
+        const rawRow = isMdTable && l.startsWith('|') && l.endsWith('|') ? l.slice(1, -1) : l;
+        const cells = rawRow.split('|').map(c => c.trim());
+        while (cells.length < headers.length) cells.push('');
+        rows.push(cells);
         i++;
       }
-      html += '<div style="overflow-x:auto;margin:10px 0">';
-      html += '<table style="border-collapse:collapse;font-size:13px;width:100%;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(124,58,237,.15)">';
-      html += '<thead><tr>';
-      headers.forEach(h => {
-        html += `<th style="background:#7c3aed;color:#fff;padding:7px 12px;text-align:left;font-size:12px;white-space:nowrap">${escapeHtml(h)}</th>`;
+
+      let tbl = '<div class="q-table-wrap"><table class="q-table"><thead><tr>';
+      headers.forEach((h, hIdx) => {
+        const borderR = hIdx < headers.length - 1 ? 'border-right:1px solid #e2e8f0;' : '';
+        const widthStyle = headers.length === 2 && hIdx === 0 ? 'width:32%;' : '';
+        tbl += `<th style="${borderR}${widthStyle}">${formatTableCell(h)}</th>`;
       });
-      html += '</tr></thead><tbody>';
-      rows.forEach((row, ri) => {
-        html += `<tr style="background:${ri%2===0?'#fff':'#f5f3ff'}">`;
-        row.forEach((cell, ci) => {
-          const s = ci===0
-            ? 'padding:6px 12px;font-weight:600;border-bottom:1px solid #ede9fe;color:#3730a3'
-            : 'padding:6px 12px;border-bottom:1px solid #ede9fe;color:#374151';
-          html += `<td style="${s}">${escapeHtml(cell)}</td>`;
+      tbl += '</tr></thead><tbody>';
+      rows.forEach((row, rIdx) => {
+        const bg = rIdx % 2 === 0 ? '#ffffff' : '#fcfcfd';
+        tbl += `<tr style="background:${bg}">`;
+        row.forEach((cell, cIdx) => {
+          const borderR = cIdx < row.length - 1 ? 'border-right:1px solid #e2e8f0;' : '';
+          const fw = (cIdx === 0 && headers.length <= 3) ? 'font-weight:600;color:#1e293b;' : '';
+          tbl += `<td style="${borderR}${fw}">${formatTableCell(cell)}</td>`;
         });
-        html += '</tr>';
+        tbl += '</tr>';
       });
-      html += '</tbody></table></div>';
+      tbl += '</tbody></table></div>';
+      html += tbl;
+
     } else if (line.startsWith('[GRÁFICA')) {
       const typeMatch  = line.match(/\[GRÁFICA ([^\]]+)\]\s*(.*)/);
       const chartType  = typeMatch ? typeMatch[1].toLowerCase() : 'barras';
@@ -6801,8 +6896,8 @@ function renderQuestionText(raw) {
       const isPie   = chartType.includes('pastel');
       const isLine  = chartType.includes('línea') || chartType.includes('linea');
       const cType   = isPie ? 'pie' : isLine ? 'line' : 'bar';
-      const colors  = ['#7c3aed','#0d9488','#dc2626','#d97706','#2563eb','#16a34a','#db2777'];
-      html += `<div style="margin:10px 0;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)">`;
+      const colors  = ['#0d9488','#7c3aed','#dc2626','#d97706','#2563eb','#16a34a','#db2777'];
+      html += `<div style="margin:12px 0;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)">`;
       html += `<div style="position:relative;width:100%;height:280px"><canvas id="${chartId}"></canvas></div></div>`;
       setTimeout(() => {
         const canvas = document.getElementById(chartId);
@@ -6842,16 +6937,45 @@ function renderQuestionText(raw) {
         });
       }, 80);
     } else {
-      // Regular text line — group consecutive plain lines together
+      // Líneas de texto normal agrupadas
       const textLines = [];
-      while (i < lines.length && !lines[i].startsWith('[TABLA]') && !lines[i].startsWith('[GRÁFICA')) {
+      while (i < lines.length) {
+        const l = lines[i].trim();
+        let nextIsMd = false;
+        if (l.startsWith('|') && l.endsWith('|') && i + 1 < lines.length) {
+          const nl = lines[i+1].trim();
+          if (nl.startsWith('|') && (nl.includes('---') || nl.includes(':-'))) nextIsMd = true;
+        }
+        if (l.startsWith('[TABLA]') || l.startsWith('[GRÁFICA') || nextIsMd) break;
         textLines.push(lines[i]);
         i++;
       }
       const joined = textLines.join('\n').trim();
-      if (joined) html += `<p style="margin:0 0 8px 0;line-height:1.7">${escapeHtml(joined).replace(/\n/g,'<br>')}</p>`;
+      if (joined) html += `<p class="q-text-p">${escapeHtml(joined).replace(/\n/g,'<br>')}</p>`;
     }
   }
+
+  // Renderizar KaTeX si hay expresiones matemáticas
+  if (typeof renderMathInElement !== 'undefined' && html.includes('$')) {
+    setTimeout(() => {
+      document.querySelectorAll('.q-table td, .q-table th, .q-text-p').forEach(el => {
+        if (el.textContent.includes('$') || el.textContent.includes('\\(')) {
+          try {
+            renderMathInElement(el, {
+              delimiters: [
+                { left: '$$', right: '$$', display: true },
+                { left: '$', right: '$', display: false },
+                { left: '\\(', right: '\\)', display: false },
+                { left: '\\[', right: '\\]', display: true }
+              ],
+              throwOnError: false
+            });
+          } catch(e) {}
+        }
+      });
+    }, 50);
+  }
+
   return html || escapeHtml(raw);
 }
 
@@ -10308,7 +10432,8 @@ function renderBuilderQList() {
     meta.className = 'builder-q-item-meta';
     const opts  = q.options.length;
     const hasImg = q.imageName ? '🖼' : '';
-    meta.textContent = `${q.area || 'Sin área'} · ${opts} opciones · ✅ ${LETTERS[q.answerIdx] || '?'} ${hasImg}`;
+    const hasTbl = (q.text || '').includes('[TABLA]') ? ' · 📋 Tabla' : '';
+    meta.textContent = `${q.area || 'Sin área'} · ${opts} opciones · ✅ ${LETTERS[q.answerIdx] || '?'}${hasTbl} ${hasImg}`;
     body.appendChild(txt);
     body.appendChild(meta);
 
@@ -10374,34 +10499,57 @@ const _qedColors  = ['#7c3aed','#0d9488','#dc2626','#d97706','#2563eb','#16a34a'
 function qedLoadMathFromText(raw) {
   if (!raw) return false;
   const lines = raw.split('\n');
-  const tablaLine = lines.findIndex(l => l.startsWith('[TABLA]'));
-  const graficaLine = lines.findIndex(l => l.startsWith('[GRÁFICA'));
+  const tablaLine = lines.findIndex(l => l.trim().startsWith('[TABLA]'));
+  const graficaLine = lines.findIndex(l => l.trim().startsWith('[GRÁFICA'));
 
-  if (tablaLine === -1 && graficaLine === -1) return false;
+  // Detectar si contiene tabla Markdown
+  let mdLine = -1;
+  for (let idx = 0; idx < lines.length - 1; idx++) {
+    const s = lines[idx].trim();
+    if (s.startsWith('|') && s.endsWith('|')) {
+      const nl = lines[idx+1].trim();
+      if (nl.startsWith('|') && (nl.includes('---') || nl.includes(':-'))) {
+        mdLine = idx;
+        break;
+      }
+    }
+  }
 
-  if (tablaLine !== -1) {
-    // Switch to tabla mode
+  if (tablaLine === -1 && graficaLine === -1 && mdLine === -1) return false;
+
+  if (tablaLine !== -1 || mdLine !== -1) {
     const btn = document.querySelector('.qed-math-type-btn[data-mtype="tabla"]');
     if (btn) qedSwitchMath(btn, 'tabla');
 
-    // Parse header
-    const headerLine = lines[tablaLine].replace('[TABLA]', '').trim();
-    const headers = headerLine.split('|').map(h => h.trim()).filter(Boolean);
-
-    // Parse data rows (lines after [TABLA] line that don't start with [)
+    let headers = [];
     const dataRows = [];
-    for (let i = tablaLine + 1; i < lines.length; i++) {
-      if (lines[i].startsWith('[') || lines[i].trim() === '') break;
-      const cells = lines[i].split('|').map(c => c.trim());
-      if (cells.filter(Boolean).length) dataRows.push(cells);
+
+    if (tablaLine !== -1) {
+      const headerLine = lines[tablaLine].replace('[TABLA]', '').trim();
+      headers = headerLine.split('|').map(h => h.trim());
+      for (let i = tablaLine + 1; i < lines.length; i++) {
+        const l = lines[i].trim();
+        if (!l || l.startsWith('[') || !l.includes('|')) break;
+        const cells = l.split('|').map(c => c.trim());
+        while (cells.length < headers.length) cells.push('');
+        dataRows.push(cells);
+      }
+    } else if (mdLine !== -1) {
+      headers = lines[mdLine].trim().slice(1, -1).split('|').map(h => h.trim());
+      for (let i = mdLine + 2; i < lines.length; i++) {
+        const l = lines[i].trim();
+        if (!l || !l.includes('|')) break;
+        const rawRow = l.startsWith('|') && l.endsWith('|') ? l.slice(1, -1) : l;
+        const cells = rawRow.split('|').map(c => c.trim());
+        while (cells.length < headers.length) cells.push('');
+        dataRows.push(cells);
+      }
     }
 
-    // Set col/row counts and rebuild
-    $('qedTblCols').value = headers.length || 2;
-    $('qedTblRows').value = dataRows.length || 2;
+    $('qedTblCols').value = Math.max(1, Math.min(8, headers.length || 2));
+    $('qedTblRows').value = Math.max(1, Math.min(20, dataRows.length || 4));
     qedRebuildTable();
 
-    // Fill in values
     setTimeout(() => {
       const cont = $('qedTblInputs');
       headers.forEach((h, c) => {
@@ -10414,10 +10562,10 @@ function qedLoadMathFromText(raw) {
           if (inp) inp.value = cell;
         });
       });
-      // Auto-preview
-      qedRenderMath();
-    }, 50);
+      qedAutoPreviewTable();
+    }, 60);
 
+    return true;
   } else {
     // Parse gráfica
     const gLine = lines[graficaLine];
@@ -10529,12 +10677,6 @@ function openQuestionEditor(idx) {
     const hasMath = qedLoadMathFromText(q.text || '');
     if (hasMath) {
       $('qedMathDetails').setAttribute('open','');
-      // Remove math blocks from textarea — they live in the math editor now
-      let cleanText = (q.text || '');
-      cleanText = cleanText.replace(/\[TABLA\][\s\S]*?(?=\n\n|\[TABLA\]|\[GRÁFICA|$)/g, '');
-      cleanText = cleanText.replace(/\[GRÁFICA[\s\S]*?(?=\n\n|\[TABLA\]|\[GRÁFICA|$)/g, '');
-      cleanText = cleanText.replace(/^\n+/, '').replace(/\n{3,}/g, '\n\n').trim();
-      $('qedText').value = cleanText;
     } else {
       $('qedMathDetails').removeAttribute('open');
     }
@@ -10673,39 +10815,215 @@ function qedSwitchMath(btn, type) {
     b.style.background  = '#fff';
     b.style.color       = 'var(--muted)';
   });
-  btn.style.borderColor = '#7c3aed';
-  btn.style.background  = 'rgba(124,58,237,.1)';
-  btn.style.color       = '#7c3aed';
+  btn.style.borderColor = '#0d9488';
+  btn.style.background  = 'rgba(13,148,136,.1)';
+  btn.style.color       = '#0d9488';
 
   $('qedMathTabla').style.display  = type === 'tabla'  ? 'block' : 'none';
   $('qedMathChart').style.display  = type !== 'tabla'  ? 'flex'  : 'none';
   $('qedMathPreview').style.display = 'none';
 
-  if (type !== 'tabla' && !$('qedChartGrid').querySelector('[data-gs]')) {
+  if (type === 'tabla') {
+    if (!$('qedTblInputs').querySelector('input, textarea')) qedRebuildTable();
+    else qedAutoPreviewTable();
+  } else if (type !== 'tabla' && !$('qedChartGrid').querySelector('[data-gs]')) {
     setTimeout(qedRebuildChartGrid, 50);
   }
 }
 
-function qedRebuildTable() {
-  const cols = Math.min(8,  Math.max(1, parseInt($('qedTblCols').value) || 3));
-  const rows = Math.min(10, Math.max(1, parseInt($('qedTblRows').value) || 3));
+function qedOpenTableBuilder() {
+  const det = $('qedMathDetails');
+  if (det) det.setAttribute('open', '');
+  const btn = document.querySelector('.qed-math-type-btn[data-mtype="tabla"]');
+  if (btn) qedSwitchMath(btn, 'tabla');
+  if (!$('qedTblInputs').querySelector('input, textarea')) {
+    qedRebuildTable();
+  }
+  setTimeout(() => {
+    det.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 80);
+}
+
+function qedTogglePasteBox(force) {
+  const box = $('qedPasteBox');
+  if (!box) return;
+  const show = force !== undefined ? !!force : box.style.display === 'none';
+  box.style.display = show ? 'block' : 'none';
+  if (show) {
+    $('qedPasteInput').value = '';
+    $('qedPasteInput').focus();
+  }
+}
+
+function qedApplyPastedData() {
+  const raw = $('qedPasteInput').value.trim();
+  if (!raw) {
+    if (typeof showToast === 'function') showToast('⚠️ Pega una tabla primero');
+    return;
+  }
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (!lines.length) return;
+  const first = lines[0];
+  const sep = first.includes('\t') ? '\t' : (first.includes('|') ? '|' : ',');
+  const headers = (sep === '|' ? first.replace(/^\||\|$/g, '') : first).split(sep).map(s => s.trim());
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const l = lines[i];
+    if (sep === '|' && (l.includes('---') || l.includes(':-'))) continue;
+    const cells = (sep === '|' ? l.replace(/^\||\|$/g, '') : l).split(sep).map(s => s.trim());
+    while (cells.length < headers.length) cells.push('');
+    rows.push(cells);
+  }
+  $('qedTblCols').value = Math.max(1, Math.min(8, headers.length));
+  $('qedTblRows').value = Math.max(1, Math.min(20, rows.length || 1));
+  qedRebuildTable();
+  setTimeout(() => {
+    const cont = $('qedTblInputs');
+    headers.forEach((h, c) => {
+      const inp = cont.querySelector(`[data-r="0"][data-c="${c}"]`);
+      if (inp) inp.value = h;
+    });
+    rows.forEach((row, r) => {
+      row.forEach((cell, c) => {
+        const inp = cont.querySelector(`[data-r="${r+1}"][data-c="${c}"]`);
+        if (inp) inp.value = cell;
+      });
+    });
+    qedTogglePasteBox(false);
+    qedAutoPreviewTable();
+    if (typeof showToast === 'function') showToast(`✅ Tabla importada: ${headers.length} columnas y ${rows.length} filas`);
+  }, 50);
+}
+
+function qedApplyTablePreset(preset) {
+  if (preset === 'relacion') {
+    $('qedTblCols').value = 2;
+    $('qedTblRows').value = 4;
+    qedRebuildTable();
+    setTimeout(() => {
+      const cont = $('qedTblInputs');
+      const h0 = cont.querySelector('[data-r="0"][data-c="0"]');
+      const h1 = cont.querySelector('[data-r="0"][data-c="1"]');
+      if (h0) h0.value = 'Tipo de agente';
+      if (h1) h1.value = 'Ejemplos';
+      qedAutoPreviewTable();
+    }, 50);
+  } else if (preset === 'datos') {
+    $('qedTblCols').value = 3;
+    $('qedTblRows').value = 4;
+    qedRebuildTable();
+    setTimeout(() => {
+      const cont = $('qedTblInputs');
+      const h0 = cont.querySelector('[data-r="0"][data-c="0"]');
+      const h1 = cont.querySelector('[data-r="0"][data-c="1"]');
+      const h2 = cont.querySelector('[data-r="0"][data-c="2"]');
+      if (h0) h0.value = 'Concepto';
+      if (h1) h1.value = 'Frecuencia';
+      if (h2) h2.value = 'Porcentaje';
+      qedAutoPreviewTable();
+    }, 50);
+  }
+}
+
+function qedModifyCols(delta) {
+  const c = parseInt($('qedTblCols').value) || 2;
+  $('qedTblCols').value = Math.max(1, Math.min(8, c + delta));
+  qedRebuildTable();
+}
+
+function qedModifyRows(delta) {
+  const r = parseInt($('qedTblRows').value) || 4;
+  $('qedTblRows').value = Math.max(1, Math.min(20, r + delta));
+  qedRebuildTable();
+}
+
+function qedClearTable() {
   const cont = $('qedTblInputs');
-  let html = '<table style="border-collapse:collapse">';
-  for (let r = 0; r <= rows; r++) {
-    html += '<tr>';
+  if (!cont) return;
+  cont.querySelectorAll('input, textarea').forEach(el => { el.value = ''; });
+  $('qedMathPreview').style.display = 'none';
+  if (typeof showToast === 'function') showToast('🧹 Tabla limpiada');
+}
+
+function qedRebuildTable() {
+  const cols = Math.min(8,  Math.max(1, parseInt($('qedTblCols').value) || 2));
+  const rows = Math.min(20, Math.max(1, parseInt($('qedTblRows').value) || 4));
+  const cont = $('qedTblInputs');
+  if (!cont) return;
+
+  const prev = {};
+  cont.querySelectorAll('[data-r][data-c]').forEach(el => {
+    prev[`${el.dataset.r}_${el.dataset.c}`] = el.value;
+  });
+
+  let html = '<table style="width:100%;min-width:320px;border-collapse:collapse;border-radius:8px;overflow:hidden;border:1px solid #cbd5e1">';
+  html += '<thead style="background:#f0fdfa;border-bottom:2px solid #0d9488"><tr>';
+  for (let c = 0; c < cols; c++) {
+    const key = `0_${c}`;
+    const val = prev[key] !== undefined ? prev[key] : (cols === 2 ? (c === 0 ? 'Columna A' : 'Columna B') : 'Columna ' + (c+1));
+    const w = cols === 2 && c === 0 ? 'width:32%;' : '';
+    html += `<th style="padding:6px;border-right:1px solid #99f6e4;${w}">`;
+    html += `<input data-r="0" data-c="${c}" value="${val.replace(/"/g,'&quot;')}" placeholder="Encabezado ${c+1}" oninput="qedAutoPreviewTable()" style="width:100%;border:1.5px solid #0d9488;border-radius:6px;padding:6px 8px;font-size:12.5px;font-weight:700;color:#0f766e;background:#fff;box-sizing:border-box;font-family:inherit"/>`;
+    html += `</th>`;
+  }
+  html += '</tr></thead><tbody>';
+
+  for (let r = 1; r <= rows; r++) {
+    const bg = r % 2 === 0 ? '#fafafa' : '#fff';
+    html += `<tr style="background:${bg};border-bottom:1px solid #e2e8f0">`;
     for (let c = 0; c < cols; c++) {
-      const isHeader = r === 0;
-      const prev = cont.querySelector(`[data-r="${r}"][data-c="${c}"]`);
-      const val  = prev ? prev.value : (isHeader ? 'Columna ' + (c+1) : '');
-      const style = isHeader
-        ? 'width:80px;border:2px solid #7c3aed;border-radius:5px;padding:4px 6px;font-size:12px;font-weight:700;background:#f5f3ff;color:#7c3aed;font-family:inherit'
-        : 'width:80px;border:1px solid var(--b2);border-radius:5px;padding:4px 6px;font-size:12px;font-family:inherit';
-      html += `<td style="padding:2px 3px"><input data-r="${r}" data-c="${c}" value="${val.replace(/"/g,'&quot;')}" placeholder="${isHeader?'Encabezado':'Dato'}" style="${style}"/></td>`;
+      const key = `${r}_${c}`;
+      const val = prev[key] || '';
+      const ph = cols === 2 && c === 0 ? `Elemento ${r}` : `Dato fila ${r}`;
+      html += `<td style="padding:5px;border-right:1px solid #e2e8f0">`;
+      html += `<textarea data-r="${r}" data-c="${c}" rows="2" placeholder="${ph}" oninput="qedAutoPreviewTable()" style="width:100%;border:1px solid var(--b2);border-radius:6px;padding:5px 8px;font-size:12px;font-family:inherit;box-sizing:border-box;resize:vertical;background:#fff">${escapeHtml(val)}</textarea>`;
+      html += `</td>`;
     }
     html += '</tr>';
   }
-  html += '</table>';
+  html += '</tbody></table>';
   cont.innerHTML = html;
+  qedAutoPreviewTable();
+}
+
+function qedSerializeTableFromInputs() {
+  const cont = $('qedTblInputs');
+  if (!cont) return '';
+  const cols = Math.min(8,  Math.max(1, parseInt($('qedTblCols').value) || 2));
+  const rows = Math.min(20, Math.max(1, parseInt($('qedTblRows').value) || 4));
+  const headers = [];
+  for (let c = 0; c < cols; c++) {
+    headers.push((cont.querySelector(`[data-r="0"][data-c="${c}"]`)?.value || '').trim().replace(/\r?\n/g, ' '));
+  }
+  let hasData = headers.some(h => !!h);
+  const dataRows = [];
+  for (let r = 1; r <= rows; r++) {
+    const row = [];
+    for (let c = 0; c < cols; c++) {
+      const val = (cont.querySelector(`[data-r="${r}"][data-c="${c}"]`)?.value || '').trim().replace(/\r?\n/g, ' ');
+      if (val) hasData = true;
+      row.push(val);
+    }
+    dataRows.push(row);
+  }
+  if (!hasData) return '';
+  let desc = '[TABLA] ' + headers.join(' | ');
+  dataRows.forEach(r => { desc += '\n' + r.join(' | '); });
+  return desc;
+}
+
+function qedAutoPreviewTable() {
+  if (_qedMathType !== 'tabla') return;
+  const preview = $('qedMathPreview');
+  const content = $('qedMathPreviewContent');
+  if (!preview || !content) return;
+  const serialized = qedSerializeTableFromInputs();
+  if (!serialized) {
+    content.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:10px">Escribe en las celdas para ver la vista previa</div>';
+    return;
+  }
+  content.innerHTML = renderQuestionText(serialized);
+  preview.style.display = 'flex';
 }
 
 function qedUpdateChartHint() {} // kept for compatibility
@@ -10752,34 +11070,9 @@ function qedRenderMath() {
   const content = $('qedMathPreviewContent');
 
   if (_qedMathType === 'tabla') {
-    const cols = Math.min(8,  Math.max(1, parseInt($('qedTblCols').value) || 3));
-    const rows = Math.min(10, Math.max(1, parseInt($('qedTblRows').value) || 3));
-    const cont = $('qedTblInputs');
-    if (!cont.querySelector('input')) { qedRebuildTable(); return; }
-
-    const headers = [];
-    for (let c = 0; c < cols; c++)
-      headers.push(cont.querySelector(`[data-r="0"][data-c="${c}"]`)?.value || '');
-
-    let html = '<table style="border-collapse:collapse;font-size:13px;margin:0 auto;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(124,58,237,.12)">';
-    html += '<thead><tr>';
-    headers.forEach(h => {
-      html += `<th style="background:#7c3aed;color:#fff;padding:7px 12px;text-align:left;font-size:12px">${escapeHtml(h)}</th>`;
-    });
-    html += '</tr></thead><tbody>';
-    for (let r = 1; r <= rows; r++) {
-      const bg = r % 2 === 0 ? '#f5f3ff' : '#fff';
-      html += `<tr style="background:${bg}">`;
-      for (let c = 0; c < cols; c++) {
-        const v = cont.querySelector(`[data-r="${r}"][data-c="${c}"]`)?.value || '';
-        const s = c === 0 ? 'padding:6px 12px;font-weight:700;border-bottom:1px solid #ede9fe' : 'padding:6px 12px;border-bottom:1px solid #ede9fe;font-family:\'DM Mono\',monospace';
-        html += `<td style="${s}">${escapeHtml(v)}</td>`;
-      }
-      html += '</tr>';
-    }
-    html += '</tbody></table>';
-    content.innerHTML = html;
-
+    qedAutoPreviewTable();
+    if (preview) preview.style.display = 'flex';
+    return;
   } else {
     // Chart — read from new grid
     const title      = $('qedChartTitle').value.trim() || 'Gráfica';
@@ -10885,19 +11178,11 @@ function qedRenderMath() {
 function qedInsertMathIntoQuestion() {
   let desc = '';
   if (_qedMathType === 'tabla') {
-    const cols = Math.min(8, Math.max(1, parseInt($('qedTblCols').value)||3));
-    const rows = Math.min(10, Math.max(1, parseInt($('qedTblRows').value)||3));
-    const cont = $('qedTblInputs');
-    const headers = [];
-    for (let c=0;c<cols;c++) headers.push(cont.querySelector(`[data-r="0"][data-c="${c}"]`)?.value||'');
-    const dataRows = [];
-    for (let r=1;r<=rows;r++){
-      const row=[];
-      for(let c=0;c<cols;c++) row.push(cont.querySelector(`[data-r="${r}"][data-c="${c}"]`)?.value||'');
-      dataRows.push(row);
+    desc = qedSerializeTableFromInputs();
+    if (!desc) {
+      alert('Ingresa datos en las celdas de la tabla antes de insertarla.');
+      return;
     }
-    desc = '[TABLA] ' + headers.join(' | ');
-    dataRows.forEach(r => { desc += '\n' + r.join(' | '); });
   } else {
     const title    = $('qedChartTitle').value.trim() || 'Gráfica';
     const labels   = $('qedChartLabels').value.trim();
@@ -10924,28 +11209,44 @@ function qedInsertMathIntoQuestion() {
   }
 
   const ta = $('qedText');
-  let current = ta.value;
+  const current = ta.value.trim();
 
-  // Remove ALL existing [TABLA] and [GRÁFICA] blocks from the text
-  // A block spans from the tag line until the next blank line or next tag
-  current = current.replace(/(\[TABLA\][\s\S]*?)(?=\n\n|\[TABLA\]|\[GRÁFICA|$)/g, '');
-  current = current.replace(/(\[GRÁFICA[\s\S]*?)(?=\n\n|\[TABLA\]|\[GRÁFICA|$)/g, '');
-  // Clean up extra blank lines left behind
-  current = current.replace(/^\n+/, '').replace(/\n{3,}/g, '\n\n').trim();
+  // In-place replace if existing [TABLA] / [GRÁFICA] block found
+  const lines = current ? current.split('\n') : [];
+  let startIdx = -1, endIdx = -1;
+  const targetTag = _qedMathType === 'tabla' ? '[TABLA]' : '[GRÁFICA';
 
-  // Place the math block ABOVE the question text, separated by blank line
-  ta.value = desc + (current ? '\n\n' + current : '');
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].trim().startsWith(targetTag)) {
+      startIdx = i;
+      endIdx = i + 1;
+      while (endIdx < lines.length) {
+        const nl = lines[endIdx].trim();
+        if (!nl || nl.startsWith('[') || (_qedMathType === 'tabla' && !nl.includes('|'))) break;
+        endIdx++;
+      }
+      break;
+    }
+  }
 
-  $('qedMathDetails').removeAttribute('open');
+  if (startIdx !== -1) {
+    const newLines = lines.slice(0, startIdx).concat([desc]).concat(lines.slice(endIdx));
+    ta.value = newLines.join('\n').trim();
+  } else {
+    ta.value = current ? (current + '\n\n' + desc) : desc;
+  }
+
   ta.focus();
-  if (typeof showToast === 'function') showToast('📐 Elemento matemático actualizado');
+  if (typeof showToast === 'function') {
+    showToast(_qedMathType === 'tabla' ? '✅ Tabla insertada en la pregunta' : '📊 Gráfica insertada');
+  }
 }
 
 // Init table on details open
 document.addEventListener('DOMContentLoaded', () => {
   const det = $('qedMathDetails');
   if (det) det.addEventListener('toggle', () => {
-    if (det.open && !$('qedTblInputs').querySelector('input')) qedRebuildTable();
+    if (det.open && !$('qedTblInputs').querySelector('input, textarea')) qedRebuildTable();
   });
 });
 
@@ -10956,8 +11257,18 @@ function closeQEditorOnBg(e) {
 
 // ── Guardar pregunta desde el modal ──
 function saveQuestion() {
-  const text = $('qedText').value.trim();
+  let text = $('qedText').value.trim();
   if (!text) { alert('Escribe el texto de la pregunta.'); $('qedText').focus(); return; }
+
+  // Auto-sincronizar tabla si la sección visual tiene datos pero aún no está en el texto
+  const mathDet = $('qedMathDetails');
+  if (mathDet && mathDet.open && _qedMathType === 'tabla' && !text.includes('[TABLA]')) {
+    const tblData = qedSerializeTableFromInputs();
+    if (tblData) {
+      text = text ? (text + '\n\n' + tblData) : tblData;
+      $('qedText').value = text;
+    }
+  }
 
   const container = $('qedOptions');
   const rows = [...container.children];
