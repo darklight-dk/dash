@@ -915,10 +915,17 @@ async function loadSocials() {
     }
   }
 
-  // Intento desde Firebase
+  // Intento desde Firebase por UID y safeKey
   try {
     const socAuthQ = getFbAuthQuery();
-    const res = await fetch(FB_URL + '/userSocials/' + safeKey + '.json' + socAuthQ).then(r => r.json()).catch(() => null);
+    const uid = (sess && sess.uid) || localStorage.getItem('exani_fb_uid');
+    let res = null;
+    if (uid) {
+      res = await fetch(FB_URL + '/userSocials/' + uid + '.json' + socAuthQ).then(r => r.json()).catch(() => null);
+    }
+    if (!res) {
+      res = await fetch(FB_URL + '/userSocials/' + safeKey + '.json' + socAuthQ).then(r => r.json()).catch(() => null);
+    }
     if (res && typeof res === 'object') {
       data = { ...data, ...res };
       localStorage.setItem('userSocials_' + safeKey, JSON.stringify(data));
@@ -1229,14 +1236,17 @@ async function saveEditSocials() {
   // Guardar en localStorage
   try { localStorage.setItem('userSocials_' + safeKey, JSON.stringify(payload)); } catch {}
 
-  // Guardar en Firebase REST
+  // Guardar en Firebase REST bajo UID (para cumplir regla auth.uid == $uid)
   try {
     const saveAuthQ = getFbAuthQuery();
-    await fetch(FB_URL + '/userSocials/' + safeKey + '.json' + saveAuthQ, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
+    const uid = (sess && sess.uid) || localStorage.getItem('exani_fb_uid');
+    if (uid) {
+      await fetch(FB_URL + '/userSocials/' + uid + '.json' + saveAuthQ, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }
   } catch(e) { console.warn('FB social save error', e); }
 
   renderSocialsUI(payload);

@@ -9715,7 +9715,7 @@ function rankingRowHTML(e, i, isMe) {
     ? `<img class="ranking-avatar" src="${safePic}" onerror="this.style.display='none'">`
     : `<div class="ranking-avatar-initials">${_esc((e.user||'?').slice(0,2).toUpperCase())}</div>`;
   const safePicArg = safePic ? _esc(safePic) : '';
-  return `<div class="ranking-row ${isMe ? 'me' : ''}" style="cursor:pointer" onclick="openProfileView('${_esc(e.user)}', '${_esc(e.role || 'Aspirante')}', '${safePicArg}')" title="Ver perfil de ${_esc(e.user)}">
+  return `<div class="ranking-row ${isMe ? 'me' : ''}" style="cursor:pointer" onclick="openProfileView('${_esc(e.user)}', '${_esc(e.role || 'Aspirante')}', '${safePicArg}', '${_esc(e.uid || '')}')" title="Ver perfil de ${_esc(e.user)}">
     <div class="ranking-pos ${posClass}">${pos}</div>
     ${avatarHTML}
     <div class="ranking-info">
@@ -12272,6 +12272,38 @@ const db      = getDatabase(fbApp);
 const auth    = getAuth(fbApp);
 const msgsRef  = ref(db, 'chat/messages');
 const _userPicCache = {};
+window._uidByUser = window._uidByUser || {};
+
+window._syncMySocialsToFirebase = async function() {
+  const uid = (window._fbCurrentUser && window._fbCurrentUser.uid) || localStorage.getItem('exani_fb_uid');
+  if (!uid || !window._fbDB) return;
+  try {
+    const { db: _db, ref: _ref, update: _update } = window._fbDB;
+    let sess = {};
+    try { sess = JSON.parse(localStorage.getItem('exani_session') || '{}'); } catch {}
+    const u = (window.S && window.S.user) || sess.user || '';
+    if (!u) return;
+    const pic = (window.S && window.S.googlePicture) || sess.googlePicture || null;
+    const ban = (window.S && window.S.banner) || sess.banner || null;
+    let cached = {};
+    try { cached = JSON.parse(localStorage.getItem('userSocials_' + _toSafeKey(u)) || '{}'); } catch {}
+    const payload = {
+      ...cached,
+      name: u,
+      accountUser: (window.S && window.S.accountUser) || sess.accountUser || u,
+      picture: pic || cached.picture || null,
+      banner: ban || cached.banner || null,
+      _updated: Date.now()
+    };
+    await _update(_ref(_db, 'userSocials/' + uid), payload);
+    if (pic) {
+      _userPicCache[uid] = pic;
+      _userPicCache[u] = pic;
+    }
+  } catch(e) {
+    console.warn('Sync socials to Firebase error:', e);
+  }
+};
 const presRef  = ref(db, 'chat/presence');
 const usersRef = ref(db, 'users');
 
@@ -12399,6 +12431,11 @@ onAuthStateChanged(auth, async (firebaseUser) => {
     try {
       const token = await firebaseUser.getIdToken();
       localStorage.setItem('exani_fb_token', token);
+      localStorage.setItem('exani_fb_uid', firebaseUser.uid);
+      if (window.S) window.S.uid = firebaseUser.uid;
+      let sBak = {};
+      try { sBak = JSON.parse(localStorage.getItem('exani_session') || '{}'); sBak.uid = firebaseUser.uid; localStorage.setItem('exani_session', JSON.stringify(sBak)); } catch {}
+      window._syncMySocialsToFirebase();
     } catch(e) {}
     // Verificar ban en tiempo real
     const profile = await loadUserProfile(firebaseUser.uid).catch(() => null);
@@ -12667,15 +12704,36 @@ function appendChatMsg(msg, key) {
   if (isMine) wrap.classList.add('can-delete-own');
   if (key) wrap.dataset.msgKey = key;
 
+  if (msg.name && msg.uid) {
+    window._uidByUser[msg.name] = msg.uid;
+  }
   const initials = (msg.name || '?').slice(0,2).toUpperCase();
-  const photoUrl = (isMine && S.googlePicture)
+  const cachedPic = (isMine && S.googlePicture)
     ? S.googlePicture
-    : ((msg.picture && /^https?:\/\//i.test(msg.picture)) ? msg.picture : (_userPicCache[msg.name] || null));
-  const avatarHTML = photoUrl
-    ? `<img class="chat-msg-avatar" src="${photoUrl}" alt="" onerror="this.style.display='none'">`
+    : ((msg.picture && /^https?:\/\//i.test(msg.picture))
+        ? msg.picture
+        : ((msg.uid && _userPicCache[msg.uid]) || _userPicCache[msg.name] || null));
+
+  const avatarHTML = cachedPic
+    ? `<img class="chat-msg-avatar" src="${cachedPic}" alt="" onerror="this.style.display='none'">`
     : `<div class="chat-msg-avatar-initials">${initials}</div>`;
 
-  if (!isMine && msg.name && !_userPicCache[msg.name]) {
+  // Si el mensaje es de otro usuario y tiene UID, consultar su foto pública en Firebase
+  if (!isMine && msg.uid && !_userPicCache[msg.uid]) {
+    fetch('https://exani-dash-adeff-default-rtdb.firebaseio.com/userSocials/' + msg.uid + '.json')
+      .then(r => r.json())
+      .then(d => {
+        if (d && d.picture) {
+          _userPicCache[msg.uid] = d.picture;
+          if (msg.name) _userPicCache[msg.name] = d.picture;
+          const imgEl = wrap.querySelector('.chat-msg-avatar-initials');
+          if (imgEl) {
+            imgEl.outerHTML = `<img class="chat-msg-avatar" src="${d.picture}" alt="" onerror="this.style.display='none'"/>`;
+          }
+        }
+      })
+      .catch(() => {});
+  } else if (!isMine && msg.name && !_userPicCache[msg.name]) {
     const uKey = encodeURIComponent(msg.name).replace(/[.#$/\[\]]/g, '_');
     try {
       const cached = JSON.parse(localStorage.getItem('userSocials_' + uKey) || '{}');
@@ -12723,7 +12781,7 @@ function appendChatMsg(msg, key) {
   const replyBtn = key ? `<button class="chat-reply-btn" onclick="setReply('${key}','${escapeHTML(msg.name||'')}','${escapeHTML((msg.text||'foto').slice(0,60))}')" title="Responder"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg></button>` : '';
 
   wrap.innerHTML = `
-    <div class="chat-msg-header" style="cursor:pointer" onclick="openProfileView('${escapeHTML(msg.name||'')}','${escapeHTML(msg.role||'')}','${escapeHTML(msg.picture||'')}')">
+    <div class="chat-msg-header" style="cursor:pointer" onclick="openProfileView('${escapeHTML(msg.name||'')}','${escapeHTML(msg.role||'')}','${escapeHTML(msg.picture||'')}','${escapeHTML(msg.uid||'')}')">
       ${!isMine ? avatarHTML : ''}
       <span class="${nameClass}" ${nameStyle}>${escapeHTML(msg.name || 'Anónimo')}${badge}</span>
       ${isMine ? avatarHTML : ''}
@@ -13438,7 +13496,7 @@ async function _updateMutualFriendsBadge(targetKey, myKey, myFollowsTarget) {
   } catch(e) {}
 }
 
-window.openProfileView = async function(username, role, picture) {
+window.openProfileView = async function(username, role, picture, targetUid) {
   const overlay = document.getElementById('pviewOverlay');
   const avatarEl = document.getElementById('pviewAvatar');
   const nameEl   = document.getElementById('pviewName');
@@ -13460,6 +13518,7 @@ window.openProfileView = async function(username, role, picture) {
   const myKey  = _toSafeKey(myUser);
   const isSelf = myUser && (myUser.toLowerCase() === (username || '').toLowerCase());
   const isAdmin = role === 'Administrador' || (isSelf && window.S?.role === 'Administrador');
+  const effectiveUid = targetUid || (isSelf ? ((window._fbCurrentUser && window._fbCurrentUser.uid) || localStorage.getItem('exani_fb_uid')) : (window._uidByUser ? window._uidByUser[username] : null));
 
   // Nombre
   nameEl.className = 'pview-uname' + (isAdmin ? ' is-admin' : '');
@@ -13486,10 +13545,10 @@ window.openProfileView = async function(username, role, picture) {
     if (!cachedSocials.picture) cachedSocials.picture = (window.S && window.S.googlePicture) || sess.googlePicture || null;
   }
 
-  // Foto / Avatar (soporta tanto URLs web como imágenes base64 locales)
+  // Foto / Avatar (soporta tanto URLs web como imágenes base64 locales o por UID)
   const photoToUse = (isSelf && (window.S?.googlePicture || sess.googlePicture))
     ? (window.S?.googlePicture || sess.googlePicture)
-    : (picture || cachedSocials.picture || _userPicCache[username] || null);
+    : (picture || cachedSocials.picture || (effectiveUid && _userPicCache[effectiveUid]) || _userPicCache[username] || null);
 
   avatarEl.innerHTML = '';
   if (photoToUse) {
@@ -13499,6 +13558,7 @@ window.openProfileView = async function(username, role, picture) {
     img.onerror = () => { avatarEl.textContent = (username||'?').slice(0,2).toUpperCase(); };
     avatarEl.appendChild(img);
     _userPicCache[username] = photoToUse;
+    if (effectiveUid) _userPicCache[effectiveUid] = photoToUse;
   } else {
     avatarEl.textContent = (username||'?').slice(0,2).toUpperCase();
   }
@@ -13518,7 +13578,7 @@ window.openProfileView = async function(username, role, picture) {
     }
   }
 
-  // Botón de acción: si es mi propio perfil, botón de editar; si es otro usuario, botón Seguir
+  // Botón de acción
   if (actionRow) {
     if (isSelf) {
       actionRow.style.display = 'flex';
@@ -13532,7 +13592,7 @@ window.openProfileView = async function(username, role, picture) {
     }
   }
 
-  // Contadores iniciales (leer de caché local para mostrar número real de inmediato)
+  // Contadores iniciales
   let cachedFCount = 0;
   let cachedFgCount = 0;
   try {
@@ -13549,7 +13609,7 @@ window.openProfileView = async function(username, role, picture) {
   if (followersCountEl) followersCountEl.textContent = String(cachedFCount);
   if (followingCountEl) followingCountEl.textContent = String(cachedFgCount);
 
-  // Insignias y Roles con fondos sólidos bien cubiertos (sin transparencias neón)
+  // Insignias y Roles sólidos
   if (rolesContainer) {
     let rolesHTML = '';
     if (isAdmin) {
@@ -13631,30 +13691,21 @@ window.openProfileView = async function(username, role, picture) {
       }
     }, { onlyOnce: true });
 
-    // 3. Socials + descripción + banner de Firebase
+    // 3. Socials + descripción + banner de Firebase (consultar por UID si está disponible, o por username)
+    const queryPath = effectiveUid ? ('userSocials/' + effectiveUid) : ('userSocials/' + _currentViewingKey);
     const snap = await new Promise(res => {
-      onValue(ref(db, 'userSocials/' + _currentViewingKey), res, { onlyOnce: true });
+      onValue(ref(db, queryPath), res, { onlyOnce: true });
     });
     const fbSocials = snap.exists() ? snap.val() : {};
     const mergedSocials = { ...cachedSocials, ...fbSocials };
 
-    // Sincronizar localmente si vino de Firebase
     if (snap.exists()) {
       try { localStorage.setItem('userSocials_' + _currentViewingKey, JSON.stringify(mergedSocials)); } catch {}
     }
 
-    // Si es mi propio perfil y Firebase aún no tenía mis datos locales, sincronizar hacia Firebase usando la conexión autenticada
-    if (isSelf && (cachedSocials.picture || cachedSocials.banner || cachedSocials.desc)) {
-      try {
-        if (window._fbDB) {
-          const { db: _db, ref: _ref, update: _update } = window._fbDB;
-          await _update(_ref(_db, 'userSocials/' + _currentViewingKey), {
-            ...cachedSocials,
-            name: myUser,
-            _updated: Date.now()
-          });
-        }
-      } catch(e) {}
+    // Si es mi propio perfil, sincronizar a Firebase bajo mi UID
+    if (isSelf) {
+      window._syncMySocialsToFirebase();
     }
 
     // Actualizar Banner
@@ -13672,6 +13723,7 @@ window.openProfileView = async function(username, role, picture) {
     if (finalPhoto) {
       avatarEl.innerHTML = `<img src="${finalPhoto}" alt="${username}" onerror="this.parentNode.textContent='${(username||'?').slice(0,2).toUpperCase()}'">`;
       _userPicCache[username] = finalPhoto;
+      if (effectiveUid) _userPicCache[effectiveUid] = finalPhoto;
     }
 
     renderSocialLinks(mergedSocials);
