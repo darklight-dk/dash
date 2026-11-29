@@ -9480,11 +9480,13 @@ async function saveScoreToRanking(pct, ok, total) {
   const entry = {
     user:    window.S.user,
     email:   window.S.googleEmail || '',
-    picture: window.S.googlePicture || null,
     pct, ok, total,
     exam:    examTitle,
     ts:      Date.now(),
   };
+  if (window.S.googlePicture && /^https?:\/\//i.test(window.S.googlePicture)) {
+    entry.picture = window.S.googlePicture;
+  }
   try {
     if (window._fbDB) {
       // ── Ruta principal: Firebase SDK con auth (siempre disponible) ──
@@ -12267,6 +12269,7 @@ const fbApp   = initializeApp(firebaseConfig);
 const db      = getDatabase(fbApp);
 const auth    = getAuth(fbApp);
 const msgsRef  = ref(db, 'chat/messages');
+const _userPicCache = {};
 const presRef  = ref(db, 'chat/presence');
 const usersRef = ref(db, 'users');
 
@@ -12659,9 +12662,26 @@ function appendChatMsg(msg, key) {
   if (key) wrap.dataset.msgKey = key;
 
   const initials = (msg.name || '?').slice(0,2).toUpperCase();
-  const avatarHTML = msg.picture
-    ? `<img class="chat-msg-avatar" src="${msg.picture}" alt="" onerror="this.style.display='none'">`
+  const photoUrl = (isMine && S.googlePicture)
+    ? S.googlePicture
+    : ((msg.picture && /^https?:\/\//i.test(msg.picture)) ? msg.picture : (_userPicCache[msg.name] || null));
+  const avatarHTML = photoUrl
+    ? `<img class="chat-msg-avatar" src="${photoUrl}" alt="" onerror="this.style.display='none'">`
     : `<div class="chat-msg-avatar-initials">${initials}</div>`;
+
+  if (!isMine && msg.name && !_userPicCache[msg.name]) {
+    const uKey = encodeURIComponent(msg.name).replace(/[.#$/\[\]]/g, '_');
+    try {
+      const cached = JSON.parse(localStorage.getItem('userSocials_' + uKey) || '{}');
+      if (cached.picture) {
+        _userPicCache[msg.name] = cached.picture;
+        setTimeout(() => {
+          const imgEl = wrap.querySelector('.chat-msg-avatar-initials');
+          if (imgEl) imgEl.outerHTML = `<img class="chat-msg-avatar" src="${cached.picture}" alt="" onerror="this.style.display='none'"/>`;
+        }, 50);
+      }
+    } catch(e) {}
+  }
 
   const time = msg.ts ? new Date(msg.ts).toLocaleTimeString('es-MX', {hour:'2-digit',minute:'2-digit'}) : '';
   const isAdminMsg = msg.role === 'Administrador' || msg.role === 'Moderador';
@@ -13229,7 +13249,12 @@ window.sendChatMsg = async function() {
     ts:          nowTs,
   };
   if (myUid) msgObj.uid = myUid;
-  if (S.googlePicture) msgObj.picture = S.googlePicture;
+  // Solo enviar `picture` si es una URL web válida (https:// o http://)
+  // Las fotos locales (data:image/...) se omiten aquí porque las reglas de Firebase
+  // exigen URLs web y rechazan data URIs con PERMISSION_DENIED.
+  if (S.googlePicture && /^https?:\/\//i.test(S.googlePicture)) {
+    msgObj.picture = S.googlePicture;
+  }
   if (text) msgObj.text = text;
 
   if (_pendingImg) {
