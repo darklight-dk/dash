@@ -8859,6 +8859,18 @@ window.filterReviewGrid = function(filter, btn) {
   });
 };
 
+function _safeEsc(s) {
+  if (s == null) return '';
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+window.escapeHTML = _safeEsc;
+window._esc = _safeEsc;
+
 window.scrollToCenevalSheet = function() {
   const el = document.getElementById('printCenevalSheet') || document.getElementById('cenevalReportContainer');
   if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -8922,8 +8934,8 @@ function showResults() {
     const uInst = (window.S && window.S.institucion) || '';
     uBadgeBox.innerHTML = `
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-        <span style="font-weight:700;color:var(--text);font-size:13.5px">👤 ${escapeHTML(uName)}</span>
-        ${uInst ? `<span class="res-uni-pill">🏛️ ${escapeHTML(uInst)}</span>` : ''}
+        <span style="font-weight:700;color:var(--text);font-size:13.5px">👤 ${_safeEsc(uName)}</span>
+        ${uInst ? `<span class="res-uni-pill">🏛️ ${_safeEsc(uInst)}</span>` : ''}
       </div>`;
   }
 
@@ -17272,20 +17284,13 @@ function _syncStreakToFirebase(streak, lastDay) {
       if (safeU) {
         _set(_ref(_db, 'streaks/' + safeU), payload).catch(() => {});
       }
-    }
-    // Respaldo REST
-    if (authQ && uid) {
+    } else if (authQ && uid) {
+      // Solo respaldo REST cuando no hay SDK cargado
       fetch(`https://exani-dash-adeff-default-rtdb.firebaseio.com/userSocials/${uid}/streak.json${authQ}`, {
         method: 'PUT',
         body: JSON.stringify(streak)
       }).catch(() => {});
       fetch(`https://exani-dash-adeff-default-rtdb.firebaseio.com/streaks/${uid}.json${authQ}`, {
-        method: 'PUT',
-        body: JSON.stringify(payload)
-      }).catch(() => {});
-    }
-    if (authQ && safeU) {
-      fetch(`https://exani-dash-adeff-default-rtdb.firebaseio.com/streaks/${safeU}.json${authQ}`, {
         method: 'PUT',
         body: JSON.stringify(payload)
       }).catch(() => {});
