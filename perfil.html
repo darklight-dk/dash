@@ -103,6 +103,19 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
   letter-spacing:.4px;
   text-transform:uppercase;
 }
+.hero-uni{
+  font-size:11px;
+  font-weight:700;
+  color:#4338ca;
+  background:#eef2ff;
+  border:1px solid #c7d2fe;
+  border-radius:20px;
+  padding:3px 12px;
+  letter-spacing:.3px;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
 .hero-edit-btn{
   display:inline-flex;
   align-items:center;
@@ -344,6 +357,7 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
         </div>
         <div class="hero-meta-row">
           <span class="hero-role" id="heroRole">—</span>
+          <span class="hero-uni" id="heroInstitucion" style="display:none">🏛️ <span id="heroInstitucionText">UAEH</span></span>
           <button type="button" id="heroEditBtn" onclick="openEditSocials()" class="hero-edit-btn">✏️ Editar perfil y banner</button>
           <button type="button" id="heroFollowBtn" onclick="toggleFollowTargetFromPerfil()" class="hero-follow-btn" style="display:none">+ Seguir</button>
         </div>
@@ -479,6 +493,10 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
     <!-- BIO -->
     <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">📝 Biografía / Descripción</label>
     <input id="inpBio" style="width:100%;padding:10px 12px;border:1.5px solid var(--b2);border-radius:10px;font-family:'Sora',sans-serif;font-size:13px;margin-bottom:12px;outline:none;box-sizing:border-box" placeholder="Cuéntanos algo sobre ti…" maxlength="120"/>
+
+    <!-- INSTITUCIÓN -->
+    <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">🏛️ Institución / Universidad objetivo</label>
+    <input id="inpInstitucion" style="width:100%;padding:10px 12px;border:1.5px solid var(--b2);border-radius:10px;font-family:'Sora',sans-serif;font-size:13px;margin-bottom:12px;outline:none;box-sizing:border-box" placeholder="Ej. Universidad Autónoma del Estado de Hidalgo" maxlength="80"/>
 
     <!-- REDES -->
     <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">📷 Instagram</label>
@@ -698,13 +716,15 @@ async function init() {
   }
 
   const activeSess = _isViewingOther
-    ? { user: activeUser, role: userSoc.role || 'Aspirante', googlePicture: userSoc.picture || null, banner: userSoc.banner || null }
+    ? { user: activeUser, role: userSoc.role || 'Aspirante', googlePicture: userSoc.picture || null, banner: userSoc.banner || null, institucion: userSoc.institucion || null }
     : sess;
 
   if (!_isViewingOther && userSoc.banner && !activeSess.banner) activeSess.banner = userSoc.banner;
   if (!_isViewingOther && userSoc.picture && !activeSess.googlePicture) activeSess.googlePicture = userSoc.picture;
+  if (!_isViewingOther && userSoc.institucion && !activeSess.institucion) activeSess.institucion = userSoc.institucion;
   if (_isViewingOther && userSoc.banner) activeSess.banner = userSoc.banner;
   if (_isViewingOther && userSoc.picture) activeSess.googlePicture = userSoc.picture;
+  if (_isViewingOther && userSoc.institucion) activeSess.institucion = userSoc.institucion;
 
   renderHero(activeSess);
   if (_isViewingOther) {
@@ -956,6 +976,17 @@ function renderHero(sess) {
   if (hRole) hRole.textContent  = sess.role || 'Estudiante';
   const hEmail = document.getElementById('heroEmail');
   if (hEmail) hEmail.textContent = sess.googleEmail || '';
+  const hInst = document.getElementById('heroInstitucion');
+  const hInstText = document.getElementById('heroInstitucionText');
+  const instVal = sess.institucion || (window._currentSocials && window._currentSocials.institucion) || '';
+  if (hInst && hInstText) {
+    if (instVal) {
+      hInstText.textContent = instVal;
+      hInst.style.display = 'inline-flex';
+    } else {
+      hInst.style.display = 'none';
+    }
+  }
   const aBadge = document.getElementById('avatarBadge');
   if (aBadge) aBadge.textContent = roleEmoji[sess.role] || '👤';
   const aEl = document.getElementById('avatarEl');
@@ -1227,6 +1258,14 @@ async function loadSocials() {
           renderHero(sess);
         }
       }
+      if (data.institucion) {
+        const sess = getSession();
+        if (sess) {
+          sess.institucion = data.institucion;
+          localStorage.setItem('exani_session', JSON.stringify(sess));
+          renderHero(sess);
+        }
+      }
     }
   } catch {}
 
@@ -1361,6 +1400,7 @@ function openEditSocials() {
 
   const nameEl = document.getElementById('inpName');
   const bioEl  = document.getElementById('inpBio');
+  const instEl = document.getElementById('inpInstitucion');
   const igEl   = document.getElementById('inpIG');
   const ttEl   = document.getElementById('inpTT');
 
@@ -1384,6 +1424,7 @@ function openEditSocials() {
 
   if (nameEl) nameEl.value = _origPName;
   if (bioEl)  bioEl.value  = data.desc || '';
+  if (instEl) instEl.value = data.institucion || sess.institucion || '';
   if (igEl)   igEl.value   = data.ig   || '';
   if (ttEl)   ttEl.value   = data.tt   || '';
 
@@ -1459,11 +1500,13 @@ function closeEditSocials() {
 async function saveEditSocials() {
   const nameEl = document.getElementById('inpName');
   const bioEl  = document.getElementById('inpBio');
+  const instEl = document.getElementById('inpInstitucion');
   const igEl   = document.getElementById('inpIG');
   const ttEl   = document.getElementById('inpTT');
 
   let newName = nameEl ? nameEl.value.trim() : _origPName;
   const bio   = bioEl  ? bioEl.value.trim()  : '';
+  const institucion = instEl ? instEl.value.trim() : '';
   let ig      = igEl   ? igEl.value.trim()   : '';
   let tt      = ttEl   ? ttEl.value.trim()   : '';
 
@@ -1512,10 +1555,13 @@ async function saveEditSocials() {
   renderHero(sess);
 
   if (_stagedPBanner !== undefined) sess.banner = _stagedPBanner || null;
+  sess.institucion = institucion;
+  localStorage.setItem('exani_session', JSON.stringify(sess));
 
   const payload = {
     _updated: Date.now(),
     desc: bio,
+    institucion,
     ig,
     tt,
     name: sess.user,

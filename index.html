@@ -292,6 +292,10 @@ button,input{font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer}
   background:#1e293b !important;color:#ffffff !important;border:1px solid #334155;
 }
 .pview-role-tag.tag-archive .role-dot{background:#38bdf8 !important}
+.pview-role-tag.tag-uni{
+  background:#1e1b4b !important;color:#ffffff !important;border:1px solid #4338ca;
+}
+.pview-role-tag.tag-uni .role-dot{background:#a5b4fc !important}
 .pview-full-btn{
   background:#f1f5f9;border:1.5px solid #cbd5e1;color:#334155;
   border-radius:20px;padding:6px 14px;font-size:12px;font-weight:700;
@@ -3939,6 +3943,7 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
     <div id="formRegister" style="display:none">
       <div class="field-group">
         <input id="regName" class="inp" placeholder="Nombre de usuario" autocomplete="off"/>
+        <input id="regInstitucion" class="inp" placeholder="🏛️ ¿A qué universidad aspiras? (Institución)" autocomplete="off"/>
         <input id="regPass" class="inp" type="password" placeholder="Contraseña (mín. 6 caracteres)"/>
         <select id="regRole" class="role-select">
           <option value="Aspirante">📚 Aspirante</option>
@@ -5699,13 +5704,14 @@ function doRegister() {
 
 // ── Helper interno: entrar al selector de modo tras autenticarse ──
 // Expuesta en window para que el módulo Firebase pueda llamarla
-window._enterDash = function _enterDash(user, role, picture, email) {
+window._enterDash = function _enterDash(user, role, picture, email, institucion) {
   S.user          = user;
   S.accountUser   = S.accountUser || user;
   S.role          = role;
   S.googlePicture = picture || null;
   S.googleEmail   = email  || '';
-  localStorage.setItem('exani_session', JSON.stringify({ user, accountUser: S.accountUser, role, googlePicture: S.googlePicture, googleEmail: S.googleEmail, banner: S.banner || null }));
+  if (institucion) S.institucion = institucion;
+  localStorage.setItem('exani_session', JSON.stringify({ user, accountUser: S.accountUser, role, googlePicture: S.googlePicture, googleEmail: S.googleEmail, banner: S.banner || null, institucion: S.institucion || '' }));
   $('loginErr').style.display = 'none';
   updateProfileUI();
   // Actualizar chip de usuario en modeScreen
@@ -8354,6 +8360,16 @@ function renderCenevalReport(ok, total, qs, ans) {
   const dateStr = new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase();
   const folioNum = Math.floor(10000000 + Math.random() * 90000000);
 
+  let sessInst = '';
+  try {
+    const rawSess = localStorage.getItem('exani_session');
+    if (rawSess) {
+      const parsedSess = JSON.parse(rawSess);
+      if (parsedSess && parsedSess.institucion) sessInst = parsedSess.institucion;
+    }
+  } catch(e) {}
+  const instName = (window.S.institucion || sessInst || 'CURSO PREMEDICINA ADMIWAPOS PLUS · EXANI-II').toUpperCase();
+
   container.innerHTML = `
     <div class="ceneval-sheet" id="printCenevalSheet">
       <div class="ceneval-header">
@@ -8366,7 +8382,7 @@ function renderCenevalReport(ok, total, qs, ans) {
 
       <div class="ceneval-meta-box">
         <div class="ceneval-meta-row">
-          <div class="ceneval-meta-item"><b>Institución:</b> CURSO PREMEDICINA ADMIWAPOS PLUS · EXANI-II</div>
+          <div class="ceneval-meta-item"><b>Institución:</b> ${instName}</div>
           <div class="ceneval-meta-item"><b>Sustentante:</b> ${userName}</div>
         </div>
         <div class="ceneval-meta-row" style="margin-top:4px">
@@ -9776,6 +9792,7 @@ loadCatalog();   // carga exams/catalog.json y renderiza las tarjetas
     window.S.googlePicture = sess.googlePicture || null;
     window.S.googleEmail   = sess.googleEmail   || '';
     window.S.banner        = sess.banner        || null;
+    window.S.institucion   = sess.institucion   || '';
     localStorage.setItem('exani_loginTs', Date.now());
     updateProfileUI();
 
@@ -12318,12 +12335,14 @@ window._syncMySocialsToFirebase = async function() {
       streakLastDay = sObj.lastDay || '';
     } catch {}
 
+    const inst = (window.S && window.S.institucion) || sess.institucion || cached.institucion || '';
     const payload = {
       ...cached,
       name: u,
       accountUser: (window.S && window.S.accountUser) || sess.accountUser || u,
       picture: pic || cached.picture || null,
       banner: ban || cached.banner || null,
+      institucion: inst || cached.institucion || '',
       streak: streakVal,
       streakLastDay: streakLastDay,
       _updated: Date.now()
@@ -12570,7 +12589,7 @@ window._fbDoLogin = async function() {
     if (isAdmin && profile?.role !== 'Administrador') {
       await set(ref(db, `users/${cred.user.uid}/role`), 'Administrador');
     }
-    window._enterDash(displayName, role, null, '');
+    window._enterDash(displayName, role, null, '', profile?.institucion || '');
   } catch(e) {
     const msgs = {
       'auth/user-not-found':     'No existe una cuenta con ese usuario.',
@@ -12590,6 +12609,7 @@ window._fbDoRegister = async function() {
   const name   = document.getElementById('regName').value.trim();
   const pass   = document.getElementById('regPass').value;
   const role   = document.getElementById('regRole').value;
+  const instVal = (document.getElementById('regInstitucion')?.value || '').trim();
   const errEl  = document.getElementById('registerErr');
   const okEl   = document.getElementById('registerSuccess');
   const loadEl = document.getElementById('registerLoading');
@@ -12625,8 +12645,20 @@ window._fbDoRegister = async function() {
     await set(ref(db, 'users/' + cred.user.uid), {
       username: name,
       role: safeRole,
+      institucion: instVal,
       createdAt: Date.now(),
     });
+    if (instVal) {
+      await update(ref(db, 'userSocials/' + cred.user.uid), {
+        institucion: instVal,
+        name: name,
+        _updated: Date.now()
+      }).catch(() => {});
+      const safeK = encodeURIComponent(name).replace(/[.#$/\[\]]/g, '_');
+      try {
+        localStorage.setItem('userSocials_' + safeK, JSON.stringify({ institucion: instVal, name: name }));
+      } catch(e) {}
+    }
     okEl.style.display   = 'block';
     loadEl.style.display = 'none';
     // Llenar el login con el usuario recién creado y cambiar vista
@@ -13729,7 +13761,7 @@ window.openProfileView = async function(username, role, picture, targetUid, acco
   if (followingCountEl) followingCountEl.textContent = String(cachedFgCount);
 
   // Insignias y Roles sólidos según visibleBadges
-  function renderRoles(badgesConf, streakVal) {
+  function renderRoles(badgesConf, streakVal, institucionVal) {
     if (!rolesContainer) return;
     const vb = badgesConf || { role: true, streak: true, exams: true, archive: true, friends: true };
     let rolesHTML = '';
@@ -13739,6 +13771,10 @@ window.openProfileView = async function(username, role, picture, targetUid, acco
       } else {
         rolesHTML += `<span class="pview-role-tag tag-medic"><span class="role-dot"></span>${escapeHTML(role || (isSelf && window.S?.role) || 'Aspirante Médico')} 🩺</span>`;
       }
+    }
+    const inst = institucionVal || cachedSocials.institucion || (isSelf && (window.S?.institucion || sess.institucion));
+    if (inst) {
+      rolesHTML += `<span class="pview-role-tag tag-uni"><span class="role-dot"></span>🏛️ ${escapeHTML(inst)}</span>`;
     }
     if (vb.streak !== false) {
       const stStr = (typeof streakVal === 'number' && streakVal > 0) ? ` (${streakVal}d)` : '';
@@ -13752,7 +13788,7 @@ window.openProfileView = async function(username, role, picture, targetUid, acco
     }
     rolesContainer.innerHTML = rolesHTML;
   }
-  renderRoles(cachedSocials.visibleBadges, cachedSocials.streak);
+  renderRoles(cachedSocials.visibleBadges, cachedSocials.streak, cachedSocials.institucion);
 
   // Renderizar descripción y redes sociales
   function renderSocialLinks(soc) {
@@ -13899,7 +13935,7 @@ window.openProfileView = async function(username, role, picture, targetUid, acco
       if (effectiveUid) _userPicCache[effectiveUid] = finalPhoto;
     }
 
-    renderRoles(mergedSocials.visibleBadges, mergedSocials.streak);
+    renderRoles(mergedSocials.visibleBadges, mergedSocials.streak, mergedSocials.institucion);
     renderSocialLinks(mergedSocials);
   } catch(e) {
     console.warn('Profile view load warning:', e);
@@ -14015,9 +14051,11 @@ window.openMyProfile = async function() {
   document.getElementById('mypSaved').style.display = 'none';
   const nameEl = document.getElementById('mypName');
   const descEl = document.getElementById('mypDesc');
+  const instEl = document.getElementById('mypInstitucion');
   const igEl   = document.getElementById('mypIG');
   const ttEl   = document.getElementById('mypTT');
   if (descEl) descEl.value = '';
+  if (instEl) instEl.value = '';
   if (igEl)   igEl.value   = '';
   if (ttEl)   ttEl.value   = '';
   ['mypNameErr','mypIGErr','mypTTErr'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
@@ -14049,6 +14087,8 @@ window.openMyProfile = async function() {
   try {
     const cached = JSON.parse(localStorage.getItem('userSocials_' + key) || '{}');
     if (cached.desc && descEl) descEl.value = cached.desc;
+    if (cached.institucion && instEl) instEl.value = cached.institucion;
+    else if (instEl && (window.S?.institucion || sess.institucion)) instEl.value = window.S?.institucion || sess.institucion;
     if (cached.ig   && igEl)   igEl.value   = cached.ig;
     if (cached.tt   && ttEl)   ttEl.value   = cached.tt;
     if (cached.lastProfileUpdate) lastEdit = Math.max(lastEdit, Number(cached.lastProfileUpdate));
@@ -14113,6 +14153,7 @@ window.openMyProfile = async function() {
       if (snap.exists()) {
         const d = snap.val();
         if (d.desc && descEl) descEl.value = d.desc;
+        if (d.institucion && instEl) instEl.value = d.institucion;
         if (d.ig   && igEl)   igEl.value   = d.ig;
         if (d.tt   && ttEl)   ttEl.value   = d.tt;
         if (d.lastProfileUpdate) {
@@ -14151,10 +14192,12 @@ function _validateSocialURL(url, allowed) {
 window.saveMyProfile = async function() {
   const nameEl = document.getElementById('mypName');
   const descEl = document.getElementById('mypDesc');
+  const instEl = document.getElementById('mypInstitucion');
   const igEl   = document.getElementById('mypIG');
   const ttEl   = document.getElementById('mypTT');
   let newName = nameEl ? nameEl.value.trim() : _origName;
   let desc    = descEl ? descEl.value.trim() : '';
+  let instVal = instEl ? instEl.value.trim() : (window.S?.institucion || '');
   let ig      = igEl   ? igEl.value.trim()   : '';
   let tt      = ttEl   ? ttEl.value.trim()   : '';
 
@@ -14231,6 +14274,8 @@ window.saveMyProfile = async function() {
         sess.accountUser = window.S.accountUser;
         sess.googlePicture = window.S.googlePicture;
         sess.banner = window.S.banner;
+        sess.institucion = instVal;
+        window.S.institucion = instVal;
         localStorage.setItem('exani_session', JSON.stringify(sess));
       }
     } catch {}
@@ -14266,9 +14311,11 @@ window.saveMyProfile = async function() {
     }
   }
 
+  window.S.institucion = instVal;
   const payload = {
     _updated: Date.now(),
     desc,
+    institucion: instVal,
     ig,
     tt,
     name: window.S.user,
@@ -15189,6 +15236,10 @@ window._enterDash = function(user, role, picture, email) {
     <div class="myp-field">
       <label class="myp-label">📝 Descripción</label>
       <input class="myp-inp" id="mypDesc" placeholder="Cuéntanos algo sobre ti…" maxlength="120" type="text"/>
+    </div>
+    <div class="myp-field">
+      <label class="myp-label">🏛️ Institución / Universidad objetivo</label>
+      <input class="myp-inp" id="mypInstitucion" placeholder="Ej. Universidad Autónoma del Estado de Hidalgo" maxlength="80" type="text"/>
     </div>
     <div class="myp-field" style="margin-bottom:16px">
       <label class="myp-label">🏷️ Insignias visibles en tu perfil</label>
