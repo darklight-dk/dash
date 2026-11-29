@@ -7977,7 +7977,8 @@ function buildExamCardHTML(ex, idx) {
   const isOnline = ex.questions && Array.isArray(ex.questions) && ex.questions.length > 0;
   const isPlayable = isOnline || !!(ex.path || ex.archivo || ex.file);
   const isCloud = !!ex._fbId;
-  const offlineBadge = !isCloud
+  const isAdminCard = (typeof S !== 'undefined' && S.role === 'Administrador');
+  const offlineBadge = (isAdminCard && !isCloud)
     ? `<span style="position:absolute;top:10px;left:10px;background:#f59e0b;color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px;letter-spacing:.5px;text-transform:uppercase" title="Examen local en catalog.json — edítalo para subirlo a Firebase">📦 Local</span>`
     : '';
   return `
@@ -8372,7 +8373,7 @@ function eeRowHTML(ex, idx, isAdmin) {
   ].filter(Boolean).join('');
 
   const newBadge     = ex.nuevo ? '<span class="ee-new-badge">NUEVO</span>' : '';
-  const offlineBadge = !isCloud ? '<span class="ee-offline-badge" title="Examen local en catalog.json — edítalo para subirlo a Firebase">📦 Local</span>' : '';
+  const offlineBadge = (isAdmin && !isCloud) ? '<span class="ee-offline-badge" title="Examen local en catalog.json — edítalo para subirlo a Firebase">📦 Local</span>' : '';
 
   const actionBtn = isAdmin
     ? `<div class="ee-row-admin-btns">
