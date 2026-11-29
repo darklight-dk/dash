@@ -13744,7 +13744,7 @@ let _stagedBanner = undefined;
 let _origName = '';
 let _origPhoto = '';
 let _origBanner = '';
-let _canEditIdentity = true;
+let _canEditName = true;
 
 window.handleMypBannerSelect = function(input) {
   const file = input.files && input.files[0];
@@ -13791,7 +13791,7 @@ function _renderMypAvatarPreview(photoUrl, name) {
   const initials = (name || window.S.user || '?').slice(0, 2).toUpperCase();
   if (photoUrl) {
     p.innerHTML = `<img src="${photoUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" alt=""/>`;
-    if (removeBtn && _canEditIdentity) removeBtn.style.display = 'inline-block';
+    if (removeBtn) removeBtn.style.display = photoUrl ? 'inline-block' : 'none';
   } else {
     p.innerHTML = initials;
     if (removeBtn) removeBtn.style.display = 'none';
@@ -13799,7 +13799,7 @@ function _renderMypAvatarPreview(photoUrl, name) {
 }
 
 window.handleMypPhotoSelect = function(input) {
-  if (!_canEditIdentity) return;
+  // Foto sin restriccion de tiempo: el usuario puede cambiarla cuando quiera
   const file = input.files && input.files[0];
   if (!file || !file.type.startsWith('image/')) return;
   const reader = new FileReader();
@@ -13825,7 +13825,7 @@ window.handleMypPhotoSelect = function(input) {
 };
 
 window.removeMypPhoto = function() {
-  if (!_canEditIdentity) return;
+  // Quitar foto disponible en cualquier momento
   _stagedPhoto = '';
   _renderMypAvatarPreview('', document.getElementById('mypName')?.value);
 };
@@ -13875,23 +13875,26 @@ window.openMyProfile = async function() {
     if (cached.lastProfileUpdate) lastEdit = Math.max(lastEdit, Number(cached.lastProfileUpdate));
   } catch {}
 
-  // 2. Evaluar restricción de 24 horas
+  // 2. Evaluar restricción de 24 horas (SOLO para el nombre de usuario; foto y banner libres)
   const elapsed = Date.now() - lastEdit;
-  _canEditIdentity = !lastEdit || (elapsed >= ONE_DAY_MS);
+  _canEditName = !lastEdit || (elapsed >= ONE_DAY_MS);
 
   const pill = document.getElementById('mypDailyLimitPill');
   const photoBtn = document.getElementById('mypPhotoBtn');
   const photoBadgeBtn = document.getElementById('mypPhotoBadgeBtn');
   const removeBtn = document.getElementById('mypPhotoRemoveBtn');
 
-  if (_canEditIdentity) {
+  // Foto y banner SIEMPRE habilitados
+  if (photoBtn) { photoBtn.disabled = false; photoBtn.style.opacity = '1'; }
+  if (photoBadgeBtn) { photoBadgeBtn.disabled = false; photoBadgeBtn.style.opacity = '1'; }
+  if (removeBtn) removeBtn.style.display = _stagedPhoto ? 'inline-block' : 'none';
+
+  if (_canEditName) {
     if (pill) {
       pill.className = 'myp-limit-pill available';
-      pill.innerHTML = '<span>✅ <b>Cambio disponible:</b> Puedes actualizar tu nombre y foto de perfil hoy (1 cambio cada 24 horas).</span>';
+      pill.innerHTML = '<span>✅ <b>Cambio de nombre disponible:</b> Puedes actualizar tu nombre de usuario hoy (1 cambio cada 24 horas). Tu foto de perfil la puedes cambiar cuando quieras.</span>';
     }
     if (nameEl) { nameEl.disabled = false; nameEl.style.opacity = '1'; nameEl.style.cursor = ''; }
-    if (photoBtn) { photoBtn.disabled = false; photoBtn.style.opacity = '1'; }
-    if (photoBadgeBtn) { photoBadgeBtn.disabled = false; photoBadgeBtn.style.opacity = '1'; }
   } else {
     const rem = ONE_DAY_MS - elapsed;
     const hrs = Math.floor(rem / 3600000);
@@ -13899,12 +13902,9 @@ window.openMyProfile = async function() {
     const timeStr = hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
     if (pill) {
       pill.className = 'myp-limit-pill locked';
-      pill.innerHTML = `<span>🔒 <b>Límite activo:</b> Tu nombre y foto están bloqueados por seguridad. Próximo cambio disponible en: <b>${timeStr}</b>.<br><small style="color:var(--muted)">Puedes editar tu biografía y redes sociales en cualquier momento.</small></span>`;
+      pill.innerHTML = `<span>🔒 <b>Nombre bloqueado (24h):</b> Próximo cambio de nombre disponible en: <b>${timeStr}</b>.<br><small style="color:var(--muted)">Puedes cambiar tu foto de perfil, banner y biografía en cualquier momento.</small></span>`;
     }
     if (nameEl) { nameEl.disabled = true; nameEl.style.opacity = '0.65'; nameEl.style.cursor = 'not-allowed'; }
-    if (photoBtn) { photoBtn.disabled = true; photoBtn.style.opacity = '0.5'; }
-    if (photoBadgeBtn) { photoBadgeBtn.disabled = true; photoBadgeBtn.style.opacity = '0.5'; }
-    if (removeBtn) removeBtn.style.display = 'none';
   }
 
   _renderMypAvatarPreview(_stagedPhoto, _origName);
@@ -13926,17 +13926,14 @@ window.openMyProfile = async function() {
             localStorage.setItem('lastProfileUpdate_' + key, String(fbLast));
             const newElapsed = Date.now() - fbLast;
             if (newElapsed < ONE_DAY_MS) {
-              _canEditIdentity = false;
+              _canEditName = false;
               if (nameEl) { nameEl.disabled = true; nameEl.style.opacity = '0.65'; nameEl.style.cursor = 'not-allowed'; }
-              if (photoBtn) photoBtn.disabled = true;
-              if (photoBadgeBtn) photoBadgeBtn.disabled = true;
-              if (removeBtn) removeBtn.style.display = 'none';
               const newRem = ONE_DAY_MS - newElapsed;
               const newHrs = Math.floor(newRem / 3600000);
               const newMins = Math.floor((newRem % 3600000) / 60000);
               if (pill) {
                 pill.className = 'myp-limit-pill locked';
-                pill.innerHTML = `<span>🔒 <b>Límite activo:</b> Próximo cambio disponible en: <b>${newHrs}h ${newMins}m</b>.</span>`;
+                pill.innerHTML = `<span>🔒 <b>Nombre bloqueado (24h):</b> Próximo cambio de nombre disponible en: <b>${newHrs}h ${newMins}m</b>.<br><small style="color:var(--muted)">Tu foto y banner los puedes cambiar en cualquier momento.</small></span>`;
               }
             }
           }
@@ -13970,10 +13967,10 @@ window.saveMyProfile = async function() {
   ['mypNameErr','mypIGErr','mypTTErr'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
   ['mypName','mypIG','mypTT'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('myp-inp-err'); });
 
-  // Validar nombre si se intentó cambiar
-  const nameChanged = _canEditIdentity && newName && (newName !== _origName);
-  const photoChanged = _canEditIdentity && (_stagedPhoto !== undefined && _stagedPhoto !== _origPhoto);
-  const identityChanged = nameChanged || photoChanged;
+  // Validar nombre si se intentó cambiar (24h) y foto libre sin límite
+  const nameChanged = _canEditName && newName && (newName !== _origName);
+  const photoChanged = (_stagedPhoto !== undefined && _stagedPhoto !== _origPhoto);
+  const bannerChanged = (_stagedBanner !== undefined && _stagedBanner !== _origBanner);
 
   if (nameChanged) {
     if (newName.length < 2 || newName.length > 32 || /[<>]/.test(newName)) {
@@ -14016,15 +14013,20 @@ window.saveMyProfile = async function() {
   const key = _getUserStorageKey();
   let updatedTs = undefined;
 
-  if (identityChanged) {
+  if (nameChanged) {
     updatedTs = Date.now();
     localStorage.setItem('lastProfileUpdate_' + key, String(updatedTs));
-
-    // Aplicar a sesión con doble gamertag (display name + registro original)
     if (!window.S.accountUser) window.S.accountUser = _origName;
-    if (nameChanged) window.S.user = newName;
-    if (photoChanged) window.S.googlePicture = _stagedPhoto || null;
-    if (_stagedBanner !== undefined) window.S.banner = _stagedBanner || null;
+    window.S.user = newName;
+  }
+  if (photoChanged) {
+    window.S.googlePicture = _stagedPhoto || null;
+  }
+  if (_stagedBanner !== undefined) {
+    window.S.banner = _stagedBanner || null;
+  }
+
+  if (nameChanged || photoChanged || bannerChanged) {
 
     try {
       const sessStr = localStorage.getItem('exani_session');
@@ -14979,7 +14981,7 @@ window._enterDash = function(user, role, picture, email) {
 
     <!-- DAILY LIMIT PILL -->
     <div class="myp-limit-pill available" id="mypDailyLimitPill">
-      <span>⏰ <b>Límite diario:</b> Puedes cambiar tu nombre y foto 1 vez cada 24 horas.</span>
+      <span>⏰ <b>Límite de nombre:</b> Puedes cambiar tu nombre 1 vez cada 24 horas. Tu foto de perfil la puedes cambiar cuando quieras.</span>
     </div>
 
     <!-- NOMBRE -->

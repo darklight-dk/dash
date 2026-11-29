@@ -996,7 +996,7 @@ let _stagedPBanner = undefined;
 let _origPName = '';
 let _origPPhoto = '';
 let _origPBanner = '';
-let _canEditPIdentity = true;
+let _canEditPName = true;
 
 function handlePBannerSelect(input) {
   const file = input.files && input.files[0];
@@ -1037,7 +1037,7 @@ function _renderPPhotoPreview(photoUrl, name) {
   const initials = (name || '?').slice(0, 2).toUpperCase();
   if (photoUrl) {
     p.innerHTML = `<img src="${photoUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" alt=""/>`;
-    if (removeBtn && _canEditPIdentity) removeBtn.style.display = 'inline-block';
+    if (removeBtn) removeBtn.style.display = photoUrl ? 'inline-block' : 'none';
   } else {
     p.innerHTML = initials;
     if (removeBtn) removeBtn.style.display = 'none';
@@ -1045,7 +1045,7 @@ function _renderPPhotoPreview(photoUrl, name) {
 }
 
 function handlePPhotoSelect(input) {
-  if (!_canEditPIdentity) return;
+  // Foto sin restriccion: el usuario puede cambiarla cuando quiera
   const file = input.files && input.files[0];
   if (!file || !file.type.startsWith('image/')) return;
   const reader = new FileReader();
@@ -1071,7 +1071,7 @@ function handlePPhotoSelect(input) {
 }
 
 function removePPhoto() {
-  if (!_canEditPIdentity) return;
+  // Quitar foto disponible en cualquier momento
   _stagedPPhoto = '';
   _renderPPhotoPreview('', document.getElementById('inpName')?.value);
 }
@@ -1118,23 +1118,26 @@ function openEditSocials() {
   if (data.lastProfileUpdate) lastEdit = Math.max(lastEdit, Number(data.lastProfileUpdate));
 
   const elapsed = Date.now() - lastEdit;
-  _canEditPIdentity = !lastEdit || (elapsed >= ONE_DAY_MS);
+  _canEditPName = !lastEdit || (elapsed >= ONE_DAY_MS);
 
   const pill = document.getElementById('pDailyLimitPill');
   const photoBtn = document.getElementById('pPhotoBtn');
   const photoBadgeBtn = document.getElementById('pPhotoBadgeBtn');
   const removeBtn = document.getElementById('pPhotoRemoveBtn');
 
-  if (_canEditPIdentity) {
+  // Foto y banner SIEMPRE habilitados
+  if (photoBtn) { photoBtn.disabled = false; photoBtn.style.opacity = '1'; }
+  if (photoBadgeBtn) { photoBadgeBtn.disabled = false; photoBadgeBtn.style.opacity = '1'; }
+  if (removeBtn) removeBtn.style.display = _stagedPPhoto ? 'inline-block' : 'none';
+
+  if (_canEditPName) {
     if (pill) {
       pill.style.background = 'rgba(13,148,136,.08)';
       pill.style.border = '1px solid rgba(13,148,136,.3)';
       pill.style.color = '#0f766e';
-      pill.innerHTML = '<span>✅ <b>Cambio diario disponible:</b> Puedes actualizar tu nombre y foto de perfil hoy (1 cambio cada 24 horas).</span>';
+      pill.innerHTML = '<span>✅ <b>Cambio de nombre disponible:</b> Puedes actualizar tu nombre de usuario hoy (1 cambio cada 24 horas). Tu foto de perfil la puedes cambiar cuando quieras.</span>';
     }
     if (nameEl) { nameEl.disabled = false; nameEl.style.opacity = '1'; nameEl.style.cursor = ''; }
-    if (photoBtn) { photoBtn.disabled = false; photoBtn.style.opacity = '1'; }
-    if (photoBadgeBtn) { photoBadgeBtn.disabled = false; photoBadgeBtn.style.opacity = '1'; }
   } else {
     const rem = ONE_DAY_MS - elapsed;
     const hrs = Math.floor(rem / 3600000);
@@ -1144,12 +1147,9 @@ function openEditSocials() {
       pill.style.background = '#fffbeb';
       pill.style.border = '1px solid #fde68a';
       pill.style.color = '#92400e';
-      pill.innerHTML = `<span>🔒 <b>Límite activo:</b> Próximo cambio de nombre/foto disponible en: <b>${timeStr}</b>.<br><small style="color:var(--muted)">Puedes editar tu biografía y redes sociales en cualquier momento.</small></span>`;
+      pill.innerHTML = `<span>🔒 <b>Nombre bloqueado (24h):</b> Próximo cambio de nombre disponible en: <b>${timeStr}</b>.<br><small style="color:var(--muted)">Tu foto de perfil, banner y biografía los puedes cambiar en cualquier momento.</small></span>`;
     }
     if (nameEl) { nameEl.disabled = true; nameEl.style.opacity = '0.65'; nameEl.style.cursor = 'not-allowed'; }
-    if (photoBtn) { photoBtn.disabled = true; photoBtn.style.opacity = '0.5'; }
-    if (photoBadgeBtn) { photoBadgeBtn.disabled = true; photoBadgeBtn.style.opacity = '0.5'; }
-    if (removeBtn) removeBtn.style.display = 'none';
   }
 
   _renderPPhotoPreview(_stagedPPhoto, _origPName);
@@ -1178,9 +1178,9 @@ async function saveEditSocials() {
     const el = document.getElementById(id); if (el) el.style.display = 'none';
   });
 
-  const nameChanged = _canEditPIdentity && newName && (newName !== _origPName);
-  const photoChanged = _canEditPIdentity && (_stagedPPhoto !== undefined && _stagedPPhoto !== _origPPhoto);
-  const identityChanged = nameChanged || photoChanged;
+  const nameChanged = _canEditPName && newName && (newName !== _origPName);
+  const photoChanged = (_stagedPPhoto !== undefined && _stagedPPhoto !== _origPPhoto);
+  const bannerChanged = (_stagedPBanner !== undefined && _stagedPBanner !== _origPBanner);
 
   if (nameChanged) {
     if (newName.length < 2 || newName.length > 32 || /[<>]/.test(newName)) {
@@ -1203,21 +1203,20 @@ async function saveEditSocials() {
   const safeKey = getSocialKey();
   let updatedTs = undefined;
 
-  if (identityChanged) {
+  if (nameChanged) {
     updatedTs = Date.now();
     localStorage.setItem('lastProfileUpdate_' + safeKey, String(updatedTs));
-
     if (!sess.accountUser) sess.accountUser = _origPName;
-    if (nameChanged) sess.user = newName;
-    if (photoChanged) sess.googlePicture = _stagedPPhoto || null;
-    if (_stagedPBanner !== undefined) {
+    sess.user = newName;
+  }
+  if (photoChanged) {
+    sess.googlePicture = _stagedPPhoto || null;
+  }
+  if (_stagedPBanner !== undefined) {
     sess.banner = _stagedPBanner || null;
-    localStorage.setItem('exani_session', JSON.stringify(sess));
-    renderHero(sess);
   }
-    localStorage.setItem('exani_session', JSON.stringify(sess));
-    renderHero(sess);
-  }
+  localStorage.setItem('exani_session', JSON.stringify(sess));
+  renderHero(sess);
 
   if (_stagedPBanner !== undefined) sess.banner = _stagedPBanner || null;
 
