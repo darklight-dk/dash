@@ -3943,7 +3943,7 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
     <div id="formRegister" style="display:none">
       <div class="field-group">
         <input id="regName" class="inp" placeholder="Nombre de usuario" autocomplete="off"/>
-        <input id="regInstitucion" class="inp" placeholder="🏛️ ¿A qué universidad aspiras? (Institución)" autocomplete="off"/>
+        <input id="regInstitucion" list="exaniUniversitiesList" class="inp" placeholder="🏛️ ¿A qué universidad aspiras? (Institución)" autocomplete="off"/>
         <input id="regPass" class="inp" type="password" placeholder="Contraseña (mín. 6 caracteres)"/>
         <select id="regRole" class="role-select">
           <option value="Aspirante">📚 Aspirante</option>
@@ -15239,7 +15239,7 @@ window._enterDash = function(user, role, picture, email) {
     </div>
     <div class="myp-field">
       <label class="myp-label">🏛️ Institución / Universidad objetivo</label>
-      <input class="myp-inp" id="mypInstitucion" placeholder="Ej. Universidad Autónoma del Estado de Hidalgo" maxlength="80" type="text"/>
+      <input class="myp-inp" id="mypInstitucion" list="exaniUniversitiesList" placeholder="Ej. Universidad Autónoma del Estado de Morelos" maxlength="80" type="text"/>
     </div>
     <div class="myp-field" style="margin-bottom:16px">
       <label class="myp-label">🏷️ Insignias visibles en tu perfil</label>
@@ -17253,5 +17253,39 @@ Responde directo, sin encabezados, en español claro y motivador.`;
   </div>
 </div>
 
+<datalist id="exaniUniversitiesList">
+  <option value="Universidad Autónoma del Estado de Morelos (UAEMor)">UAEMor - Morelos</option>
+  <option value="Universidad Autónoma del Estado de Hidalgo (UAEH)">UAEH - Hidalgo</option>
+  <option value="Universidad Autónoma del Estado de México (UAEMéx)">UAEMéx - Estado de México</option>
+  <option value="Universidad Veracruzana (UV)">UV - Veracruz</option>
+  <option value="Universidad Autónoma de Yucatán (UADY)">UADY - Yucatán</option>
+  <option value="Universidad Autónoma de Nuevo León (UANL)">UANL - Nuevo León</option>
+  <option value="Universidad Autónoma de San Luis Potosí (UASLP)">UASLP - San Luis Potosí</option>
+  <option value="Universidad Autónoma de Sinaloa (UAS)">UAS - Sinaloa</option>
+  <option value="Universidad Autónoma de Baja California (UABC)">UABC - Baja California</option>
+  <option value="Universidad de Sonora (UNISON)">UNISON - Sonora</option>
+  <option value="Universidad Autónoma de Aguascalientes (UAA)">UAA - Aguascalientes</option>
+  <option value="Universidad Juárez Autónoma de Tabasco (UJAT)">UJAT - Tabasco</option>
+  <option value="Universidad Autónoma de Campeche (UACAM)">UACAM - Campeche</option>
+  <option value="Universidad Autónoma del Carmen (UNACAR)">UNACAR - Campeche</option>
+  <option value="Universidad Autónoma de Chiapas (UNACH)">UNACH - Chiapas</option>
+  <option value="Universidad Autónoma de Tamaulipas (UAT)">UAT - Tamaulipas</option>
+  <option value="Universidad Autónoma de Coahuila (UAdeC)">UAdeC - Coahuila</option>
+  <option value="Universidad Autónoma de Querétaro (UAQ)">UAQ - Querétaro</option>
+  <option value="Universidad Michoacana de San Nicolás de Hidalgo (UMSNH)">UMSNH - Michoacán</option>
+  <option value="Universidad Autónoma de Zacatecas (UAZ)">UAZ - Zacatecas</option>
+  <option value="Universidad Juárez del Estado de Durango (UJED)">UJED - Durango</option>
+  <option value="Universidad Autónoma de Guerrero (UAGro)">UAGro - Guerrero</option>
+  <option value="Universidad Autónoma de Tlaxcala (UATx)">UATx - Tlaxcala</option>
+  <option value="Universidad Autónoma de Nayarit (UAN)">UAN - Nayarit</option>
+  <option value="Universidad de Guanajuato (UG)">UG - Guanajuato</option>
+  <option value="Universidad Autónoma de Ciudad Juárez (UACJ)">UACJ - Chihuahua</option>
+  <option value="Universidad Autónoma de Quintana Roo (UQROO)">UQROO - Quintana Roo</option>
+  <option value="Universidad Autónoma de Baja California Sur (UABCS)">UABCS - Baja California Sur</option>
+  <option value="Universidad de Colima (UCOL)">UCOL - Colima</option>
+  <option value="Tecnológico Nacional de México (TecNM)">TecNM - Institutos Tecnológicos</option>
+  <option value="Escuelas Normales de México (DGESuM)">Normal Superior / Docencia</option>
+  <option value="Universidad Naval (SEMAR)">SEMAR - Médico Naval y Enfermería</option>
+</datalist>
 </body>
 </html>

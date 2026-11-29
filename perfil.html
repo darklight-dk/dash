@@ -422,6 +422,72 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
   </div>
 </div>
 
+<!-- UNIVERSIDAD OBJETIVO (DIRECTAMENTE EDITABLE ABAJO DE REDES SOCIALES Y BIO) -->
+<div class="section" style="margin-top:28px" id="secInstitucion">
+  <div class="section-head">
+    <span class="section-icon">🏛️</span>
+    <span class="section-title">Universidad Objetivo (EXANI-II)</span>
+    <button id="pInstEditBtn" class="top-back" style="font-size:12px;padding:4px 12px;cursor:pointer;margin-left:auto" onclick="toggleEditInstitucion()">✏️ Cambiar universidad</button>
+  </div>
+  <div style="background:var(--card);border:1.5px solid var(--b2);border-radius:var(--radius);padding:18px 20px">
+    <!-- Vista actual -->
+    <div id="pInstDisplayBox" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Institución a la que aspiras:</div>
+        <div id="pInstDisplayName" style="font-size:15.5px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:8px">
+          🏛️ <span id="pInstNameText">Sin universidad configurada</span>
+        </div>
+      </div>
+      <div id="pInstSubtitle" style="font-size:12px;color:var(--muted);line-height:1.4">Esta institución se reflejará directamente en tu Boleta Oficial CENEVAL.</div>
+    </div>
+    <!-- Editor directo con lista desplegable de universidades EXANI-II -->
+    <div id="pInstEditorBox" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--b2)">
+      <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:6px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Elige de la lista o escribe tu universidad / facultad:</label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <input id="pInstQuickInp" list="exaniUniversitiesList" style="flex:1;min-width:240px;padding:10px 14px;border:1.5px solid var(--b2);border-radius:10px;font-family:'Sora',sans-serif;font-size:13.5px;outline:none;box-sizing:border-box" placeholder="Busca o escribe tu universidad (Ej. UAEMor, UAEH, UV…)"/>
+        <button id="btnSaveQuickInst" onclick="saveQuickInstitucion()" style="background:linear-gradient(135deg,var(--teal),#0f766e);border:none;border-radius:10px;padding:10px 20px;font-size:13px;font-weight:700;color:#fff;cursor:pointer">Guardar</button>
+        <button onclick="toggleEditInstitucion(false)" style="background:none;border:1.5px solid var(--b2);border-radius:10px;padding:10px 16px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer">Cancelar</button>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:8px">💡 Puedes elegir una opción oficial de la lista o escribir el nombre exacto de tu facultad.</div>
+    </div>
+  </div>
+</div>
+
+<datalist id="exaniUniversitiesList">
+  <option value="Universidad Autónoma del Estado de Morelos (UAEMor)">UAEMor - Morelos</option>
+  <option value="Universidad Autónoma del Estado de Hidalgo (UAEH)">UAEH - Hidalgo</option>
+  <option value="Universidad Autónoma del Estado de México (UAEMéx)">UAEMéx - Estado de México</option>
+  <option value="Universidad Veracruzana (UV)">UV - Veracruz</option>
+  <option value="Universidad Autónoma de Yucatán (UADY)">UADY - Yucatán</option>
+  <option value="Universidad Autónoma de Nuevo León (UANL)">UANL - Nuevo León</option>
+  <option value="Universidad Autónoma de San Luis Potosí (UASLP)">UASLP - San Luis Potosí</option>
+  <option value="Universidad Autónoma de Sinaloa (UAS)">UAS - Sinaloa</option>
+  <option value="Universidad Autónoma de Baja California (UABC)">UABC - Baja California</option>
+  <option value="Universidad de Sonora (UNISON)">UNISON - Sonora</option>
+  <option value="Universidad Autónoma de Aguascalientes (UAA)">UAA - Aguascalientes</option>
+  <option value="Universidad Juárez Autónoma de Tabasco (UJAT)">UJAT - Tabasco</option>
+  <option value="Universidad Autónoma de Campeche (UACAM)">UACAM - Campeche</option>
+  <option value="Universidad Autónoma del Carmen (UNACAR)">UNACAR - Campeche</option>
+  <option value="Universidad Autónoma de Chiapas (UNACH)">UNACH - Chiapas</option>
+  <option value="Universidad Autónoma de Tamaulipas (UAT)">UAT - Tamaulipas</option>
+  <option value="Universidad Autónoma de Coahuila (UAdeC)">UAdeC - Coahuila</option>
+  <option value="Universidad Autónoma de Querétaro (UAQ)">UAQ - Querétaro</option>
+  <option value="Universidad Michoacana de San Nicolás de Hidalgo (UMSNH)">UMSNH - Michoacán</option>
+  <option value="Universidad Autónoma de Zacatecas (UAZ)">UAZ - Zacatecas</option>
+  <option value="Universidad Juárez del Estado de Durango (UJED)">UJED - Durango</option>
+  <option value="Universidad Autónoma de Guerrero (UAGro)">UAGro - Guerrero</option>
+  <option value="Universidad Autónoma de Tlaxcala (UATx)">UATx - Tlaxcala</option>
+  <option value="Universidad Autónoma de Nayarit (UAN)">UAN - Nayarit</option>
+  <option value="Universidad de Guanajuato (UG)">UG - Guanajuato</option>
+  <option value="Universidad Autónoma de Ciudad Juárez (UACJ)">UACJ - Chihuahua</option>
+  <option value="Universidad Autónoma de Quintana Roo (UQROO)">UQROO - Quintana Roo</option>
+  <option value="Universidad Autónoma de Baja California Sur (UABCS)">UABCS - Baja California Sur</option>
+  <option value="Universidad de Colima (UCOL)">UCOL - Colima</option>
+  <option value="Tecnológico Nacional de México (TecNM)">TecNM - Institutos Tecnológicos</option>
+  <option value="Escuelas Normales de México (DGESuM)">Normal Superior / Docencia</option>
+  <option value="Universidad Naval (SEMAR)">SEMAR - Médico Naval y Enfermería</option>
+</datalist>
+
 <!-- MODAL EDICION DE REDES -->
 <!-- MODAL EDICION DE PERFIL Y REDES (CON LIMITE DIARIO 24H) -->
 <div class="myp-overlay" id="pSocialOverlay" onclick="if(event.target===this)closeEditSocials()" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:300;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(5px)">
@@ -496,7 +562,7 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
 
     <!-- INSTITUCIÓN -->
     <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">🏛️ Institución / Universidad objetivo</label>
-    <input id="inpInstitucion" style="width:100%;padding:10px 12px;border:1.5px solid var(--b2);border-radius:10px;font-family:'Sora',sans-serif;font-size:13px;margin-bottom:12px;outline:none;box-sizing:border-box" placeholder="Ej. Universidad Autónoma del Estado de Hidalgo" maxlength="80"/>
+    <input id="inpInstitucion" list="exaniUniversitiesList" style="width:100%;padding:10px 12px;border:1.5px solid var(--b2);border-radius:10px;font-family:'Sora',sans-serif;font-size:13px;margin-bottom:12px;outline:none;box-sizing:border-box" placeholder="Ej. Universidad Autónoma del Estado de Morelos" maxlength="80"/>
 
     <!-- REDES -->
     <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">📷 Instagram</label>
@@ -730,6 +796,7 @@ async function init() {
   if (_isViewingOther) {
     renderSocialsUI(userSoc);
   }
+  renderInstitucionUI(activeSess.institucion || userSoc.institucion || '');
 
   const safeKey = _isViewingOther ? ('u_' + activeUser.toLowerCase().replace(/[^a-z0-9]/g, '_')) : getSafeKey(activeSess);
   const idKey   = activeSess.googleEmail || activeSess.user;
@@ -1272,7 +1339,81 @@ async function loadSocials() {
   renderSocialsUI(data);
 }
 
+
+function toggleEditInstitucion(show) {
+  const box = document.getElementById('pInstEditorBox');
+  const btn = document.getElementById('pInstEditBtn');
+  const inp = document.getElementById('pInstQuickInp');
+  if (!box) return;
+  const isShown = (show !== undefined) ? show : (box.style.display === 'none');
+  box.style.display = isShown ? 'block' : 'none';
+  if (btn) btn.style.display = isShown ? 'none' : 'inline-block';
+  if (isShown && inp) {
+    const sess = getSession() || {};
+    const safeKey = getSocialKey();
+    let data = {};
+    try { data = JSON.parse(localStorage.getItem('userSocials_' + safeKey) || '{}'); } catch {}
+    inp.value = data.institucion || sess.institucion || '';
+    inp.focus();
+  }
+}
+
+async function saveQuickInstitucion() {
+  const inp = document.getElementById('pInstQuickInp');
+  const btn = document.getElementById('btnSaveQuickInst');
+  if (!inp) return;
+  const newInst = inp.value.trim();
+  if (btn) { btn.disabled = true; btn.textContent = 'Guardando…'; }
+
+  const sess = getSession() || {};
+  const safeKey = getSocialKey();
+  sess.institucion = newInst;
+  localStorage.setItem('exani_session', JSON.stringify(sess));
+
+  let data = {};
+  try { data = JSON.parse(localStorage.getItem('userSocials_' + safeKey) || '{}'); } catch {}
+  data.institucion = newInst;
+  data._updated = Date.now();
+  try { localStorage.setItem('userSocials_' + safeKey, JSON.stringify(data)); } catch {}
+
+  try {
+    const saveAuthQ = getFbAuthQuery();
+    const uid = (sess && sess.uid) || localStorage.getItem('exani_fb_uid');
+    if (uid) {
+      await fetch(FB_URL + '/userSocials/' + uid + '/institucion.json' + saveAuthQ, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newInst)
+      });
+      await fetch(FB_URL + '/users/' + uid + '/institucion.json' + saveAuthQ, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newInst)
+      }).catch(() => {});
+    }
+  } catch(e) {
+    console.warn('Quick inst save error:', e);
+  }
+
+  renderHero(sess);
+  renderInstitucionUI(newInst);
+  if (btn) { btn.disabled = false; btn.textContent = 'Guardar'; }
+  toggleEditInstitucion(false);
+}
+
+function renderInstitucionUI(inst) {
+  const txt = document.getElementById('pInstNameText');
+  const editBtn = document.getElementById('pInstEditBtn');
+  if (txt) {
+    txt.textContent = inst || 'Sin universidad configurada';
+    txt.style.color = inst ? 'var(--text)' : 'var(--muted)';
+  }
+  if (_isViewingOther && editBtn) {
+    editBtn.style.display = 'none';
+  }
+}
 function renderSocialsUI(data) {
+  renderInstitucionUI(data.institucion || (getSession() && getSession().institucion) || '');
   const bioEl = document.getElementById('pBioText');
   const linksEl = document.getElementById('pSocialLinks');
   if (bioEl) {
@@ -1595,6 +1736,7 @@ async function saveEditSocials() {
   } catch(e) { console.warn('FB social save error', e); }
 
   renderSocialsUI(payload);
+  renderInstitucionUI(institucion);
   if (btn) { btn.disabled = false; btn.textContent = 'Guardar'; }
   closeEditSocials();
 }
