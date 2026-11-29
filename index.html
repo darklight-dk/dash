@@ -10020,7 +10020,8 @@ async function loadCatalogExam(idx) {
 
     // ── Opción B: cargar desde ZIP (sistema anterior) ──
     const path = ex.path || `exams/${ex.archivo || ex.file}`;
-    const resp = await fetch(path);
+    const cacheBustPath = path + (path.includes('?') ? '&' : '?') + '_=' + Date.now();
+    const resp = await fetch(cacheBustPath, { cache: 'no-store' });
     if (!resp.ok) {
       // ZIP no encontrado en servidor — ofrecer importación manual
       const fileName = path.split('/').pop();
