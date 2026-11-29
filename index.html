@@ -141,6 +141,22 @@ button,input{font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer}
 .profile-dd-item.danger:hover{background:#fef2f2}
 .profile-dd-divider{height:1px;background:#f1f5f9;margin:4px 0}
 
+
+/* ── SIDEBAR PROFILE DROPDOWN ── */
+.sidebar-profile-dropdown{
+  position:absolute;bottom:calc(100% + 10px);left:0;right:0;
+  background:#fff;border:1px solid var(--b2);border-radius:16px;
+  box-shadow:0 -10px 32px rgba(0,0,0,.15);min-width:210px;z-index:500;
+  overflow:hidden;opacity:0;transform:translateY(8px) scale(.97);
+  transition:all .18s;pointer-events:none;
+}
+.sidebar-profile-dropdown.show{
+  opacity:1;transform:translateY(0) scale(1);pointer-events:auto;
+}
+.sidebar-profile.open .sidebar-profile-chevron{
+  transform:rotate(180deg);
+}
+
 /* ── RANKING TOPBAR BTN ── */
 .ranking-topbar-btn{background:linear-gradient(135deg,#f59e0b,#d97706);border:none;
   border-radius:20px;padding:6px 14px;color:#fff;font-size:13px;font-weight:700;
@@ -3831,10 +3847,10 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
       </div>
     </div>
 
-    <div class="mode-user-chip">
+    <div class="mode-user-chip" style="cursor:pointer" onclick="window.location.href='perfil.html'" title="Ver mi perfil y redes sociales">
       <div class="mode-user-avatar" id="modeUserAvatar">?</div>
       <span class="mode-user-name" id="modeUserName">—</span>
-      <button class="mode-logout" onclick="doLogout()">Salir</button>
+      <button class="mode-logout" onclick="event.stopPropagation();doLogout()" title="Cerrar sesión">Salir</button>
     </div>
   </div>
 </div>
@@ -4104,6 +4120,9 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
       <button class="sidebar-nav-item active" onclick="show('dashScreen');if(typeof setPortalTab==='function')setPortalTab('hub');">
         <span class="nav-icon">🏠</span> Dashboard
       </button>
+      <a class="sidebar-nav-item" href="perfil.html">
+        <span class="nav-icon">👤</span> Mi Perfil
+      </a>
       <a class="sidebar-nav-item" href="videos.html">
         <span class="nav-icon">📹</span> Videos
       </a>
@@ -4120,14 +4139,31 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
         </button>
       </div>
     </nav>
-    <div class="sidebar-footer">
-      <div class="sidebar-profile" onclick="toggleProfileMenu(document.getElementById('profileBtn'))">
+    <div class="sidebar-footer" style="position:relative;overflow:visible">
+      <div class="sidebar-profile" onclick="toggleProfileMenu(this, event)">
         <div class="sidebar-profile-avatar" id="sidebarAvatar">?</div>
         <div class="sidebar-profile-info">
           <div class="sidebar-profile-name" id="sidebarName">—</div>
           <div class="sidebar-profile-role" id="sidebarRole">—</div>
         </div>
         <span class="sidebar-profile-chevron">⋯</span>
+
+        <!-- Dropdown en sidebar para Desktop -->
+        <div class="profile-dropdown sidebar-profile-dropdown" id="sidebarProfileDropdown" onclick="event.stopPropagation()">
+          <div class="profile-dd-header">
+            <div class="profile-dd-avatar-initials" id="sidebarProfileAvatarBig">?</div>
+            <div>
+              <div class="profile-dd-name" id="sidebarProfileDDName">—</div>
+              <div class="profile-dd-email" id="sidebarProfileDDEmail"></div>
+              <span class="profile-dd-role-badge" id="sidebarProfileDDRole">—</span>
+            </div>
+          </div>
+          <div class="profile-dd-item" onclick="openMyProfile();closeProfileMenu()">📱 Mis redes sociales</div>
+          <div class="profile-dd-item" onclick="window.location.href='perfil.html'">👤 Ver perfil completo</div>
+          <div class="profile-dd-item" id="sidebarDDAdminItem" style="display:none" onclick="openAdmin();closeProfileMenu()">⚙️ Panel Admin</div>
+          <div class="profile-dd-divider"></div>
+          <div class="profile-dd-item danger" onclick="doLogout()">🚪 Cerrar sesión</div>
+        </div>
       </div>
     </div>
   </aside>
@@ -4149,14 +4185,14 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
     </div>
     <div style="display:flex;gap:10px;align-items:center">
       <button class="ranking-topbar-btn" id="rankingTopbarBtn" onclick="openRanking()">🏆 <span class="tb-ranking-text">Ranking</span></button>
-      <div class="profile-btn" id="profileBtn" onclick="toggleProfileMenu(this)">
+      <div class="profile-btn" id="profileBtn" onclick="toggleProfileMenu(this, event)">
         <div class="profile-avatar-initials" id="profileAvatarSmall">?</div>
         <div class="profile-info">
           <div class="profile-name" id="profileNameSmall">—</div>
           <div class="profile-role" id="profileRoleSmall">—</div>
         </div>
         <span class="profile-chevron">▼</span>
-        <div class="profile-dropdown" id="profileDropdown">
+        <div class="profile-dropdown" id="profileDropdown" onclick="event.stopPropagation()">
           <div class="profile-dd-header">
             <div class="profile-dd-avatar-initials" id="profileAvatarBig">?</div>
             <div>
@@ -4372,14 +4408,14 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
   <div class="topbar">
     <div class="logo-sm"><span style="color:var(--teal)">DASH</span> <span class="admin-badge">ADMIN</span></div>
     <div style="display:flex;gap:10px;align-items:center">
-      <div class="profile-btn" onclick="toggleProfileMenu(this)">
+      <div class="profile-btn" onclick="toggleProfileMenu(this, event)">
         <div class="profile-avatar-initials" id="profileAvatarSmallAdmin">?</div>
         <div class="profile-info">
           <div class="profile-name" id="profileNameSmallAdmin">—</div>
           <div class="profile-role" id="profileRoleSmallAdmin">—</div>
         </div>
         <span class="profile-chevron">▼</span>
-        <div class="profile-dropdown">
+        <div class="profile-dropdown" onclick="event.stopPropagation()">
           <div class="profile-dd-header">
             <div class="profile-dd-avatar-initials" id="profileAvatarBigAdmin">?</div>
             <div>
@@ -7610,17 +7646,20 @@ function updateProfileUI() {
 
   setAvatar('profileAvatarSmall',      'profileAvatarBig',      'profile-avatar');
   setAvatar('profileAvatarSmallAdmin', 'profileAvatarBigAdmin', 'profile-dd-avatar');
+  setAvatar('sidebarAvatar',           'sidebarProfileAvatarBig','sidebar-profile-avatar');
 
   ['profileNameSmall','profileNameSmallAdmin'].forEach(id => { if ($(id)) $(id).textContent = name; });
   ['profileRoleSmall','profileRoleSmallAdmin'].forEach(id => { if ($(id)) $(id).textContent = role; });
   setTimeout(syncSidebar, 50);
-  ['profileDDName','profileDDNameAdmin'].forEach(id => { if ($(id)) $(id).textContent = name; });
-  ['profileDDEmail','profileDDEmailAdmin'].forEach(id => { if ($(id)) $(id).textContent = email; });
-  ['profileDDRole','profileDDRoleAdmin'].forEach(id => { if ($(id)) $(id).textContent = role; });
+  ['profileDDName','profileDDNameAdmin','sidebarProfileDDName'].forEach(id => { if ($(id)) $(id).textContent = name; });
+  ['profileDDEmail','profileDDEmailAdmin','sidebarProfileDDEmail'].forEach(id => { if ($(id)) $(id).textContent = email; });
+  ['profileDDRole','profileDDRoleAdmin','sidebarProfileDDRole'].forEach(id => { if ($(id)) $(id).textContent = role; });
 
   // Mostrar opción Admin en dropdown solo si es admin
   const ddAdmin = $('ddAdminItem');
   if (ddAdmin) ddAdmin.style.display = role === 'Administrador' ? 'flex' : 'none';
+  const sbAdmin = $('sidebarDDAdminItem');
+  if (sbAdmin) sbAdmin.style.display = role === 'Administrador' ? 'flex' : 'none';
   // userLabel legacy eliminado (elemento no existe en DOM)
   // FIX XSS: escapar name y role antes de insertar en innerHTML
   const _safeN = String(name||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -7628,33 +7667,32 @@ function updateProfileUI() {
   if ($('adminUserLabel')) $('adminUserLabel').innerHTML = `${_safeN} · <span>${_safeR}</span>`;
 }
 
-function toggleProfileMenu(btn) {
+function toggleProfileMenu(btn, e) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  if (!btn) return;
   const dd = btn.querySelector('.profile-dropdown');
   if (!dd) return;
-  // Cerrar otros abiertos
-  document.querySelectorAll('.profile-dropdown.show').forEach(d => {
-    if (d !== dd) { d.classList.remove('show'); d.closest('.profile-btn')?.classList.remove('open'); }
-  });
-  const isOpen = dd.classList.toggle('show');
-  btn.classList.toggle('open', isOpen);
-  if (isOpen) {
-    // Cerrar al hacer clic fuera
-    setTimeout(() => {
-      document.addEventListener('click', closeProfileOnOutside, { once: true });
-    }, 0);
+  const isAlreadyOpen = dd.classList.contains('show');
+  closeProfileMenu();
+  if (!isAlreadyOpen) {
+    dd.classList.add('show');
+    btn.classList.add('open');
   }
-}
-
-function closeProfileOnOutside(e) {
-  if (!e.target.closest('.profile-btn')) closeProfileMenu();
 }
 
 function closeProfileMenu() {
   document.querySelectorAll('.profile-dropdown.show').forEach(d => {
     d.classList.remove('show');
-    d.closest('.profile-btn')?.classList.remove('open');
+    d.closest('.profile-btn, .sidebar-profile')?.classList.remove('open');
   });
 }
+
+// Cierre automático al tocar fuera en cualquier pantalla
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.profile-btn, .sidebar-profile, .profile-dropdown')) {
+    closeProfileMenu();
+  }
+});
 
 // ══════════════════════════════════════════
 //  ZIP HANDLING
