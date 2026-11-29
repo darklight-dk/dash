@@ -167,40 +167,67 @@ button,input{font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer}
 /* ── PROFILE VIEWER MODAL ── */
 /* ── DISCORD-STYLE PROFILE CARD & SOLID BADGES (NO NEON, NO TRANSPARENCY) ── */
 .pview-modal{
-  background:#ffffff;border-radius:22px;width:min(360px,92vw);padding:0;
+  background:#ffffff;border-radius:22px;width:min(380px,94vw);padding:0;
   box-shadow:0 24px 64px rgba(0,0,0,.22);position:relative;animation:fadeUp .2s ease;
   overflow:hidden;border:1px solid var(--b2);
 }
 .pview-banner{
-  height:88px;
+  width:100%;
+  aspect-ratio:16 / 9;
+  max-height:130px;
   background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#0d9488 100%);
+  background-size:cover;
+  background-position:center;
   position:relative;
 }
 .pview-close{
-  position:absolute;top:10px;right:12px;background:rgba(0,0,0,.35);
+  position:absolute;top:10px;right:12px;background:rgba(0,0,0,.45);
   border:none;border-radius:50%;width:28px;height:28px;color:#fff;
   font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;
   z-index:10;transition:background .15s;
 }
-.pview-close:hover{background:rgba(0,0,0,.65)}
+.pview-close:hover{background:rgba(0,0,0,.75)}
 .pview-modal-body{
-  padding:0 22px 24px;position:relative;
+  padding:0 20px 24px;position:relative;
+}
+.pview-header-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  margin-bottom:10px;
+}
+.pview-header-left{
+  flex:1;
+  min-width:0;
+  padding-top:10px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  text-align:left;
+}
+.pview-uname{
+  font-size:18px;font-weight:800;text-align:left;color:var(--text);
+  display:flex;align-items:center;justify-content:flex-start;gap:6px;margin-bottom:4px;
+  word-break:break-word;
+}
+.pview-uname.is-admin{color:#92400e}
+.pview-stats-left{
+  display:flex;align-items:center;gap:8px;font-size:12px;
+}
+.pview-header-right{
+  flex-shrink:0;
+  margin-left:14px;
 }
 .pview-avatar-wrap{
   width:78px;height:78px;border-radius:50%;
   background:linear-gradient(135deg,var(--teal),#065f46);
-  color:#fff;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center;
-  margin:-42px auto 12px;overflow:hidden;position:relative;
+  color:#fff;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;
+  margin-top:-44px;overflow:hidden;position:relative;
   border:4px solid #ffffff;box-shadow:0 4px 14px rgba(0,0,0,.15);flex-shrink:0;
 }
 .pview-avatar-wrap img{width:100%;height:100%;object-fit:cover}
-.pview-uname{
-  font-size:18px;font-weight:800;text-align:center;color:var(--text);
-  display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px;
-}
-.pview-uname.is-admin{color:#92400e}
 .pview-action-row{
-  display:flex;justify-content:center;margin-bottom:12px;
+  display:flex;justify-content:flex-start;margin-bottom:12px;
 }
 .pview-follow-btn{
   background:#0d9488;color:#ffffff;border:none;border-radius:20px;
@@ -265,31 +292,19 @@ button,input{font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer}
 .pview-overlay{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:500;
   display:none;align-items:center;justify-content:center;backdrop-filter:blur(5px)}
 .pview-overlay.show{display:flex}
-.pview-modal{background:#fff;border-radius:24px;width:min(340px,90vw);padding:32px 28px;
-  box-shadow:0 24px 64px rgba(0,0,0,.18);position:relative;animation:fadeUp .2s ease}
-.pview-avatar-wrap{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,var(--teal),#065f46);
-  color:#fff;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center;
-  margin:0 auto 14px;overflow:hidden;flex-shrink:0}
-.pview-avatar-wrap img{width:100%;height:100%;object-fit:cover}
-.pview-uname{font-size:20px;font-weight:800;text-align:center;color:var(--text);display:flex;align-items:center;justify-content:center;gap:6px}
-.pview-uname.is-admin{color:#b45309}
 .pview-verified-badge{display:inline-flex;align-items:center;justify-content:center;
   background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border-radius:50%;
   width:20px;height:20px;font-size:11px;flex-shrink:0;box-shadow:0 1px 4px rgba(245,158,11,.4)}
 .pview-role-pill{display:inline-block;background:rgba(13,148,136,.12);color:var(--teal);
   border-radius:20px;padding:3px 12px;font-size:11px;font-weight:700;letter-spacing:.3px;margin-top:6px}
 .pview-role-pill.admin-pill{background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;border:1px solid #f59e0b}
-.pview-desc{font-size:13px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.5;font-style:italic;padding:0 4px}
-.pview-socials{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+.pview-socials{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .pview-social-link{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;
   border:1.5px solid var(--b2);text-decoration:none;color:var(--text);font-size:13px;font-weight:600;
   transition:all .15s;word-break:break-all}
 .pview-social-link:hover{border-color:var(--teal);background:#f0fdf8;color:var(--teal)}
 .pview-social-icon{font-size:18px;flex-shrink:0}
-.pview-no-socials{text-align:center;color:var(--muted);font-size:13px;padding:14px 0;line-height:1.6}
-.pview-close{position:absolute;top:14px;right:16px;background:none;border:none;
-  font-size:20px;color:var(--muted);cursor:pointer;padding:2px 7px;border-radius:8px;line-height:1}
-.pview-close:hover{color:var(--text);background:#f1f5f9}
+.pview-no-socials{text-align:center;color:var(--muted);font-size:13px;padding:10px 0;line-height:1.6}
 .pview-center{text-align:center}
 
 /* ── MY PROFILE EDITOR ── */
@@ -12630,7 +12645,11 @@ function appendChatMsg(msg, key) {
     return;
   }
 
-  const isMine = S.user && msg.name === S.user;
+  const isMine = S.user && (
+    msg.name === S.user ||
+    (msg.accountUser && S.accountUser && msg.accountUser === S.accountUser) ||
+    (msg.uid && window._fbCurrentUser && msg.uid === window._fbCurrentUser.uid)
+  );
   const wrap   = document.createElement('div');
   wrap.className = 'chat-msg ' + (isMine ? 'mine' : 'theirs');
   if (isMine) wrap.classList.add('can-delete-own');
@@ -13201,12 +13220,16 @@ window.sendChatMsg = function() {
   _lastChatMsgTs = Date.now();
 
   // FIX: usar serverTimestamp() en vez de Date.now() del cliente (no manipulable)
-  // Build message object
+  // Build message object con doble gamertag (display name + usuario de registro)
+  const myAccount = S.accountUser || S.user || 'usuario';
+  const myUid = (window._fbCurrentUser && window._fbCurrentUser.uid) || null;
   const msgObj = {
-    name:    S.user,
-    role:    S.role    || 'Aspirante',
-    picture: S.googlePicture || null,
-    ts:      serverTimestamp(),
+    name:        S.user,                  // Gamertag público (display name)
+    accountUser: myAccount,               // Gamertag original de registro
+    uid:         myUid,                   // Identificador único de Firebase
+    role:        S.role || 'Aspirante',
+    picture:     S.googlePicture || null,
+    ts:          serverTimestamp(),
   };
 
   if (_pendingImg) {
@@ -13266,6 +13289,8 @@ window.updateProfileUI = function() {
 // ── Perfil: ver usuario estilo Discord (Seguidores, Amigos y Roles Sólidos) ──
 let _currentViewingUser = '';
 let _currentViewingKey  = '';
+let _currentFollowersCount = 0;
+let _currentFollowingCount = 0;
 
 function _toSafeKey(u) {
   return encodeURIComponent(u || 'default').replace(/[.#$/\[\]]/g, '_');
@@ -13296,11 +13321,14 @@ window.toggleFollowTargetUser = async function() {
   }
   try { localStorage.setItem('userFollowing_' + myKey, JSON.stringify(myFollowing)); } catch {}
 
-  // 2. Optimistic UI updates
+  // 2. Optimistic UI updates (FIX NaN: usar variable numérica segura)
   const countEl = document.getElementById('pviewFollowersCount');
-  let count = parseInt(countEl?.textContent || '0', 10);
-  count = Math.max(0, count + (newFollowState ? 1 : -1));
-  if (countEl) countEl.textContent = count;
+  if (isNaN(_currentFollowersCount) || _currentFollowersCount == null) {
+    const raw = (countEl?.textContent || '0').replace(/[^0-9]/g, '');
+    _currentFollowersCount = parseInt(raw, 10) || 0;
+  }
+  _currentFollowersCount = Math.max(0, _currentFollowersCount + (newFollowState ? 1 : -1));
+  if (countEl) countEl.textContent = _currentFollowersCount;
 
   if (followBtn) {
     if (newFollowState) {
@@ -13407,9 +13435,11 @@ window.openProfileView = async function(username, role, picture) {
     }
   }
 
-  // Contadores iniciales
-  if (followersCountEl) followersCountEl.textContent = '…';
-  if (followingCountEl) followingCountEl.textContent = '…';
+  // Contadores iniciales numéricos (FIX NaN: siempre iniciar en 0)
+  _currentFollowersCount = 0;
+  _currentFollowingCount = 0;
+  if (followersCountEl) followersCountEl.textContent = '0';
+  if (followingCountEl) followingCountEl.textContent = '0';
 
   // Avatar
   avatarEl.innerHTML = '';
@@ -13477,6 +13507,18 @@ window.openProfileView = async function(username, role, picture) {
     });
     const socials = snap.exists() ? snap.val() : {};
 
+    // Aplicar Banner 16:9 si el usuario tiene uno configurado
+    const bannerEl = document.getElementById('pviewBanner');
+    if (bannerEl) {
+      if (socials.banner) {
+        bannerEl.style.backgroundImage = `url("${socials.banner}")`;
+        bannerEl.style.backgroundSize = 'cover';
+        bannerEl.style.backgroundPosition = 'center';
+      } else {
+        bannerEl.style.backgroundImage = 'linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#0d9488 100%)';
+      }
+    }
+
     if (socials.desc && descEl && descCard) {
       descEl.textContent = '"' + socials.desc + '"';
       descCard.style.display = 'block';
@@ -13526,9 +13568,44 @@ window.closePView = function(e) {
 // ── Mi Perfil: edición con límite diario de 24h ──
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 let _stagedPhoto = undefined;
+let _stagedBanner = undefined;
 let _origName = '';
 let _origPhoto = '';
+let _origBanner = '';
 let _canEditIdentity = true;
+
+window.handleMypBannerSelect = function(input) {
+  const file = input.files && input.files[0];
+  if (!file || !file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      // Escalar banner a 480x270 (proporción 16:9)
+      const targetW = 480;
+      const targetH = 270;
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW; canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+      _stagedBanner = canvas.toDataURL('image/jpeg', 0.82);
+      const box = document.getElementById('mypBannerPreviewBox');
+      const rem = document.getElementById('mypBannerRemoveBtn');
+      if (box) box.style.backgroundImage = `url("${_stagedBanner}")`;
+      if (rem) rem.style.display = 'block';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+
+window.removeMypBanner = function() {
+  _stagedBanner = '';
+  const box = document.getElementById('mypBannerPreviewBox');
+  const rem = document.getElementById('mypBannerRemoveBtn');
+  if (box) box.style.backgroundImage = 'linear-gradient(135deg,#0f172a,#0d9488)';
+  if (rem) rem.style.display = 'none';
+};
 
 function _getUserStorageKey() {
   const u = (window.S && (window.S.googleEmail || window.S.user)) || 'default_user';
@@ -13598,7 +13675,21 @@ window.openMyProfile = async function() {
   _origName = (window.S && window.S.user) || '';
   _origPhoto = (window.S && window.S.googlePicture) || '';
   _stagedPhoto = _origPhoto;
+  _origBanner = (window.S && window.S.banner) || '';
+  _stagedBanner = _origBanner;
   if (nameEl) nameEl.value = _origName;
+
+  const bBox = document.getElementById('mypBannerPreviewBox');
+  const bRem = document.getElementById('mypBannerRemoveBtn');
+  if (bBox) {
+    if (_origBanner) {
+      bBox.style.backgroundImage = `url("${_origBanner}")`;
+      if (bRem) bRem.style.display = 'block';
+    } else {
+      bBox.style.backgroundImage = 'linear-gradient(135deg,#0f172a,#0d9488)';
+      if (bRem) bRem.style.display = 'none';
+    }
+  }
 
   const key = _getUserStorageKey();
   let lastEdit = Number(localStorage.getItem('lastProfileUpdate_' + key) || 0);
@@ -13757,19 +13848,39 @@ window.saveMyProfile = async function() {
     updatedTs = Date.now();
     localStorage.setItem('lastProfileUpdate_' + key, String(updatedTs));
 
-    // Aplicar a sesión
+    // Aplicar a sesión con doble gamertag (display name + registro original)
+    if (!window.S.accountUser) window.S.accountUser = _origName;
     if (nameChanged) window.S.user = newName;
     if (photoChanged) window.S.googlePicture = _stagedPhoto || null;
+    if (_stagedBanner !== undefined) window.S.banner = _stagedBanner || null;
 
     try {
       const sessStr = localStorage.getItem('exani_session');
       if (sessStr) {
         const sess = JSON.parse(sessStr);
         sess.user = window.S.user;
+        sess.accountUser = window.S.accountUser;
         sess.googlePicture = window.S.googlePicture;
+        sess.banner = window.S.banner;
         localStorage.setItem('exani_session', JSON.stringify(sess));
       }
     } catch {}
+
+    // Sincronizar en Firebase Auth y users/<uid> para que el chat nunca rechace mensajes
+    if (nameChanged && window._fbCurrentUser) {
+      try {
+        await updateProfile(window._fbCurrentUser, { displayName: newName });
+      } catch(e) { console.warn('updateProfile error:', e); }
+      try {
+        if (window._fbDB) {
+          const { db: _db, ref: _ref, update: _update } = window._fbDB;
+          await _update(_ref(_db, 'users/' + window._fbCurrentUser.uid), {
+            username: newName,
+            displayName: newName
+          });
+        }
+      } catch(e) { console.warn('users update error:', e); }
+    }
 
     // Actualizar UI completa en caliente
     updateProfileUI();
@@ -13792,7 +13903,9 @@ window.saveMyProfile = async function() {
     ig,
     tt,
     name: window.S.user,
-    picture: window.S.googlePicture
+    accountUser: window.S.accountUser || _origName,
+    picture: window.S.googlePicture,
+    banner: window.S.banner || null
   };
   if (updatedTs) payload.lastProfileUpdate = updatedTs;
 
@@ -14614,42 +14727,47 @@ window._enterDash = function(user, role, picture, email) {
 <div class="pview-overlay" id="pviewOverlay" onclick="closePView(event)">
   <div class="pview-modal">
     <!-- Banner superior -->
-    <div class="pview-banner">
+    <div class="pview-banner" id="pviewBanner">
       <button class="pview-close" onclick="document.getElementById('pviewOverlay').classList.remove('show')">✕</button>
     </div>
     <div class="pview-modal-body">
-      <div class="pview-avatar-wrap" id="pviewAvatar">?</div>
-      <div class="pview-center">
-        <div class="pview-uname" id="pviewName">—</div>
-
-        <!-- Botón de seguir / dejar de seguir -->
-        <div class="pview-action-row" id="pviewActionRow">
-          <button class="pview-follow-btn" id="pviewFollowBtn" onclick="toggleFollowTargetUser()">+ Seguir</button>
-        </div>
-
-        <!-- Contadores de seguidores y siguiendo -->
-        <div class="pview-stats-row">
-          <div class="pview-stat-chip">
-            <span class="pview-stat-num" id="pviewFollowersCount">0</span>
-            <span class="pview-stat-lbl">Seguidores</span>
-          </div>
-          <div class="pview-stat-divider"></div>
-          <div class="pview-stat-chip">
-            <span class="pview-stat-num" id="pviewFollowingCount">0</span>
-            <span class="pview-stat-lbl">Siguiendo</span>
+      <!-- Fila superior: Izquierda (Nombre y Seguidores) | Derecha (Avatar montado sobre banner) -->
+      <div class="pview-header-row">
+        <div class="pview-header-left">
+          <div class="pview-uname" id="pviewName">—</div>
+          <div class="pview-stats-left">
+            <div class="pview-stat-chip">
+              <span class="pview-stat-num" id="pviewFollowersCount">0</span>
+              <span class="pview-stat-lbl">Seguidores</span>
+            </div>
+            <span style="color:#cbd5e1">•</span>
+            <div class="pview-stat-chip">
+              <span class="pview-stat-num" id="pviewFollowingCount">0</span>
+              <span class="pview-stat-lbl">Siguiendo</span>
+            </div>
           </div>
         </div>
-
-        <!-- Roles e insignias sólidas estilo Discord -->
-        <div class="pview-roles-container" id="pviewRolesContainer">
-          <!-- Generado dinámicamente -->
-        </div>
-
-        <!-- Biografía / Descripción -->
-        <div class="pview-desc-card" id="pviewDescCard" style="display:none">
-          <div class="pview-desc-text" id="pviewDesc"></div>
+        <div class="pview-header-right">
+          <div class="pview-avatar-wrap" id="pviewAvatar">?</div>
         </div>
       </div>
+
+      <!-- Botón de seguir / dejar de seguir -->
+      <div class="pview-action-row" id="pviewActionRow">
+        <button class="pview-follow-btn" id="pviewFollowBtn" onclick="toggleFollowTargetUser()">+ Seguir</button>
+      </div>
+
+      <!-- Roles e insignias sólidas estilo Discord -->
+      <div class="pview-roles-container" id="pviewRolesContainer">
+        <!-- Generado dinámicamente -->
+      </div>
+
+      <!-- Biografía / Descripción -->
+      <div class="pview-desc-card" id="pviewDescCard" style="display:none">
+        <div class="pview-desc-text" id="pviewDesc"></div>
+      </div>
+
+      <!-- Redes Sociales -->
       <div class="pview-socials" id="pviewSocials">
         <div class="pview-no-socials" id="pviewNoSocials">Sin redes sociales configuradas.</div>
       </div>
@@ -14662,6 +14780,17 @@ window._enterDash = function(user, role, picture, email) {
   <div class="myp-modal">
     <div class="myp-title">👤 Editar Mi Perfil</div>
     <div class="myp-sub">Personaliza tu foto, nombre y redes. Visible para toda la comunidad.</div>
+
+    <!-- BANNER Y AVATAR -->
+    <div style="margin-bottom:16px">
+      <!-- Banner 16:9 selector -->
+      <label class="myp-label">🖼️ Fondo / Banner (16:9)</label>
+      <div style="position:relative;width:100%;aspect-ratio:16/9;max-height:90px;border-radius:12px;background:linear-gradient(135deg,#0f172a,#0d9488);background-size:cover;background-position:center;border:1px solid var(--b2);overflow:hidden;display:flex;align-items:center;justify-content:center" id="mypBannerPreviewBox">
+        <button type="button" onclick="document.getElementById('mypBannerInp').click()" style="background:rgba(0,0,0,.5);border:none;border-radius:8px;padding:6px 12px;color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px">📷 Cambiar banner 16:9</button>
+        <button type="button" id="mypBannerRemoveBtn" onclick="removeMypBanner()" style="position:absolute;top:6px;right:6px;background:rgba(220,38,38,.8);border:none;border-radius:50%;width:22px;height:22px;color:#fff;font-size:11px;cursor:pointer;display:none" title="Quitar banner">✕</button>
+      </div>
+      <input type="file" id="mypBannerInp" accept="image/*" style="display:none" onchange="handleMypBannerSelect(this)"/>
+    </div>
 
     <!-- AVATAR / FOTO -->
     <div class="myp-avatar-preview-wrap">

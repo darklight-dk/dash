@@ -253,6 +253,16 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
     <div style="font-size:19px;font-weight:800;color:var(--text);margin-bottom:4px">👤 Editar Mi Perfil</div>
     <div style="font-size:12px;color:var(--muted);margin-bottom:18px">Actualiza tu nombre, foto de perfil, biografía y redes sociales.</div>
 
+    <!-- BANNER 16:9 Y AVATAR -->
+    <div style="margin-bottom:16px">
+      <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">🖼️ Fondo / Banner (16:9)</label>
+      <div style="position:relative;width:100%;aspect-ratio:16/9;max-height:90px;border-radius:12px;background:linear-gradient(135deg,#0f172a,#0d9488);background-size:cover;background-position:center;border:1px solid var(--b2);overflow:hidden;display:flex;align-items:center;justify-content:center" id="pBannerPreviewBox">
+        <button type="button" onclick="document.getElementById('pBannerInp').click()" style="background:rgba(0,0,0,.5);border:none;border-radius:8px;padding:6px 12px;color:#fff;font-size:11.5px;font-weight:700;cursor:pointer">📷 Cambiar banner 16:9</button>
+        <button type="button" id="pBannerRemoveBtn" onclick="removePBanner()" style="position:absolute;top:6px;right:6px;background:rgba(220,38,38,.8);border:none;border-radius:50%;width:22px;height:22px;color:#fff;font-size:11px;cursor:pointer;display:none" title="Quitar banner">✕</button>
+      </div>
+      <input type="file" id="pBannerInp" accept="image/*" style="display:none" onchange="handlePBannerSelect(this)"/>
+    </div>
+
     <!-- AVATAR / FOTO -->
     <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:16px">
       <div style="position:relative;width:82px;height:82px">
@@ -514,6 +524,18 @@ function renderHero(sess) {
   document.getElementById('heroEmail').textContent = sess.googleEmail || '';
   document.getElementById('avatarBadge').textContent = roleEmoji[sess.role] || '👤';
   document.getElementById('avatarEl').textContent = (sess.user||'?').slice(0,2).toUpperCase();
+
+  const heroEl = document.querySelector('.hero');
+  if (heroEl) {
+    if (sess.banner) {
+      heroEl.style.backgroundImage = `url("${sess.banner}")`;
+      heroEl.style.backgroundSize = 'cover';
+      heroEl.style.backgroundPosition = 'center';
+    } else {
+      heroEl.style.background = '#0f766e';
+      heroEl.style.backgroundImage = 'none';
+    }
+  }
   if (sess.googlePicture) {
     document.getElementById('avatarWrap').innerHTML =
       `<img class="avatar" src="${sess.googlePicture}" onerror="this.style.display='none'" alt=""/>
@@ -748,9 +770,43 @@ function renderSocialsUI(data) {
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 let _stagedPPhoto = undefined;
+let _stagedPBanner = undefined;
 let _origPName = '';
 let _origPPhoto = '';
+let _origPBanner = '';
 let _canEditPIdentity = true;
+
+function handlePBannerSelect(input) {
+  const file = input.files && input.files[0];
+  if (!file || !file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const targetW = 480;
+      const targetH = 270;
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW; canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+      _stagedPBanner = canvas.toDataURL('image/jpeg', 0.82);
+      const box = document.getElementById('pBannerPreviewBox');
+      const rem = document.getElementById('pBannerRemoveBtn');
+      if (box) box.style.backgroundImage = `url("${_stagedPBanner}")`;
+      if (rem) rem.style.display = 'block';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePBanner() {
+  _stagedPBanner = '';
+  const box = document.getElementById('pBannerPreviewBox');
+  const rem = document.getElementById('pBannerRemoveBtn');
+  if (box) box.style.backgroundImage = 'linear-gradient(135deg,#0f172a,#0d9488)';
+  if (rem) rem.style.display = 'none';
+}
 
 function _renderPPhotoPreview(photoUrl, name) {
   const p = document.getElementById('pAvatarPreview');
@@ -812,6 +868,20 @@ function openEditSocials() {
   _origPName = sess.user || '';
   _origPPhoto = sess.googlePicture || '';
   _stagedPPhoto = _origPPhoto;
+  _origPBanner = sess.banner || data.banner || '';
+  _stagedPBanner = _origPBanner;
+
+  const pBBox = document.getElementById('pBannerPreviewBox');
+  const pBRem = document.getElementById('pBannerRemoveBtn');
+  if (pBBox) {
+    if (_origPBanner) {
+      pBBox.style.backgroundImage = `url("${_origPBanner}")`;
+      if (pBRem) pBRem.style.display = 'block';
+    } else {
+      pBBox.style.backgroundImage = 'linear-gradient(135deg,#0f172a,#0d9488)';
+      if (pBRem) pBRem.style.display = 'none';
+    }
+  }
 
   if (nameEl) nameEl.value = _origPName;
   if (bioEl)  bioEl.value  = data.desc || '';
@@ -915,11 +985,15 @@ async function saveEditSocials() {
     updatedTs = Date.now();
     localStorage.setItem('lastProfileUpdate_' + safeKey, String(updatedTs));
 
+    if (!sess.accountUser) sess.accountUser = _origPName;
     if (nameChanged) sess.user = newName;
     if (photoChanged) sess.googlePicture = _stagedPPhoto || null;
+    if (_stagedPBanner !== undefined) sess.banner = _stagedPBanner || null;
     localStorage.setItem('exani_session', JSON.stringify(sess));
     renderHero(sess);
   }
+
+  if (_stagedPBanner !== undefined) sess.banner = _stagedPBanner || null;
 
   const payload = {
     _updated: Date.now(),
@@ -927,7 +1001,9 @@ async function saveEditSocials() {
     ig,
     tt,
     name: sess.user,
-    picture: sess.googlePicture
+    accountUser: sess.accountUser || _origPName,
+    picture: sess.googlePicture,
+    banner: sess.banner || null
   };
   if (updatedTs) payload.lastProfileUpdate = updatedTs;
 
