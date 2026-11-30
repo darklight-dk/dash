@@ -3491,6 +3491,45 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
   box-shadow: 0 2px 10px rgba(13,148,136,.3);
 }
 
+/* ── MENÚ DESGLOSADO DE ADMIWAPOS (PREMEDICINA & MATEMÁTICAS) ── */
+.admi-menu-bar {
+  display: flex;
+  gap: 8px;
+  padding: 12px 24px;
+  background: #f0fdfa;
+  border-bottom: 1.5px solid #ccfbf1;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.admi-menu-bar::-webkit-scrollbar {
+  display: none;
+}
+.admi-menu-pill {
+  flex-shrink: 0;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: all .15s ease;
+  white-space: nowrap;
+}
+.admi-menu-pill:hover {
+  border-color: #0891b2;
+  color: #0891b2;
+  background: #ecfeff;
+}
+.admi-menu-pill.active {
+  background: linear-gradient(135deg, #0891b2, #0d9488);
+  border-color: #0891b2;
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(8,145,178,.35);
+}
+
 /* ── TOOLBAR DE BÚSQUEDA Y VISTAS ── */
 .portal-toolbar {
   padding: 12px 24px;
@@ -4935,7 +4974,8 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
             <h3 class="hub-card-title">Curso AdmiWapos</h3>
             <p class="hub-card-desc">Simuladores oficiales especializados con banco completo de reactivos explicados y gráficos de alta definición.</p>
             <div class="hub-card-meta">
-              <span class="hub-meta-chip">🩺 Premedicina EXANI-II</span>
+              <span class="hub-meta-chip">🩺 Premedicina (10 Vols)</span>
+              <span class="hub-meta-chip">📐 Pensamiento Matemático</span>
               <span class="hub-meta-chip">📊 Reactivos HD</span>
             </div>
             <button class="hub-enter-btn" onclick="event.stopPropagation();setPortalTab('admi', document.getElementById('portalTabAdmi'))">
@@ -5012,6 +5052,13 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
               <span class="pf-icon">🪟</span> <span class="pf-text">Ventana flotante</span>
             </button>
           </div>
+        </div>
+
+        <!-- Desglose de Menú Específico para Curso AdmiWapos -->
+        <div class="admi-menu-bar" id="admiMenuBar">
+          <button class="admi-menu-pill active" data-acat="all" onclick="setAdmiCat('all', this)">🗂 Todo</button>
+          <button class="admi-menu-pill" data-acat="premedicina" onclick="setAdmiCat('premedicina', this)">🩺 Premedicina</button>
+          <button class="admi-menu-pill" data-acat="matematicas" onclick="setAdmiCat('matematicas', this)">📐 Pensamiento Matemático</button>
         </div>
 
         <!-- Admi Toolbar (Búsqueda + Vistas) -->
@@ -9642,6 +9689,14 @@ let _freeView   = (typeof localStorage !== 'undefined' && localStorage.getItem('
 let _admiQuery  = '';
 let _freeQuery  = '';
 let _freeCat    = 'all';
+let _admiCat    = 'all';
+
+function setAdmiCat(acat, el) {
+  _admiCat = acat;
+  document.querySelectorAll('.admi-menu-pill').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+  eeRender();
+}
 
 const EE_CATS = {
   all:        () => true,
@@ -9825,18 +9880,46 @@ function eeRender() {
   // 1. RENDER ADMIWAPOS
   if (admiBody) {
     let filteredAdmi = admiItems.filter(({ ex }) => {
-      if (!_admiQuery) return true;
-      const haystack = ((ex.titulo||'')+(ex.materia||'')+(ex.tags||[]).join(' ')+(ex.version||'')).toLowerCase();
-      return haystack.includes(_admiQuery);
+      if (_admiCat === 'all') return true;
+      if (_admiCat === 'premedicina') return EE_CATS.premedicina(ex);
+      if (_admiCat === 'matematicas') return EE_CATS.matematicas(ex);
+      return true;
     });
 
+    if (_admiQuery) {
+      filteredAdmi = filteredAdmi.filter(({ ex }) => {
+        const haystack = ((ex.titulo||'')+(ex.materia||'')+(ex.tags||[]).join(' ')+(ex.version||'')).toLowerCase();
+        return haystack.includes(_admiQuery);
+      });
+    }
+
     if (!filteredAdmi.length) {
-      admiBody.innerHTML = '<div class="ee-empty"><div class="ee-empty-icon">🔍</div><div class="ee-empty-text">Sin simuladores encontrados</div><div class="ee-empty-sub">Prueba con otro término de búsqueda</div></div>';
+      admiBody.innerHTML = '<div class="ee-empty"><div class="ee-empty-icon">🔍</div><div class="ee-empty-text">Sin simuladores encontrados</div><div class="ee-empty-sub">Prueba con otro término de búsqueda o selecciona otra materia</div></div>';
     } else {
       let html = '';
-      filteredAdmi.forEach(({ ex, idx }) => {
-        html += eeRowHTML(ex, idx, isAdmin);
-      });
+      if (_admiCat === 'all' && !_admiQuery) {
+        const admiGroups = [
+          { label: '🩺 Premedicina Oficial — AdmiWapos', fn: EE_CATS.premedicina, badge: 'Especialidad Médica' },
+          { label: '📐 Pensamiento Matemático Oficial — AdmiWapos', fn: EE_CATS.matematicas, badge: 'Módulo Transversal' }
+        ];
+        const usedIdxs = new Set();
+        admiGroups.forEach(g => {
+          const items = filteredAdmi.filter(({ ex, idx }) => !usedIdxs.has(idx) && g.fn(ex));
+          if (!items.length) return;
+          items.forEach(({ idx }) => usedIdxs.add(idx));
+          html += `<div class="ee-group-label admiwapos"><span>${g.label}</span><span class="ee-gl-badge">${g.badge}</span></div>`;
+          items.forEach(({ ex, idx }) => { html += eeRowHTML(ex, idx, isAdmin); });
+        });
+        const leftover = filteredAdmi.filter(({ idx }) => !usedIdxs.has(idx));
+        if (leftover.length) {
+          html += `<div class="ee-group-label admiwapos"><span>✨ Otros Simuladores AdmiWapos</span></div>`;
+          leftover.forEach(({ ex, idx }) => { html += eeRowHTML(ex, idx, isAdmin); });
+        }
+      } else {
+        filteredAdmi.forEach(({ ex, idx }) => {
+          html += eeRowHTML(ex, idx, isAdmin);
+        });
+      }
       admiBody.innerHTML = html;
     }
   }
@@ -13202,6 +13285,10 @@ window._mergeCatalogWithLocal = function(fbExams) {
     const isAdmiA = (a.categoria === 'AdmiWapos' || (a.titulo || '').includes('AdmiWapos'));
     const isAdmiB = (b.categoria === 'AdmiWapos' || (b.titulo || '').includes('AdmiWapos'));
     if (isAdmiA && isAdmiB) {
+      const isMatA = (a.materia || '').includes('Matem') || (a.titulo || '').includes('Matem');
+      const isMatB = (b.materia || '').includes('Matem') || (b.titulo || '').includes('Matem');
+      if (!isMatA && isMatB) return -1;
+      if (isMatA && !isMatB) return 1;
       return getVolRank(a.titulo) - getVolRank(b.titulo);
     }
     if (isAdmiA) return -1;
