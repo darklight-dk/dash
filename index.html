@@ -555,6 +555,39 @@ button,input{font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer}
 .btn-save-server.ready{opacity:1;pointer-events:auto}
 .btn-save-server.ready:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(37,99,235,.4)}
 .btn-save-server.saving{opacity:.7;pointer-events:none}
+
+.btn-publish-github{
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  color: #fff;
+  border: 1.5px solid #334155;
+  border-radius: 10px;
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .2s;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  opacity: .4;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-publish-github.ready{
+  opacity: 1;
+  pointer-events: auto;
+  border-color: #0891b2;
+  box-shadow: 0 4px 14px rgba(8,145,178,.35);
+}
+.btn-publish-github.ready:hover{
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, #0891b2, #0d9488);
+  box-shadow: 0 6px 20px rgba(8,145,178,.45);
+}
+.btn-publish-github.saving{
+  opacity: .7;
+  pointer-events: none;
+}
 .builder-export-btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 
 /* ── QUESTION EDITOR MODAL ── */
@@ -5288,8 +5321,8 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
     <div class="builder-export-bar">
       <div class="builder-export-info" id="bldExportInfo">Necesitas al menos un título y una pregunta</div>
       <div class="builder-export-btns">
-        <button class="btn-save-server" id="btnSaveServer" onclick="saveExamToServer()">
-          ☁️ Guardar en servidor
+        <button class="btn-publish-github" id="btnPublishGithub" onclick="publishExamToGithub()">
+          🚀 Publicar en GitHub
         </button>
         <button class="btn-export-new" id="btnExportNew" onclick="exportNewExamZip()">
           📦 Exportar ZIP (respaldo)
@@ -5644,6 +5677,21 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
         <div class="cfg-row-sub">Recuperar sesión si el navegador se cierra</div>
       </div>
       <label class="toggle-switch"><input type="checkbox" id="cfgAutoSave" checked onchange="saveCfg()"><span class="toggle-slider"></span></label>
+    </div>
+  </div>
+
+  <div class="cfg-section">
+    <div class="cfg-section-title">🐙 Publicación Automática a GitHub</div>
+    <div class="cfg-row">
+      <div class="cfg-row-info">
+        <div class="cfg-row-label">Token de Acceso Personal (PAT)</div>
+        <div class="cfg-row-sub">Permite que el botón <strong>🚀 Publicar en GitHub</strong> cree commits y actualice los paquetes ZIP y catálogos directamente en el repositorio <code>darklight-dk/dash</code>. Se almacena de forma privada en tu navegador.</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="password" id="cfgGhToken" class="builder-input" style="width:260px;font-family:monospace;font-size:12px" placeholder="github_pat_..." onchange="saveGhToken()"/>
+        <button class="btn-sm btn-secondary" onclick="toggleGhTokenView()" id="btnGhTokenEye" title="Mostrar/Ocultar">👁</button>
+        <button class="btn-sm btn-primary" onclick="testGhToken()">Probar</button>
+      </div>
     </div>
   </div>
 
@@ -11700,6 +11748,7 @@ function initConfigTab() {
   if ($('cfgTimeAlerts'))    $('cfgTimeAlerts').checked    = cfg.timeAlerts    !== false;
   if ($('cfgConfirmFinish')) $('cfgConfirmFinish').checked = cfg.confirmFinish !== false;
   if ($('cfgAutoSave'))      $('cfgAutoSave').checked      = cfg.autoSave      !== false;
+  if ($('cfgGhToken'))       $('cfgGhToken').value         = localStorage.getItem('dash_gh_token') || '';
 
   // User count
   try {
@@ -12847,19 +12896,297 @@ function saveQuestion() {
   renderBuilderQList();
 }
 
-// ── Botón de exportar ──
+// ── Botón de exportar y publicar ──
 function updateBuilderExportBtn() {
   const titulo = ($('bldTitulo') && $('bldTitulo').value.trim()) || '';
   const ready  = titulo.length > 0 && EB.questions.length > 0;
   const btnZip = $('btnExportNew');
-  const btnSrv = $('btnSaveServer');
+  const btnGh  = $('btnPublishGithub');
   if (btnZip) btnZip.classList.toggle('ready', ready);
-  if (btnSrv) btnSrv.classList.toggle('ready', ready);
+  if (btnGh)  btnGh.classList.toggle('ready', ready);
   const info = $('bldExportInfo');
   if (!ready) {
-    info.textContent = titulo ? `Agrega al menos 1 pregunta para guardar` : 'Necesitas un título y al menos 1 pregunta';
+    info.textContent = titulo ? `Agrega al menos 1 pregunta para publicar` : 'Necesitas un título y al menos 1 pregunta';
   } else {
-    info.textContent = `${EB.questions.length} pregunta(s) lista(s) — ☁️ Guardar en servidor o 📦 exportar ZIP`;
+    info.textContent = `${EB.questions.length} pregunta(s) lista(s) — 🚀 Publicar directo en GitHub o 📦 exportar ZIP`;
+  }
+}
+
+// ── Configuración y Token de GitHub ──
+function saveGhToken() {
+  const token = ($('cfgGhToken')?.value || '').trim();
+  if (token) {
+    localStorage.setItem('dash_gh_token', token);
+    showToast('🔑 Token de GitHub guardado en este navegador.');
+  } else {
+    localStorage.removeItem('dash_gh_token');
+    showToast('ℹ️ Token de GitHub eliminado.');
+  }
+}
+
+function toggleGhTokenView() {
+  const inp = $('cfgGhToken');
+  const btn = $('btnGhTokenEye');
+  if (!inp) return;
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    if (btn) btn.textContent = '🙈';
+  } else {
+    inp.type = 'password';
+    if (btn) btn.textContent = '👁';
+  }
+}
+
+async function testGhToken() {
+  const token = ($('cfgGhToken')?.value || localStorage.getItem('dash_gh_token') || '').trim();
+  if (!token) {
+    showToast('⚠️ Introduce un token primero.');
+    return;
+  }
+  showToast('⏳ Probando conexión con GitHub…');
+  try {
+    const res = await fetch('https://api.github.com/repos/darklight-dk/dash', {
+      headers: {
+        'Authorization': `token ${token}`,
+        'Accept': 'application/vnd.github.v3+json'
+      }
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    showToast(`✅ Conexión exitosa con ${data.full_name} (${data.permissions?.push ? 'Permiso de escritura OK' : 'Sin permiso de escritura'})`);
+  } catch(err) {
+    console.error('testGhToken error:', err);
+    showToast(`❌ Error de conexión: ${err.message}`);
+  }
+}
+
+// ── Publicar examen directamente en GitHub (ZIP + catalog.json) ──
+async function publishExamToGithub() {
+  const titulo = $('bldTitulo') && $('bldTitulo').value.trim();
+  if (!titulo || !EB.questions.length) {
+    showToast('⚠️ Agrega un título y al menos 1 pregunta.');
+    return;
+  }
+
+  let token = localStorage.getItem('dash_gh_token');
+  if (!token) {
+    const entered = prompt(
+      '🔑 Introduce tu Token de GitHub (PAT) con permisos de "repo" para publicar directamente:\n(Se guardará seguro en tu navegador para que no tengas que escribirlo de nuevo)'
+    );
+    if (!entered || !entered.trim()) {
+      showToast('⚠️ Se requiere un Token de GitHub para publicar.');
+      return;
+    }
+    token = entered.trim();
+    localStorage.setItem('dash_gh_token', token);
+    if ($('cfgGhToken')) $('cfgGhToken').value = token;
+  }
+
+  const btn = $('btnPublishGithub');
+  const origText = btn.innerHTML;
+  btn.innerHTML = '⏳ Empacando ZIP…';
+  btn.classList.add('saving');
+  btn.classList.remove('ready');
+
+  try {
+    const h       = parseInt($('bldHoras')?.value)   || 0;
+    const m       = parseInt($('bldMins')?.value)    || 0;
+    const total   = h * 60 + m;
+    const materia = $('bldMateria')?.value.trim()    || '';
+    const area    = $('bldAreaTag')?.value.trim()    || '';
+    const ver     = $('bldVersion')?.value.trim()     || '';
+
+    let zipFileName = '';
+    if (window._editingLocalPath) {
+      zipFileName = window._editingLocalPath.split('/').pop();
+    } else {
+      const slug = titulo.toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+        .replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'').slice(0,40);
+      const ts = new Date().toISOString().slice(0,10);
+      zipFileName = `${slug}-${ts}.zip`;
+    }
+    const examZipPath = `exams/${zipFileName}`;
+
+    const meta = {
+      titulo,
+      materia,
+      area,
+      total_preguntas: EB.questions.length,
+      tiempo_minutos: total,
+      version: ver
+    };
+
+    const questions = EB.questions.map((q, i) => ({
+      id: i + 1,
+      question: q.text,
+      options: q.options,
+      answer: LETTERS[q.answerIdx] || 'A',
+      correct: q.answerIdx !== undefined ? q.answerIdx : 0,
+      area: q.area || area || '',
+      explanation: q.explanation || '',
+      ...(q.imageName ? { image: q.imageName } : {}),
+      ...(q.passage ? { passage: q.passage } : {}),
+      ...(q.passage_id ? { passage_id: q.passage_id } : {}),
+      ...(q.passage_title ? { passage_title: q.passage_title } : {})
+    }));
+
+    const examZip = new JSZip();
+    const imgFolder = examZip.folder('images');
+    for (const q of EB.questions) {
+      if (q.imageName && q.imageDataUrl) {
+        imgFolder.file(q.imageName, q.imageDataUrl.split(',')[1], { base64: true });
+      }
+    }
+    examZip.file('questions.json', JSON.stringify({ meta, questions }, null, 2));
+
+    btn.innerHTML = '⏳ Comprimiendo…';
+    const zipBase64 = await examZip.generateAsync({
+      type: 'base64',
+      compression: 'DEFLATE',
+      compressionOptions: { level: 6 }
+    });
+
+    const REPO = 'darklight-dk/dash';
+    const ghHeaders = {
+      'Authorization': `token ${token}`,
+      'Accept': 'application/vnd.github.v3+json',
+      'Content-Type': 'application/json'
+    };
+
+    async function ghReq(url, data = null, method = 'GET') {
+      const opts = { method, headers: ghHeaders };
+      if (data) opts.body = JSON.stringify(data);
+      const res = await fetch(url, opts);
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.message || `HTTP ${res.status}: ${res.statusText}`);
+      }
+      return await res.json();
+    }
+
+    btn.innerHTML = '⏳ Conectando con GitHub…';
+    const refInfo = await ghReq(`https://api.github.com/repos/${REPO}/git/ref/heads/main`);
+    const latestCommitSha = refInfo.object.sha;
+    const commitInfo = await ghReq(`https://api.github.com/repos/${REPO}/git/commits/${latestCommitSha}`);
+    const baseTreeSha = commitInfo.tree.sha;
+
+    btn.innerHTML = '⏳ Subiendo ZIP…';
+    const zipBlobRes = await ghReq(`https://api.github.com/repos/${REPO}/git/blobs`, {
+      content: zipBase64,
+      encoding: 'base64'
+    }, 'POST');
+    const zipBlobSha = zipBlobRes.sha;
+
+    btn.innerHTML = '⏳ Actualizando catálogo…';
+    let catData = Array.isArray(window._localCatalog) && window._localCatalog.length ? [...window._localCatalog] : (window.CATALOG ? [...window.CATALOG] : []);
+    if (!catData.length) {
+      try {
+        const r = await fetch('exams/catalog.json?_=' + Date.now());
+        if (r.ok) catData = await r.json();
+      } catch(e) {}
+    }
+
+    catData = catData.map(c => {
+      const clean = { ...c };
+      delete clean._fbId;
+      delete clean.isLocal;
+      return clean;
+    });
+
+    const ts = new Date().toISOString().slice(0, 10);
+    const catEntry = {
+      titulo,
+      materia,
+      icono: guessIcon(area || materia),
+      tags: buildTags(area, ver),
+      preguntas: EB.questions.length,
+      horas: minutosToHoras(total),
+      imagenes: EB.questions.filter(q => q.imageName).length,
+      tiempo_minutos: total,
+      version: ver,
+      path: examZipPath,
+      nuevo: $('bldNuevo') ? !!$('bldNuevo').checked : false,
+      agregado: ts,
+      categoria: ((titulo + materia + area).toLowerCase().includes('admiwapos') || (titulo + materia + area).toLowerCase().includes('admi wapos')) ? 'AdmiWapos' : (materia || 'General')
+    };
+
+    const existIdx = catData.findIndex(e => e.path === examZipPath || e.titulo === titulo);
+    if (existIdx !== -1) {
+      catData[existIdx] = { ...catData[existIdx], ...catEntry };
+    } else {
+      if (catEntry.categoria === 'AdmiWapos') {
+        let lastAdmiIdx = -1;
+        catData.forEach((e, i) => { if (e.categoria === 'AdmiWapos') lastAdmiIdx = i; });
+        if (lastAdmiIdx !== -1) catData.splice(lastAdmiIdx + 1, 0, catEntry);
+        else catData.push(catEntry);
+      } else {
+        catData.push(catEntry);
+      }
+    }
+
+    const catJsonStr = JSON.stringify(catData, null, 2);
+    const catBlobRes = await ghReq(`https://api.github.com/repos/${REPO}/git/blobs`, {
+      content: catJsonStr,
+      encoding: 'utf-8'
+    }, 'POST');
+    const catBlobSha = catBlobRes.sha;
+
+    btn.innerHTML = '⏳ Creando commit…';
+    const treeItems = [
+      { path: examZipPath, mode: '100644', type: 'blob', sha: zipBlobSha },
+      { path: zipFileName, mode: '100644', type: 'blob', sha: zipBlobSha },
+      { path: 'exams/catalog.json', mode: '100644', type: 'blob', sha: catBlobSha },
+      { path: 'catalog.json', mode: '100644', type: 'blob', sha: catBlobSha }
+    ];
+
+    const newTree = await ghReq(`https://api.github.com/repos/${REPO}/git/trees`, {
+      base_tree: baseTreeSha,
+      tree: treeItems
+    }, 'POST');
+
+    const commitMsg = `Actualizar examen: ${titulo} (${EB.questions.length} preguntas vía Exam Builder)`;
+    const newCommit = await ghReq(`https://api.github.com/repos/${REPO}/git/commits`, {
+      message: commitMsg,
+      tree: newTree.sha,
+      parents: [latestCommitSha]
+    }, 'POST');
+
+    btn.innerHTML = '⏳ Actualizando rama main…';
+    await ghReq(`https://api.github.com/repos/${REPO}/git/refs/heads/main`, {
+      sha: newCommit.sha,
+      force: false
+    }, 'PATCH');
+
+    // Actualizar catálogo en memoria
+    window._localCatalog = catData;
+    window.CATALOG = catData.map(e => ({ ...e, isLocal: true }));
+    if (typeof eeRender === 'function') eeRender();
+    if ($('examsBadge')) $('examsBadge').textContent = `${window.CATALOG.length} disponibles`;
+
+    showToast(`🚀 ¡Publicado en GitHub con éxito! (Commit ${newCommit.sha.slice(0, 7)})`);
+    if (window.spAlert) {
+      await window.spAlert(
+        '¡Examen publicado en GitHub!',
+        `"${titulo}" se ha guardado en el repositorio (Commit ${newCommit.sha.slice(0, 7)}).\nGitHub Pages lo publicará para todos los alumnos en 1-2 minutos.`,
+        '🚀'
+      );
+    }
+  } catch(err) {
+    console.error('publishExamToGithub error:', err);
+    if (err.message && err.message.toLowerCase().includes('bad credentials')) {
+      showToast('❌ Token de GitHub inválido. Verifica tus permisos de "repo".');
+      localStorage.removeItem('dash_gh_token');
+    } else {
+      showToast(`❌ Error al publicar en GitHub: ${err.message}`);
+    }
+  } finally {
+    btn.innerHTML = origText;
+    btn.classList.remove('saving');
+    updateBuilderExportBtn();
   }
 }
 
