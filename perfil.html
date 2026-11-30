@@ -341,12 +341,36 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
 .empty-text{font-size:13px;color:var(--muted);line-height:1.6}
 
 /* MOBILE */
-@media(max-width:480px){
-  .stats-float{grid-template-columns:repeat(2,1fr)}
-  .stat-val{font-size:20px}
-  .logros-grid{grid-template-columns:repeat(3,1fr)}
-  .streak-num{font-size:36px}
-  .streak-flame-big{font-size:42px}
+@media(max-width:640px){
+  .topbar{padding:10px 12px;gap:8px}
+  .top-back{padding:6px 10px;font-size:11.5px}
+  .top-title{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hero{margin:12px 12px 14px;border-radius:18px}
+  .hero-banner{max-height:150px}
+  .hero-body{padding:12px 14px 16px}
+  .hero-name{font-size:20px}
+  .hero-header-right{margin-left:10px}
+  .avatar,.avatar-initials{width:68px;height:68px;font-size:24px;border-width:3px}
+  .avatar-wrap{margin-top:-38px}
+  .avatar-badge{width:20px;height:20px;font-size:10px}
+  .hero-meta-row{gap:6px}
+  .hero-role,.hero-uni,.hero-edit-btn,.hero-follow-btn{font-size:11px;padding:4px 10px}
+  .stats-float{grid-template-columns:repeat(2,1fr);gap:8px;padding:0 12px;margin-bottom:14px}
+  .stat-box{padding:10px 8px}
+  .stat-val{font-size:19px}
+  .stat-lbl{font-size:8.5px}
+  .section{margin:12px 12px 0;border-radius:14px}
+  .section-head{padding:12px 14px}
+  .section-body{padding:12px 14px}
+  .logros-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .streak-hero{padding:12px 14px 6px;gap:12px}
+  .streak-num{font-size:32px}
+  .streak-flame-big{font-size:38px}
+  .streak-calendar{padding:0 14px 14px;gap:4px}
+  .streak-day{width:26px;height:26px;font-size:9.5px}
+  .discord-solid-role{padding:5px 10px;font-size:11px}
+  .hist-item{padding:9px 10px;gap:8px}
+  .hist-pct{font-size:16px;min-width:44px}
 }
 
 /* ── ROLES E INSIGNIAS CON FONDOS SOLIDOS (NO NEON, NO TRANSPARENTE) ── */
