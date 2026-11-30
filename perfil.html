@@ -1285,6 +1285,10 @@ async function init() {
   _perfilResolvedUid = resolvedUid;
 
   const dirEntry = (resolvedUid && dir.get(resolvedUid)) || dir.get(activeKey.toLowerCase()) || {};
+  if (_isViewingOther && dirEntry.role && dirEntry.role !== activeSess.role) {
+    activeSess.role = dirEntry.role;
+    renderHero(activeSess);
+  }
   _perfilOfficialHandle = userSoc.accountUser || dirEntry.accountUser || (!_isViewingOther ? (activeSess.accountUser || activeUser) : '') || activeUser;
   const handleEl = document.getElementById('heroHandle');
   if (handleEl && _perfilOfficialHandle) {
@@ -2087,6 +2091,7 @@ async function saveEditSocials() {
     tt,
     name: sess.user,
     accountUser: sess.accountUser || _origPName,
+    role: sess.role || 'Estudiante',
     picture: sess.googlePicture,
     banner: sess.banner || null,
     visibleBadges: {

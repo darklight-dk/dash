@@ -13904,6 +13904,7 @@ window._syncMySocialsToFirebase = async function() {
       ...cached,
       name: u,
       accountUser: (window.S && window.S.accountUser) || sess.accountUser || u,
+      role: (window.S && window.S.role) || sess.role || cached.role || 'Estudiante',
       picture: pic || cached.picture || null,
       banner: ban || cached.banner || null,
       institucion: inst || cached.institucion || '',
@@ -15582,7 +15583,8 @@ window.openProfileView = async function(username, role, picture, targetUid, acco
     (accountUser && myUser.toLowerCase() === accountUser.toLowerCase()) ||
     (window.S?.accountUser && (window.S.accountUser.toLowerCase() === (username||'').toLowerCase() || (accountUser && window.S.accountUser.toLowerCase() === accountUser.toLowerCase())))
   );
-  const isAdmin = role === 'Administrador' || (isSelf && window.S?.role === 'Administrador');
+  let effectiveRole = role || '';
+  let isAdmin = effectiveRole === 'Administrador' || (isSelf && window.S?.role === 'Administrador');
 
   const dir = await _getUserDirectory();
   let effectiveUid = targetUid || (isSelf ? myUid : (window._uidByUser ? window._uidByUser[username] : null));
@@ -15594,6 +15596,11 @@ window.openProfileView = async function(username, role, picture, targetUid, acco
 
   // Resolver @usuario oficial
   const dirEntry = (effectiveUid && dir.get(effectiveUid)) || dir.get(_currentViewingKey.toLowerCase()) || {};
+  if (dirEntry.role && (!effectiveRole || effectiveRole === 'Aspirante' || dirEntry.role === 'Administrador' || dirEntry.role === 'Moderador')) {
+    effectiveRole = dirEntry.role;
+    _currentViewingRole = effectiveRole;
+    if (effectiveRole === 'Administrador') isAdmin = true;
+  }
   const officialHandle = _currentViewingAccount || dirEntry.accountUser || (isSelf ? (window.S?.accountUser || myUser) : '') || username;
   _currentViewingAccount = officialHandle;
 
@@ -15703,7 +15710,7 @@ window.openProfileView = async function(username, role, picture, targetUid, acco
       if (isAdmin) {
         rolesHTML += '<span class="pview-role-tag tag-admin"><span class="role-dot"></span>Administrador 🛡️</span>';
       } else {
-        rolesHTML += `<span class="pview-role-tag tag-medic"><span class="role-dot"></span>${escapeHTML(role || (isSelf && window.S?.role) || 'Aspirante Médico')} 🩺</span>`;
+        rolesHTML += `<span class="pview-role-tag tag-medic"><span class="role-dot"></span>${escapeHTML(effectiveRole || (isSelf && window.S?.role) || 'Aspirante Médico')} 🩺</span>`;
       }
     }
     const inst = institucionVal || cachedSocials.institucion || (isSelf && (window.S?.institucion || sess.institucion));
@@ -16191,6 +16198,7 @@ window.saveMyProfile = async function() {
     tt,
     name: window.S.user,
     accountUser: window.S.accountUser || _origName,
+    role: window.S.role || 'Estudiante',
     picture: window.S.googlePicture,
     banner: window.S.banner || null,
     visibleBadges: {
