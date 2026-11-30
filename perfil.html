@@ -420,6 +420,7 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
       <!-- Parte izquierda: Nombre arriba, Seguidores y Siguiendo abajo -->
       <div class="hero-header-left">
         <div class="hero-name" id="heroName">Cargando…</div>
+        <div id="heroHandle" style="font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:6px;display:none"></div>
         <div class="hero-community-stats">
           <button type="button" class="hero-stat-chip" onclick="openPerfilFollowModal('followers')" title="Ver quién te sigue">👥 <b id="pFollowersCount">0</b> Seguidores</button>
           <span class="hero-stat-sep">•</span>
@@ -817,37 +818,53 @@ async function _pFbRestWrite(path, method, data, authQ) {
 }
 
 async function _getPerfilUserDir() {
-  if (_perfilUserDirCache) return _perfilUserDirCache;
+  const hasLive = window._liveUserSocials && Object.keys(window._liveUserSocials).length > 0;
+  if (!hasLive && _perfilUserDirCache) return _perfilUserDirCache;
   const byKey = new Map();
   const addEntry = (uid, u) => {
     if (!u || typeof u !== 'object') return;
     const name = u.username || u.name || u.accountUser || uid;
+    const handle = u.accountUser || u.username || u.name || '';
     const info = {
       uid: uid || u.uid || '',
       name,
+      accountUser: handle,
       role: u.role || 'Estudiante',
       picture: u.picture || ''
     };
     if (uid) byKey.set(uid, info);
     if (name) byKey.set(_pToSafeKey(name).toLowerCase(), info);
-    if (u.accountUser) byKey.set(_pToSafeKey(u.accountUser).toLowerCase(), info);
+    if (handle) byKey.set(_pToSafeKey(handle).toLowerCase(), info);
   };
-  try {
-    const authQ = getFbAuthQuery();
-    const [uRes, sRes] = await Promise.all([
-      _pFbRestGet('users', authQ),
-      _pFbRestGet('userSocials', authQ)
-    ]);
-    if (uRes.ok && uRes.data && typeof uRes.data === 'object') {
-      Object.entries(uRes.data).forEach(([uid, u]) => addEntry(uid, u));
-    }
-    if (sRes.ok && sRes.data && typeof sRes.data === 'object') {
-      Object.entries(sRes.data).forEach(([uid, s]) => {
-        const ex = byKey.get(uid) || {};
-        addEntry(uid, { ...ex, ...s });
-      });
-    }
-  } catch {}
+  if (window._liveUsers && typeof window._liveUsers === 'object') {
+    Object.entries(window._liveUsers).forEach(([uid, u]) => addEntry(uid, u));
+  }
+  if (window._liveUserSocials && typeof window._liveUserSocials === 'object') {
+    Object.entries(window._liveUserSocials).forEach(([uid, s]) => {
+      const ex = byKey.get(uid) || {};
+      addEntry(uid, { ...ex, ...s });
+    });
+  }
+  if (!hasLive) {
+    try {
+      const authQ = getFbAuthQuery();
+      const [uRes, sRes] = await Promise.all([
+        _pFbRestGet('users', authQ),
+        _pFbRestGet('userSocials', authQ)
+      ]);
+      if (uRes.ok && uRes.data && typeof uRes.data === 'object') {
+        window._liveUsers = uRes.data;
+        Object.entries(uRes.data).forEach(([uid, u]) => addEntry(uid, u));
+      }
+      if (sRes.ok && sRes.data && typeof sRes.data === 'object') {
+        window._liveUserSocials = sRes.data;
+        Object.entries(sRes.data).forEach(([uid, s]) => {
+          const ex = byKey.get(uid) || {};
+          addEntry(uid, { ...ex, ...s });
+        });
+      }
+    } catch {}
+  }
   _perfilUserDirCache = byKey;
   return byKey;
 }
@@ -858,22 +875,109 @@ function _resolvePerfilPerson(rawKey, val, dir) {
   const obj = (typeof val === 'object' && val !== null) ? val : { ts: typeof val === 'number' ? val : 0 };
   const lookupKey = obj.uid || rawKey;
   const dirInfo = dir.get(lookupKey) || dir.get(rawKey) || dir.get(String(rawKey).toLowerCase()) ||
+                  (obj.handle ? dir.get(_pToSafeKey(obj.handle).toLowerCase()) : null) ||
                   (obj.name ? dir.get(_pToSafeKey(obj.name).toLowerCase()) : null) || {};
   const uid = obj.uid || dirInfo.uid || (String(rawKey).length > 20 && !String(rawKey).includes('%') ? rawKey : '');
   let decodedName = rawKey;
   try { decodedName = decodeURIComponent(String(rawKey)); } catch {}
   const name = dirInfo.name || obj.name || decodedName;
-  const canonId = uid || _pToSafeKey(name).toLowerCase();
+  const handle = dirInfo.accountUser || obj.handle || '';
+  const canonId = uid || (handle ? _pToSafeKey(handle).toLowerCase() : _pToSafeKey(name).toLowerCase());
   return {
     canonId,
     rawKey,
     uid,
     name,
+    handle,
     role: dirInfo.role || obj.role || 'Estudiante',
     picture: dirInfo.picture || obj.picture || '',
     ts: obj.ts || 0
   };
 }
+
+let _perfilCandidateKeys = [];
+let _perfilResolvedUid = '';
+let _perfilOfficialHandle = '';
+
+async function _computePerfilFollowMaps(candidateKeys, targetUid) {
+  const dir = await _getPerfilUserDir();
+  const followersMap = new Map();
+  const followingMap = new Map();
+  const liveSocials = window._liveUserSocials || {};
+  const liveUsers = window._liveUsers || {};
+
+  const targetIdSet = new Set(candidateKeys.map(k => String(k).toLowerCase()));
+  if (targetUid) targetIdSet.add(String(targetUid).toLowerCase());
+
+  const targetSoc = (targetUid && liveSocials[targetUid]) || null;
+  if (targetSoc && targetSoc.following && typeof targetSoc.following === 'object') {
+    for (const [k, v] of Object.entries(targetSoc.following)) {
+      const p = _resolvePerfilPerson(k, v, dir);
+      if (p) followingMap.set(p.canonId, p);
+    }
+  }
+
+  for (const [otherUid, otherSoc] of Object.entries(liveSocials)) {
+    if (!otherSoc || typeof otherSoc !== 'object' || !otherSoc.following || typeof otherSoc.following !== 'object') continue;
+    let matchesTarget = false;
+    for (const [fKey, fVal] of Object.entries(otherSoc.following)) {
+      if (!fVal) continue;
+      if (targetIdSet.has(String(fKey).toLowerCase())) { matchesTarget = true; break; }
+      if (typeof fVal === 'object') {
+        if (fVal.uid && targetIdSet.has(String(fVal.uid).toLowerCase())) { matchesTarget = true; break; }
+        if (fVal.handle && targetIdSet.has(_pToSafeKey(fVal.handle).toLowerCase())) { matchesTarget = true; break; }
+        if (fVal.name && targetIdSet.has(_pToSafeKey(fVal.name).toLowerCase())) { matchesTarget = true; break; }
+      }
+    }
+    if (matchesTarget) {
+      const uMeta = liveUsers[otherUid] || {};
+      const p = _resolvePerfilPerson(otherUid, {
+        uid: otherUid,
+        name: otherSoc.name || uMeta.username || otherSoc.accountUser || otherUid,
+        handle: otherSoc.accountUser || uMeta.accountUser || '',
+        role: uMeta.role || otherSoc.role || 'Estudiante',
+        picture: otherSoc.picture || uMeta.picture || ''
+      }, dir);
+      if (p) followersMap.set(p.canonId, p);
+    }
+  }
+  return { followersMap, followingMap };
+}
+
+window._refreshPerfilFollowUI = async function() {
+  if (!_perfilCandidateKeys.length) return;
+  const { followersMap, followingMap } = await _computePerfilFollowMaps(_perfilCandidateKeys, _perfilResolvedUid);
+  _perfilFollowersMap = followersMap;
+  _perfilFollowingMap = followingMap;
+
+  const elF = document.getElementById('pFollowersCount');
+  const elFg = document.getElementById('pFollowingCount');
+  if (elF) elF.textContent = String(_perfilFollowersMap.size);
+  if (elFg) elFg.textContent = String(_perfilFollowingMap.size);
+
+  if (_isViewingOther) {
+    const sess = getSession();
+    const myUser = (sess && sess.user) || '';
+    const myUid = (window._fbCurrentUser && window._fbCurrentUser.uid) || localStorage.getItem('exani_fb_uid') || '';
+    const mySafe = _pToSafeKey(myUser);
+    const myCanon = myUid || mySafe;
+    const followBtn = document.getElementById('heroFollowBtn');
+    if (followBtn && myUser) {
+      const reallyFollowing = _perfilFollowersMap.has(myCanon) || _perfilFollowersMap.has(mySafe) || _perfilFollowersMap.has(mySafe.toLowerCase());
+      followBtn.className = 'hero-follow-btn' + (reallyFollowing ? ' following' : '');
+      followBtn.textContent = reallyFollowing ? '✓ Siguiendo' : '+ Seguir';
+    }
+  }
+
+  const ov = document.getElementById('perfilFollowOverlay');
+  if (ov && ov.classList.contains('show')) {
+    const fTab = document.getElementById('pflTabFollowers');
+    const fgTab = document.getElementById('pflTabFollowing');
+    if (fTab) fTab.textContent = `Seguidores (${_perfilFollowersMap.size})`;
+    if (fgTab) fgTab.textContent = `Siguiendo (${_perfilFollowingMap.size})`;
+    renderPerfilFollowItems();
+  }
+};
 
 function _pEsc(s) {
   return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1111,7 +1215,7 @@ async function init() {
   renderBestList(byExam);
   renderHistList(entries.slice(0,20));
 
-  // Cargar seguidores y seguidos desde Firebase (fuente de verdad única, deduplicando por identidad)
+  // Cargar seguidores y seguidos desde userSocials/{uid}/following en tiempo real
   const dir = await _getPerfilUserDir();
   let resolvedUid = _targetViewingUid || queryUid || '';
   if (!resolvedUid) {
@@ -1119,96 +1223,23 @@ async function init() {
     if (found && found.uid) resolvedUid = found.uid;
   }
   if (!_targetViewingUid && resolvedUid) _targetViewingUid = resolvedUid;
+  _perfilResolvedUid = resolvedUid;
 
-  const candidateKeys = Array.from(new Set([
+  const dirEntry = (resolvedUid && dir.get(resolvedUid)) || dir.get(activeKey.toLowerCase()) || {};
+  _perfilOfficialHandle = userSoc.accountUser || dirEntry.accountUser || (!_isViewingOther ? (activeSess.accountUser || activeUser) : '') || activeUser;
+  const handleEl = document.getElementById('heroHandle');
+  if (handleEl && _perfilOfficialHandle) {
+    handleEl.textContent = '@' + _perfilOfficialHandle;
+    handleEl.style.display = 'block';
+  }
+
+  _perfilCandidateKeys = Array.from(new Set([
     resolvedUid,
     activeKey,
-    userSoc.accountUser ? _pToSafeKey(userSoc.accountUser) : null,
-    'u_' + activeKey,
-    !_isViewingOther && activeSess.accountUser ? _pToSafeKey(activeSess.accountUser) : null
+    _perfilOfficialHandle ? _pToSafeKey(_perfilOfficialHandle) : null
   ].filter(Boolean)));
 
-  const elF = document.getElementById('pFollowersCount');
-  const elFg = document.getElementById('pFollowingCount');
-  if (elF) elF.textContent = '…';
-  if (elFg) elFg.textContent = '…';
-
-  _perfilFollowersMap = new Map();
-  _perfilFollowingMap = new Map();
-  let gotFbF = false;
-  let gotFbFg = false;
-
-  const fbFollowResults = await Promise.all(
-    candidateKeys.map(async k => {
-      const [fRes, fgRes] = await Promise.all([
-        _pFbRestGet('userFollowers/' + k, authQ),
-        _pFbRestGet('userFollowing/' + k, authQ)
-      ]);
-      return { fRes, fgRes };
-    })
-  );
-
-  for (const { fRes, fgRes } of fbFollowResults) {
-    if (fRes.ok) {
-      gotFbF = true;
-      if (fRes.data && typeof fRes.data === 'object') {
-        for (const [k, v] of Object.entries(fRes.data)) {
-          const p = _resolvePerfilPerson(k, v, dir);
-          if (p) _perfilFollowersMap.set(p.canonId, p);
-        }
-      }
-    }
-    if (fgRes.ok) {
-      gotFbFg = true;
-      if (fgRes.data && typeof fgRes.data === 'object') {
-        for (const [k, v] of Object.entries(fgRes.data)) {
-          const p = _resolvePerfilPerson(k, v, dir);
-          if (p) _perfilFollowingMap.set(p.canonId, p);
-        }
-      }
-    }
-  }
-
-  if (!gotFbF) {
-    for (const k of candidateKeys) {
-      try {
-        const fObj = JSON.parse(localStorage.getItem('userFollowers_' + k) || '{}');
-        if (fObj && typeof fObj === 'object') {
-          for (const [ek, ev] of Object.entries(fObj)) {
-            const p = _resolvePerfilPerson(ek, ev, dir);
-            if (p) _perfilFollowersMap.set(p.canonId, p);
-          }
-        }
-      } catch {}
-    }
-  }
-  if (!gotFbFg) {
-    for (const k of candidateKeys) {
-      try {
-        const fgObj = JSON.parse(localStorage.getItem('userFollowing_' + k) || '{}');
-        if (fgObj && typeof fgObj === 'object') {
-          for (const [ek, ev] of Object.entries(fgObj)) {
-            const p = _resolvePerfilPerson(ek, ev, dir);
-            if (p) _perfilFollowingMap.set(p.canonId, p);
-          }
-        }
-      } catch {}
-    }
-  }
-
-  if (elF) elF.textContent = String(_perfilFollowersMap.size);
-  if (elFg) elFg.textContent = String(_perfilFollowingMap.size);
-
-  if (_isViewingOther && myUser) {
-    const myUid = localStorage.getItem('exani_fb_uid') || '';
-    const mySafe = _pToSafeKey(myUser);
-    const myCanon = myUid || mySafe;
-    const reallyFollowing = _perfilFollowersMap.has(myCanon) || _perfilFollowersMap.has(mySafe) || _perfilFollowersMap.has(mySafe.toLowerCase());
-    if (followBtn) {
-      followBtn.className = 'hero-follow-btn' + (reallyFollowing ? ' following' : '');
-      followBtn.textContent = reallyFollowing ? '✓ Siguiendo' : '+ Seguir';
-    }
-  }
+  await window._refreshPerfilFollowUI();
 
   // Renderizar roles e insignias sólidos filtrando según visibleBadges
   const rCont = document.getElementById('pRolesContainer');
@@ -1244,60 +1275,55 @@ window.toggleFollowTargetFromPerfil = async function() {
     alert('Debes iniciar sesión para seguir a otros compañeros.');
     return;
   }
-  const myUid = localStorage.getItem('exani_fb_uid') || '';
+  const myUid = (window._fbCurrentUser && window._fbCurrentUser.uid) || localStorage.getItem('exani_fb_uid') || '';
+  if (!myUid) {
+    alert('Tu sesión de Firebase está conectando. Intenta de nuevo en un segundo.');
+    return;
+  }
+  const myHandle = mySess.accountUser || mySess.user;
   const myKey = _pToSafeKey(mySess.user);
-  const myCanonKey = myUid || myKey;
   const targetKey = _pToSafeKey(_targetViewingUser);
-  const targetCanonKey = _targetViewingUid || targetKey;
+  const targetHandle = _perfilOfficialHandle || _targetViewingUser;
+  const targetCanonKey = _perfilResolvedUid || _targetViewingUid || _pToSafeKey(targetHandle);
 
   const btn = document.getElementById('heroFollowBtn');
-  const isFollowing = btn ? btn.classList.contains('following') : (_perfilFollowersMap.has(myCanonKey) || _perfilFollowersMap.has(myKey));
+  const isFollowing = btn ? btn.classList.contains('following') : _perfilFollowersMap.has(myUid);
   const newState = !isFollowing;
 
   const ts = Date.now();
   const followerMeta = {
     ts,
-    name: mySess.user,
     uid: myUid,
+    handle: myHandle,
+    name: mySess.user,
     role: mySess.role || 'Estudiante',
     picture: mySess.googlePicture || ''
   };
   const followingMeta = {
     ts,
+    uid: _perfilResolvedUid || _targetViewingUid || '',
+    handle: targetHandle,
     name: _targetViewingUser,
-    uid: _targetViewingUid || '',
     role: 'Estudiante',
     picture: ''
   };
 
   if (newState) {
-    _perfilFollowersMap.set(myCanonKey, { canonId: myCanonKey, rawKey: myCanonKey, ...followerMeta });
+    _perfilFollowersMap.set(myUid, { canonId: myUid, rawKey: myUid, ...followerMeta });
+    if (window._liveUserSocials && window._liveUserSocials[myUid]) {
+      window._liveUserSocials[myUid].following = window._liveUserSocials[myUid].following || {};
+      window._liveUserSocials[myUid].following[targetCanonKey] = followingMeta;
+    }
   } else {
-    _perfilFollowersMap.delete(myCanonKey);
+    _perfilFollowersMap.delete(myUid);
     _perfilFollowersMap.delete(myKey);
     _perfilFollowersMap.delete(myKey.toLowerCase());
+    if (window._liveUserSocials && window._liveUserSocials[myUid] && window._liveUserSocials[myUid].following) {
+      delete window._liveUserSocials[myUid].following[targetCanonKey];
+      delete window._liveUserSocials[myUid].following[targetKey];
+      if (_perfilOfficialHandle) delete window._liveUserSocials[myUid].following[_pToSafeKey(_perfilOfficialHandle)];
+    }
   }
-
-  let myFollowing = {};
-  try { myFollowing = JSON.parse(localStorage.getItem('userFollowing_' + myCanonKey) || localStorage.getItem('userFollowing_' + myKey) || '{}'); } catch {}
-  if (newState) {
-    myFollowing[targetCanonKey] = followingMeta;
-  } else {
-    delete myFollowing[targetCanonKey];
-    delete myFollowing[targetKey];
-    if (_targetViewingUid) delete myFollowing[_targetViewingUid];
-  }
-  try {
-    localStorage.setItem('userFollowing_' + myKey, JSON.stringify(myFollowing));
-    if (myUid) localStorage.setItem('userFollowing_' + myUid, JSON.stringify(myFollowing));
-  } catch {}
-
-  const tFollowersObj = {};
-  _perfilFollowersMap.forEach((v, k) => { tFollowersObj[k] = v; });
-  try {
-    localStorage.setItem('userFollowers_' + targetKey, JSON.stringify(tFollowersObj));
-    if (_targetViewingUid) localStorage.setItem('userFollowers_' + _targetViewingUid, JSON.stringify(tFollowersObj));
-  } catch {}
 
   if (btn) {
     btn.className = 'hero-follow-btn' + (newState ? ' following' : '');
@@ -1306,27 +1332,29 @@ window.toggleFollowTargetFromPerfil = async function() {
   const countEl = document.getElementById('pFollowersCount');
   if (countEl) countEl.textContent = String(_perfilFollowersMap.size);
 
-  // Sincronizar en Firebase REST con fallback automático si token expiró
+  // Guardar bajo userSocials/{myUid}/following con SDK en tiempo real
   try {
-    const authQ = getFbAuthQuery();
-    if (newState) {
-      await Promise.all([
-        _pFbRestWrite(`userFollowers/${targetCanonKey}/${myCanonKey}`, 'PUT', followerMeta, authQ),
-        _pFbRestWrite(`userFollowing/${myCanonKey}/${targetCanonKey}`, 'PUT', followingMeta, authQ)
-      ]);
-    } else {
-      const tKeys = [targetCanonKey, targetKey, _targetViewingUid].filter(Boolean);
-      const mKeys = [myCanonKey, myKey, myUid].filter(Boolean);
-      const deletes = [];
-      for (const tk of new Set(tKeys)) {
-        for (const mk of new Set(mKeys)) {
-          deletes.push(_pFbRestWrite(`userFollowers/${tk}/${mk}`, 'DELETE', undefined, authQ));
-          deletes.push(_pFbRestWrite(`userFollowing/${mk}/${tk}`, 'DELETE', undefined, authQ));
-        }
+    if (window._fbDB) {
+      const { db: _db, ref: _ref, set: _set } = window._fbDB;
+      if (newState) {
+        await _set(_ref(_db, `userSocials/${myUid}/following/${targetCanonKey}`), followingMeta);
+      } else {
+        const tKeys = Array.from(new Set([targetCanonKey, targetKey, _perfilResolvedUid, _targetViewingUid, _perfilOfficialHandle ? _pToSafeKey(_perfilOfficialHandle) : null].filter(Boolean)));
+        await Promise.all(tKeys.map(tk => _set(_ref(_db, `userSocials/${myUid}/following/${tk}`), null)));
       }
-      await Promise.all(deletes);
+    } else {
+      const tok = await (window._fbGetToken ? window._fbGetToken() : null);
+      const authQ = tok ? `?auth=${encodeURIComponent(tok)}` : getFbAuthQuery();
+      if (newState) {
+        await _pFbRestWrite(`userSocials/${myUid}/following/${targetCanonKey}`, 'PUT', followingMeta, authQ);
+      } else {
+        await _pFbRestWrite(`userSocials/${myUid}/following/${targetCanonKey}`, 'DELETE', undefined, authQ);
+      }
     }
-  } catch(e) {}
+  } catch(e) {
+    console.error('Perfil follow error:', e);
+    alert('Error al guardar seguimiento en Firebase: ' + (e.message || 'Permiso denegado'));
+  }
 };
 function renderHero(sess) {
   const roleEmoji = { 'Administrador':'⚙️','Moderador':'🛡️','Profesor':'📖','Estudiante':'🎓','Aspirante':'🌱' };
@@ -2021,7 +2049,7 @@ async function saveEditSocials() {
     const uid = (sess && sess.uid) || localStorage.getItem('exani_fb_uid');
     if (uid) {
       await fetch(FB_URL + '/userSocials/' + uid + '.json' + saveAuthQ, {
-        method: 'PUT',
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
@@ -2036,6 +2064,57 @@ async function saveEditSocials() {
 
 loadSocials();
 init();
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, set, update, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const fbApp = initializeApp({
+  apiKey: "AIzaSyD08Hrh7p2arUArqmN558QCZa-u-D5iUwU",
+  authDomain: "exani-dash-adeff.firebaseapp.com",
+  projectId: "exani-dash-adeff",
+  storageBucket: "exani-dash-adeff.firebasestorage.app",
+  messagingSenderId: "378624076231",
+  appId: "1:378624076231:web:bcd916d9aded67ff80d1e2",
+  databaseURL: "https://exani-dash-adeff-default-rtdb.firebaseio.com"
+});
+const db = getDatabase(fbApp);
+const auth = getAuth(fbApp);
+
+window._fbDB = { db, ref, set, update, get, onValue };
+window._liveUserSocials = window._liveUserSocials || {};
+window._liveUsers = window._liveUsers || {};
+
+window._fbGetToken = async function() {
+  if (!window._fbCurrentUser) return null;
+  try { return await window._fbCurrentUser.getIdToken(); } catch { return null; }
+};
+
+onAuthStateChanged(auth, async (u) => {
+  window._fbCurrentUser = u || null;
+  if (u) {
+    try {
+      const tok = await u.getIdToken();
+      localStorage.setItem('exani_fb_token', tok);
+      localStorage.setItem('exani_fb_uid', u.uid);
+    } catch {}
+  }
+});
+
+onValue(ref(db, 'userSocials'), snap => {
+  window._liveUserSocials = snap.exists() ? snap.val() : {};
+  if (typeof window._refreshPerfilFollowUI === 'function') {
+    window._refreshPerfilFollowUI();
+  }
+});
+onValue(ref(db, 'users'), snap => {
+  window._liveUsers = snap.exists() ? snap.val() : {};
+  if (typeof window._refreshPerfilFollowUI === 'function') {
+    window._refreshPerfilFollowUI();
+  }
+});
 </script>
 </body>
 </html>
