@@ -817,12 +817,29 @@ async function _pFbRestWrite(path, method, data, authQ) {
   return false;
 }
 
-async function _getPerfilUserDir() {
-  const hasLive = window._liveUserSocials && Object.keys(window._liveUserSocials).length > 0;
-  if (!hasLive && _perfilUserDirCache) return _perfilUserDirCache;
+async function _pFetchSingleSocials(uid, authQ) {
+  if (!uid) return null;
+  try {
+    if (window._fbDB) {
+      const { db: _db, ref: _ref, get: _get } = window._fbDB;
+      const snap = await Promise.race([
+        _get(_ref(_db, 'userSocials/' + uid)),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1500))
+      ]);
+      if (snap) return snap.exists() ? snap.val() : null;
+    }
+  } catch {}
+  const res = await _pFbRestGet('userSocials/' + uid, authQ);
+  return res.ok ? res.data : null;
+}
+
+async function _getPerfilUserDir(force = false) {
+  if (!force && _perfilUserDirCache) return _perfilUserDirCache;
   const byKey = new Map();
+  const knownUids = new Set();
   const addEntry = (uid, u) => {
     if (!u || typeof u !== 'object') return;
+    if (uid) knownUids.add(uid);
     const name = u.username || u.name || u.accountUser || uid;
     const handle = u.accountUser || u.username || u.name || '';
     const info = {
@@ -836,35 +853,38 @@ async function _getPerfilUserDir() {
     if (name) byKey.set(_pToSafeKey(name).toLowerCase(), info);
     if (handle) byKey.set(_pToSafeKey(handle).toLowerCase(), info);
   };
+
+  const myUid = (window._fbCurrentUser && window._fbCurrentUser.uid) || localStorage.getItem('exani_fb_uid');
+  if (myUid) knownUids.add(myUid);
+  if (_targetViewingUid) knownUids.add(_targetViewingUid);
+
+  const tok = await (window._fbGetToken ? window._fbGetToken() : null);
+  const authQ = tok ? `?auth=${encodeURIComponent(tok)}` : getFbAuthQuery();
+
+  if (!window._liveUsers || !Object.keys(window._liveUsers).length) {
+    const uRes = await _pFbRestGet('users', authQ);
+    if (uRes.ok && uRes.data && typeof uRes.data === 'object') {
+      window._liveUsers = uRes.data;
+    }
+  }
   if (window._liveUsers && typeof window._liveUsers === 'object') {
     Object.entries(window._liveUsers).forEach(([uid, u]) => addEntry(uid, u));
   }
+
+  // Cargar userSocials/{uid} individualmente por UID (cumple regla $uid)
+  const uidList = Array.from(knownUids).filter(Boolean);
+  await Promise.all(uidList.map(async uid => {
+    const soc = await _pFetchSingleSocials(uid, authQ);
+    if (soc && typeof soc === 'object') window._liveUserSocials[uid] = soc;
+  }));
+
   if (window._liveUserSocials && typeof window._liveUserSocials === 'object') {
     Object.entries(window._liveUserSocials).forEach(([uid, s]) => {
       const ex = byKey.get(uid) || {};
       addEntry(uid, { ...ex, ...s });
     });
   }
-  if (!hasLive) {
-    try {
-      const authQ = getFbAuthQuery();
-      const [uRes, sRes] = await Promise.all([
-        _pFbRestGet('users', authQ),
-        _pFbRestGet('userSocials', authQ)
-      ]);
-      if (uRes.ok && uRes.data && typeof uRes.data === 'object') {
-        window._liveUsers = uRes.data;
-        Object.entries(uRes.data).forEach(([uid, u]) => addEntry(uid, u));
-      }
-      if (sRes.ok && sRes.data && typeof sRes.data === 'object') {
-        window._liveUserSocials = sRes.data;
-        Object.entries(sRes.data).forEach(([uid, s]) => {
-          const ex = byKey.get(uid) || {};
-          addEntry(uid, { ...ex, ...s });
-        });
-      }
-    } catch {}
-  }
+
   _perfilUserDirCache = byKey;
   return byKey;
 }
@@ -900,7 +920,16 @@ let _perfilResolvedUid = '';
 let _perfilOfficialHandle = '';
 
 async function _computePerfilFollowMaps(candidateKeys, targetUid) {
-  const dir = await _getPerfilUserDir();
+  const dir = await _getPerfilUserDir(true);
+  const tok = await (window._fbGetToken ? window._fbGetToken() : null);
+  const authQ = tok ? `?auth=${encodeURIComponent(tok)}` : getFbAuthQuery();
+  const myUid = (window._fbCurrentUser && window._fbCurrentUser.uid) || localStorage.getItem('exani_fb_uid') || '';
+
+  await Promise.all([
+    targetUid ? _pFetchSingleSocials(targetUid, authQ).then(s => { if (s) window._liveUserSocials[targetUid] = s; }) : Promise.resolve(),
+    myUid && myUid !== targetUid ? _pFetchSingleSocials(myUid, authQ).then(s => { if (s) window._liveUserSocials[myUid] = s; }) : Promise.resolve()
+  ]);
+
   const followersMap = new Map();
   const followingMap = new Map();
   const liveSocials = window._liveUserSocials || {};
@@ -2099,20 +2128,18 @@ onAuthStateChanged(auth, async (u) => {
       const tok = await u.getIdToken();
       localStorage.setItem('exani_fb_token', tok);
       localStorage.setItem('exani_fb_uid', u.uid);
+      onValue(ref(db, 'userSocials/' + u.uid + '/following'), snap => {
+        const val = snap.exists() ? snap.val() : {};
+        window._liveUserSocials[u.uid] = window._liveUserSocials[u.uid] || {};
+        window._liveUserSocials[u.uid].following = (val && typeof val === 'object') ? val : {};
+        if (typeof window._refreshPerfilFollowUI === 'function') window._refreshPerfilFollowUI();
+      });
+      onValue(ref(db, 'users'), snap => {
+        if (snap.exists()) window._liveUsers = snap.val();
+        if (typeof window._refreshPerfilFollowUI === 'function') window._refreshPerfilFollowUI();
+      });
+      if (typeof window._refreshPerfilFollowUI === 'function') window._refreshPerfilFollowUI();
     } catch {}
-  }
-});
-
-onValue(ref(db, 'userSocials'), snap => {
-  window._liveUserSocials = snap.exists() ? snap.val() : {};
-  if (typeof window._refreshPerfilFollowUI === 'function') {
-    window._refreshPerfilFollowUI();
-  }
-});
-onValue(ref(db, 'users'), snap => {
-  window._liveUsers = snap.exists() ? snap.val() : {};
-  if (typeof window._refreshPerfilFollowUI === 'function') {
-    window._refreshPerfilFollowUI();
   }
 });
 </script>
