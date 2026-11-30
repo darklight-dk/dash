@@ -15212,8 +15212,31 @@ async function _getUserDirectory(force = false) {
     Object.entries(window._liveUsers).forEach(([uid, u]) => addEntry(uid, u));
   }
 
+  // Incluir UIDs de chat/messages en caso de que /users esté restringido para no-admins
+  try {
+    if (!window._liveUsers || !Object.keys(window._liveUsers).length) {
+      const mSnap = await Promise.race([
+        get(query(ref(db, 'chat/messages'), limitToLast(80))),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1200))
+      ]).catch(() => null);
+      if (mSnap && mSnap.exists()) {
+        Object.values(mSnap.val()).forEach(m => {
+          if (m && m.uid) {
+            knownUids.add(m.uid);
+            addEntry(m.uid, { username: m.name, accountUser: m.accountUser, role: m.role, picture: m.picture });
+          }
+        });
+      }
+    }
+  } catch {}
+  try {
+    const cachedUids = JSON.parse(localStorage.getItem('dash_known_uids') || '[]');
+    if (Array.isArray(cachedUids)) cachedUids.forEach(u => { if (u) knownUids.add(u); });
+  } catch {}
+
   // Cargar userSocials/{uid} de forma individual por cada UID (cumple regla $uid)
   const uidList = Array.from(knownUids).filter(Boolean);
+  try { localStorage.setItem('dash_known_uids', JSON.stringify(uidList)); } catch {}
   await Promise.all(uidList.map(async uid => {
     const soc = await _fetchSingleUserSocials(uid, authQ);
     if (soc && typeof soc === 'object') {

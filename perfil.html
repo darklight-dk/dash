@@ -861,18 +861,49 @@ async function _getPerfilUserDir(force = false) {
   const tok = await (window._fbGetToken ? window._fbGetToken() : null);
   const authQ = tok ? `?auth=${encodeURIComponent(tok)}` : getFbAuthQuery();
 
+  try {
+    const cachedUids = JSON.parse(localStorage.getItem('dash_known_uids') || '[]');
+    if (Array.isArray(cachedUids)) cachedUids.forEach(u => { if (u) knownUids.add(u); });
+  } catch {}
+
   if (!window._liveUsers || !Object.keys(window._liveUsers).length) {
-    const uRes = await _pFbRestGet('users', authQ);
-    if (uRes.ok && uRes.data && typeof uRes.data === 'object') {
-      window._liveUsers = uRes.data;
+    let loadedU = null;
+    try {
+      if (window._fbDB) {
+        const { db: _db, ref: _ref, get: _get } = window._fbDB;
+        const snap = await Promise.race([
+          _get(_ref(_db, 'users')),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1500))
+        ]).catch(() => null);
+        if (snap && snap.exists()) loadedU = snap.val();
+      }
+    } catch {}
+    if (!loadedU) {
+      const uRes = await _pFbRestGet('users', authQ);
+      if (uRes.ok && uRes.data && typeof uRes.data === 'object') loadedU = uRes.data;
     }
+    if (loadedU && typeof loadedU === 'object') window._liveUsers = loadedU;
   }
   if (window._liveUsers && typeof window._liveUsers === 'object') {
     Object.entries(window._liveUsers).forEach(([uid, u]) => addEntry(uid, u));
   }
 
+  // Respaldo: descubrir UIDs desde chat/messages (siempre legible incluso si /users está restringido)
+  try {
+    const mRes = await fetch(FB_URL + '/chat/messages.json?orderBy=%22$key%22&limitToLast=80').then(r => r.ok ? r.json() : null).catch(() => null);
+    if (mRes && typeof mRes === 'object' && !mRes.error) {
+      Object.values(mRes).forEach(m => {
+        if (m && m.uid) {
+          knownUids.add(m.uid);
+          addEntry(m.uid, { username: m.name, accountUser: m.accountUser, role: m.role, picture: m.picture });
+        }
+      });
+    }
+  } catch {}
+
   // Cargar userSocials/{uid} individualmente por UID (cumple regla $uid)
   const uidList = Array.from(knownUids).filter(Boolean);
+  try { localStorage.setItem('dash_known_uids', JSON.stringify(uidList)); } catch {}
   await Promise.all(uidList.map(async uid => {
     const soc = await _pFetchSingleSocials(uid, authQ);
     if (soc && typeof soc === 'object') window._liveUserSocials[uid] = soc;
