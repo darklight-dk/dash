@@ -789,10 +789,10 @@ async function _pFbRestGet(path, authQ) {
   const base = `${FB_URL}/${path}.json`;
   try {
     const r = await fetch(base + (authQ || ''));
-    if (r.ok) return { ok: true, data: await r.json() };
+    if (r.ok) { const d = await r.json(); if (d && typeof d === 'object' && typeof d.error === 'string') return { ok: false, data: null }; return { ok: true, data: d }; }
     if (r.status === 401 && authQ) {
       const r2 = await fetch(base);
-      if (r2.ok) return { ok: true, data: await r2.json() };
+      if (r2.ok) { const d2 = await r2.json(); if (d2 && typeof d2 === 'object' && typeof d2.error === 'string') return { ok: false, data: null }; return { ok: true, data: d2 }; }
     }
   } catch {}
   return { ok: false, data: null };
@@ -853,7 +853,8 @@ async function _getPerfilUserDir() {
 }
 
 function _resolvePerfilPerson(rawKey, val, dir) {
-  if (val === null || val === false) return null;
+  if (val === null || val === false || (typeof val !== 'number' && typeof val !== 'object')) return null;
+  if (rawKey === 'error' && typeof val === 'string') return null;
   const obj = (typeof val === 'object' && val !== null) ? val : { ts: typeof val === 'number' ? val : 0 };
   const lookupKey = obj.uid || rawKey;
   const dirInfo = dir.get(lookupKey) || dir.get(rawKey) || dir.get(String(rawKey).toLowerCase()) ||

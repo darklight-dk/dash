@@ -15097,10 +15097,10 @@ async function _fbRestGet(path, authQ) {
   const base = `https://exani-dash-adeff-default-rtdb.firebaseio.com/${path}.json`;
   try {
     const r = await fetch(base + (authQ || ''));
-    if (r.ok) return await r.json();
+    if (r.ok) { const d = await r.json(); return (d && typeof d === 'object' && typeof d.error === 'string') ? null : d; }
     if (r.status === 401 && authQ) {
       const r2 = await fetch(base);
-      if (r2.ok) return await r2.json();
+      if (r2.ok) { const d2 = await r2.json(); return (d2 && typeof d2 === 'object' && typeof d2.error === 'string') ? null : d2; }
     }
   } catch {}
   return null;
@@ -15174,7 +15174,8 @@ async function _getUserDirectory(force = false) {
 }
 
 function _resolvePersonFromEntry(rawKey, val, dir) {
-  if (val === null || val === false) return null;
+  if (val === null || val === false || (typeof val !== 'number' && typeof val !== 'object')) return null;
+  if (rawKey === 'error' && typeof val === 'string') return null;
   const obj = (typeof val === 'object' && val !== null) ? val : { ts: typeof val === 'number' ? val : 0 };
   const lookupKey = obj.uid || rawKey;
   const dirInfo = dir.get(lookupKey) || dir.get(rawKey) || dir.get(String(rawKey).toLowerCase()) ||
