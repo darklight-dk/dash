@@ -200,6 +200,26 @@
     "agregado": "2026-11-29"
   },
   {
+    "titulo": "Simulador Pensamiento Matemático Vol. I — AdmiWapos",
+    "materia": "Pensamiento Matemático",
+    "icono": "📐",
+    "tags": [
+      "AdmiWapos",
+      "Pensamiento Matemático",
+      "EXANI-II",
+      "2027"
+    ],
+    "preguntas": 30,
+    "horas": "0:45",
+    "imagenes": 12,
+    "tiempo_minutos": 45,
+    "version": "2027",
+    "path": "exams/simulador-pensamiento-matematico-vol-1-admiwapos.zip",
+    "nuevo": true,
+    "agregado": "2026-11-29",
+    "categoria": "AdmiWapos"
+  },
+  {
     "titulo": "Simulacro EXANI-II Premedicina 2026",
     "materia": "Ciencias de la Salud y Biología",
     "icono": "🧬",
