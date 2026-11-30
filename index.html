@@ -5635,93 +5635,120 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
 
 <!-- ── TAB: CONFIGURACIÓN ── -->
 <div class="admin-body" id="adminBodyConfig" style="display:none">
-  <div class="admin-title" style="padding:0 0 4px">⚙️ Configuración</div>
+  <div style="max-width:860px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0 0 4px;flex-wrap:wrap;gap:12px">
+      <div>
+        <div class="admin-title" style="padding:0">⚙️ Configuración del Panel</div>
+        <div class="admin-sub" style="margin-top:2px">Ajustes generales, conexión con GitHub API y sincronización del sistema</div>
+      </div>
+      <button class="btn-sm btn-primary" onclick="closeAdmin();toggleSuperPanel()" style="background:linear-gradient(135deg,#0d9488,#0f766e);border:none;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;font-weight:700;box-shadow:0 4px 14px rgba(13,148,136,.3)">
+        ⚡ Abrir Super Panel
+      </button>
+    </div>
 
-  <div class="cfg-section">
-    <div class="cfg-section-title">🎨 Apariencia</div>
-    <div class="cfg-row">
-      <div class="cfg-row-info">
-        <div class="cfg-row-label">Mostrar números de pregunta</div>
-        <div class="cfg-row-sub">Muestra Q1, Q2... al lado de cada pregunta en el examen</div>
+    <!-- 🐙 Publicación Automática a GitHub Card -->
+    <div class="cfg-section" style="border:1.5px solid rgba(13,148,136,.35);background:linear-gradient(180deg,#ffffff 0%,#f0fdfa 100%)">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--b2);padding-bottom:12px">
+        <div class="cfg-section-title" style="border-bottom:none;padding-bottom:0;display:flex;align-items:center;gap:8px;font-size:15px">
+          <span style="font-size:20px">🐙</span> Conexión GitHub API & Repositorio
+        </div>
+        <span class="badge" id="cfgGhBadge" style="background:#e0f2fe;color:#0369a1;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px">Verificando...</span>
       </div>
-      <label class="toggle-switch"><input type="checkbox" id="cfgShowNums" checked onchange="saveCfg()"><span class="toggle-slider"></span></label>
-    </div>
-    <div class="cfg-row">
-      <div class="cfg-row-info">
-        <div class="cfg-row-label">Animaciones de transición</div>
-        <div class="cfg-row-sub">Efectos al cambiar de pregunta (desactivar mejora el rendimiento)</div>
+      <div class="cfg-row" style="flex-wrap:wrap;gap:16px;align-items:flex-start">
+        <div class="cfg-row-info" style="min-width:280px">
+          <div class="cfg-row-label">Token de Acceso Personal (PAT)</div>
+          <div class="cfg-row-sub" style="line-height:1.5">Permite que el botón <strong>🚀 Publicar en GitHub</strong> cree commits y actualice los paquetes ZIP y catálogos directamente en el repositorio <code>darklight-dk/dash</code> (rama <code>main</code>). Se almacena seguro en tu navegador y se sincroniza con el <strong>Super Panel</strong>.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;width:100%;max-width:380px">
+          <div style="display:flex;gap:6px;width:100%">
+            <input type="password" id="cfgGhToken" class="builder-input" style="flex:1;font-family:monospace;font-size:12px" placeholder="github_pat_..." onchange="saveGhToken()"/>
+            <button class="btn-sm btn-secondary" onclick="toggleGhTokenView()" id="btnGhTokenEye" title="Mostrar/Ocultar">👁</button>
+            <button class="btn-sm btn-primary" onclick="testGhToken()">Probar</button>
+            <button class="btn-sm btn-secondary" onclick="saveGhToken()">Guardar</button>
+          </div>
+          <div id="cfgGhDetails" style="font-size:11px;color:var(--muted)">Sincronizado con el Super Panel</div>
+        </div>
       </div>
-      <label class="toggle-switch"><input type="checkbox" id="cfgAnimations" checked onchange="saveCfg()"><span class="toggle-slider"></span></label>
     </div>
-  </div>
 
-  <div class="cfg-section">
-    <div class="cfg-section-title">⏱️ Examen</div>
-    <div class="cfg-row">
-      <div class="cfg-row-info">
-        <div class="cfg-row-label">Alertas de tiempo</div>
-        <div class="cfg-row-sub">Notificar cuando queden 30 y 10 minutos</div>
+    <!-- 🎨 Apariencia -->
+    <div class="cfg-section">
+      <div class="cfg-section-title">🎨 Apariencia y Navegación</div>
+      <div class="cfg-row">
+        <div class="cfg-row-info">
+          <div class="cfg-row-label">Mostrar números de pregunta</div>
+          <div class="cfg-row-sub">Muestra Q1, Q2... al lado de cada pregunta en el simulador</div>
+        </div>
+        <label class="toggle-switch"><input type="checkbox" id="cfgShowNums" checked onchange="saveCfg()"><span class="toggle-slider"></span></label>
       </div>
-      <label class="toggle-switch"><input type="checkbox" id="cfgTimeAlerts" checked onchange="saveCfg()"><span class="toggle-slider"></span></label>
-    </div>
-    <div class="cfg-row">
-      <div class="cfg-row-info">
-        <div class="cfg-row-label">Confirmar antes de finalizar</div>
-        <div class="cfg-row-sub">Pedir confirmación antes de entregar el examen</div>
+      <div class="cfg-row">
+        <div class="cfg-row-info">
+          <div class="cfg-row-label">Animaciones de transición</div>
+          <div class="cfg-row-sub">Efectos suaves de deslizamiento entre reactivos</div>
+        </div>
+        <label class="toggle-switch"><input type="checkbox" id="cfgAnimations" checked onchange="saveCfg()"><span class="toggle-slider"></span></label>
       </div>
-      <label class="toggle-switch"><input type="checkbox" id="cfgConfirmFinish" checked onchange="saveCfg()"><span class="toggle-slider"></span></label>
     </div>
-    <div class="cfg-row">
-      <div class="cfg-row-info">
-        <div class="cfg-row-label">Guardar progreso automáticamente</div>
-        <div class="cfg-row-sub">Recuperar sesión si el navegador se cierra</div>
-      </div>
-      <label class="toggle-switch"><input type="checkbox" id="cfgAutoSave" checked onchange="saveCfg()"><span class="toggle-slider"></span></label>
-    </div>
-  </div>
 
-  <div class="cfg-section">
-    <div class="cfg-section-title">🐙 Publicación Automática a GitHub</div>
-    <div class="cfg-row">
-      <div class="cfg-row-info">
-        <div class="cfg-row-label">Token de Acceso Personal (PAT)</div>
-        <div class="cfg-row-sub">Permite que el botón <strong>🚀 Publicar en GitHub</strong> cree commits y actualice los paquetes ZIP y catálogos directamente en el repositorio <code>darklight-dk/dash</code>. Se almacena de forma privada en tu navegador.</div>
+    <!-- ⏱️ Examen -->
+    <div class="cfg-section">
+      <div class="cfg-section-title">⏱️ Examen y Sesión</div>
+      <div class="cfg-row">
+        <div class="cfg-row-info">
+          <div class="cfg-row-label">Alertas de tiempo</div>
+          <div class="cfg-row-sub">Notificar al usuario cuando queden 30 y 10 minutos de tiempo</div>
+        </div>
+        <label class="toggle-switch"><input type="checkbox" id="cfgTimeAlerts" checked onchange="saveCfg()"><span class="toggle-slider"></span></label>
       </div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <input type="password" id="cfgGhToken" class="builder-input" style="width:260px;font-family:monospace;font-size:12px" placeholder="github_pat_..." onchange="saveGhToken()"/>
-        <button class="btn-sm btn-secondary" onclick="toggleGhTokenView()" id="btnGhTokenEye" title="Mostrar/Ocultar">👁</button>
-        <button class="btn-sm btn-primary" onclick="testGhToken()">Probar</button>
+      <div class="cfg-row">
+        <div class="cfg-row-info">
+          <div class="cfg-row-label">Confirmar antes de finalizar</div>
+          <div class="cfg-row-sub">Pedir confirmación con resumen de reactivos contestados antes de entregar</div>
+        </div>
+        <label class="toggle-switch"><input type="checkbox" id="cfgConfirmFinish" checked onchange="saveCfg()"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="cfg-row">
+        <div class="cfg-row-info">
+          <div class="cfg-row-label">Guardar progreso automáticamente</div>
+          <div class="cfg-row-sub">Recuperar la sesión activa si la pestaña o el navegador se cierran</div>
+        </div>
+        <label class="toggle-switch"><input type="checkbox" id="cfgAutoSave" checked onchange="saveCfg()"><span class="toggle-slider"></span></label>
       </div>
     </div>
-  </div>
 
-  <div class="cfg-section">
-    <div class="cfg-section-title">🔐 Acceso de administrador</div>
-    <div class="cfg-row">
-      <div class="cfg-row-info">
-        <div class="cfg-row-label">Usuarios registrados</div>
-        <div class="cfg-row-sub" id="cfgUserCount">Cargando...</div>
+    <!-- 🔐 Acceso y Usuarios -->
+    <div class="cfg-section">
+      <div class="cfg-section-title">🔐 Usuarios y Administración</div>
+      <div class="cfg-row">
+        <div class="cfg-row-info">
+          <div class="cfg-row-label">Usuarios del sistema</div>
+          <div class="cfg-row-sub" id="cfgUserCount">Cargando base de datos...</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-cfg-action" onclick="showUserList()">Ver lista rápida</button>
+          <button class="btn-sm btn-primary" onclick="closeAdmin();toggleSuperPanel();setTimeout(()=>spSwitchTabById('spUsers'),120)" style="font-size:12px">Gestionar en Super Panel ⚡</button>
+        </div>
       </div>
-      <button class="btn-cfg-action" onclick="showUserList()">Ver lista</button>
+      <div id="cfgUserList" style="display:none;margin-top:8px;background:#f8fafc;border-radius:10px;padding:12px 16px;flex-direction:column;gap:6px"></div>
     </div>
-    <div id="cfgUserList" style="display:none;margin-top:8px;background:#f8fafc;border-radius:10px;padding:12px 16px;display:none;flex-direction:column;gap:6px"></div>
-  </div>
 
-  <div class="cfg-section">
-    <div class="cfg-section-title">🗑️ Datos y caché</div>
-    <div class="cfg-row">
-      <div class="cfg-row-info">
-        <div class="cfg-row-label">Limpiar examen cargado</div>
-        <div class="cfg-row-sub">Elimina el examen de la memoria actual</div>
+    <!-- 🗑️ Datos y caché -->
+    <div class="cfg-section">
+      <div class="cfg-section-title">🗑️ Datos y Caché Local</div>
+      <div class="cfg-row">
+        <div class="cfg-row-info">
+          <div class="cfg-row-label">Limpiar examen en memoria RAM</div>
+          <div class="cfg-row-sub">Descarga de la memoria el simulador actual para liberar recursos</div>
+        </div>
+        <button class="btn-cfg-danger" onclick="clearLoadedExam()">Limpiar</button>
       </div>
-      <button class="btn-cfg-danger" onclick="clearLoadedExam()">Limpiar</button>
-    </div>
-    <div class="cfg-row">
-      <div class="cfg-row-info">
-        <div class="cfg-row-label">Borrar configuración</div>
-        <div class="cfg-row-sub">Restaura todos los ajustes a su valor predeterminado</div>
+      <div class="cfg-row">
+        <div class="cfg-row-info">
+          <div class="cfg-row-label">Borrar configuración</div>
+          <div class="cfg-row-sub">Restaura todos los ajustes locales a su valor predeterminado</div>
+        </div>
+        <button class="btn-cfg-danger" onclick="resetConfig()">Restablecer</button>
       </div>
-      <button class="btn-cfg-danger" onclick="resetConfig()">Restablecer</button>
     </div>
   </div>
 </div>
@@ -11731,16 +11758,36 @@ const CFG_KEY = 'exani_dash_cfg';
 function loadCfg() {
   try { return JSON.parse(localStorage.getItem(CFG_KEY)) || {}; } catch { return {}; }
 }
+
 function saveCfg() {
   const cfg = {
-    showNums:      $('cfgShowNums').checked,
-    animations:    $('cfgAnimations').checked,
-    timeAlerts:    $('cfgTimeAlerts').checked,
-    confirmFinish: $('cfgConfirmFinish').checked,
-    autoSave:      $('cfgAutoSave').checked,
+    showNums:      $('cfgShowNums') ? $('cfgShowNums').checked : true,
+    animations:    $('cfgAnimations') ? $('cfgAnimations').checked : true,
+    timeAlerts:    $('cfgTimeAlerts') ? $('cfgTimeAlerts').checked : true,
+    confirmFinish: $('cfgConfirmFinish') ? $('cfgConfirmFinish').checked : true,
+    autoSave:      $('cfgAutoSave') ? $('cfgAutoSave').checked : true,
   };
   localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+  if (typeof showToast === 'function') showToast('✅ Preferencias guardadas');
 }
+
+function updateCfgGhBadge(token) {
+  const badge = $('cfgGhBadge');
+  const details = $('cfgGhDetails');
+  if (!badge) return;
+  if (token) {
+    badge.textContent = 'Token Configurado ✅';
+    badge.style.background = '#dcfce7';
+    badge.style.color = '#15803d';
+    if (details) details.innerHTML = 'Listo para publicar en <code>darklight-dk/dash</code>';
+  } else {
+    badge.textContent = 'Pendiente de configurar ⚠️';
+    badge.style.background = '#fef3c7';
+    badge.style.color = '#b45309';
+    if (details) details.textContent = 'Introduce un Token para publicar directo a GitHub';
+  }
+}
+
 function initConfigTab() {
   const cfg = loadCfg();
   if ($('cfgShowNums'))      $('cfgShowNums').checked      = cfg.showNums      !== false;
@@ -11748,41 +11795,76 @@ function initConfigTab() {
   if ($('cfgTimeAlerts'))    $('cfgTimeAlerts').checked    = cfg.timeAlerts    !== false;
   if ($('cfgConfirmFinish')) $('cfgConfirmFinish').checked = cfg.confirmFinish !== false;
   if ($('cfgAutoSave'))      $('cfgAutoSave').checked      = cfg.autoSave      !== false;
-  if ($('cfgGhToken'))       $('cfgGhToken').value         = localStorage.getItem('dash_gh_token') || '';
 
-  // User count
+  const token = localStorage.getItem('dash_gh_token') || '';
+  if ($('cfgGhToken')) $('cfgGhToken').value = token;
+  updateCfgGhBadge(token);
+
+  // User count - check Firebase and local storage
   try {
-    const users = JSON.parse(localStorage.getItem('exani_users') || 'null');
-    if (users && typeof users === 'object') {
-      const count = Object.keys(users).length;
-      $('cfgUserCount').textContent = `${count} usuario(s) registrado(s)`;
-    } else {
-      $('cfgUserCount').textContent = 'Modo demo activo';
+    const fbUsers = (typeof _spUsers === 'object' && _spUsers) ? Object.keys(_spUsers).length : 0;
+    const gUsers = (typeof _spGoogleUsers === 'object' && _spGoogleUsers) ? Object.keys(_spGoogleUsers).length : 0;
+    const total = fbUsers + gUsers;
+    if ($('cfgUserCount')) {
+      if (total > 0) {
+        $('cfgUserCount').textContent = `${total} usuario(s) registrados en Firebase Realtime DB`;
+      } else {
+        const localUsers = JSON.parse(localStorage.getItem('exani_users') || 'null');
+        if (localUsers && typeof localUsers === 'object') {
+          $('cfgUserCount').textContent = `${Object.keys(localUsers).length} usuario(s) registrados localmente`;
+        } else {
+          $('cfgUserCount').textContent = 'Base de datos Firebase activa · Conectado';
+        }
+      }
     }
-  } catch { $('cfgUserCount').textContent = 'No disponible'; }
+  } catch (err) {
+    if ($('cfgUserCount')) $('cfgUserCount').textContent = 'Sistema activo';
+  }
 }
+
 function showUserList() {
   const el = $('cfgUserList');
+  if (!el) return;
   if (el.style.display === 'flex') { el.style.display = 'none'; return; }
   try {
-    const users = JSON.parse(localStorage.getItem('exani_users') || 'null');
-    const entries = users && typeof users === 'object' ? Object.keys(users) : [];
+    const merged = { ...(typeof _spGoogleUsers === 'object' ? _spGoogleUsers : {}), ...(typeof _spUsers === 'object' ? _spUsers : {}) };
+    const entries = Object.entries(merged);
 
     if (entries.length) {
-      el.innerHTML = entries.map((u, i) => {
-        const censored = u.slice(0,2) + '●'.repeat(Math.max(2, u.length - 2));
-        return `<div style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid #f1f5f9">
-          <span style="font-size:13px;font-family:'JetBrains Mono',monospace;color:var(--text);flex:1" id="uname_${i}" data-real="${u}" data-censored="${censored}" data-hidden="true">${censored}</span>
+      el.innerHTML = entries.slice(0, 25).map(([uid, u], i) => {
+        const name = u.username || u.name || uid;
+        const role = u.role || 'Estudiante';
+        const censored = name.length > 3 ? name.slice(0, 2) + '●'.repeat(Math.max(2, name.length - 2)) : name;
+        return `<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #f1f5f9">
+          <span style="font-size:13px;font-family:'JetBrains Mono',monospace;color:var(--text);flex:1" id="uname_${i}" data-real="${_escHTML(name)}" data-censored="${censored}" data-hidden="true">${censored}</span>
+          <span class="sp-role-pill sp-role-${role}" style="font-size:10px">${role}</span>
           <button onclick="toggleUsername(${i})" id="ueye_${i}" title="Mostrar/ocultar"
-            style="background:none;border:none;cursor:pointer;font-size:15px;padding:2px 6px;color:var(--muted);border-radius:6px;transition:color .15s"
+            style="background:none;border:none;cursor:pointer;font-size:14px;padding:2px 6px;color:var(--muted);border-radius:6px;transition:color .15s"
             onmouseover="this.style.color='#0d9488'" onmouseout="this.style.color='var(--muted)'">👁</button>
         </div>`;
       }).join('');
+      if (entries.length > 25) {
+        el.innerHTML += `<div style="font-size:12px;color:var(--muted);text-align:center;padding-top:6px">+ ${entries.length - 25} usuarios más. Usa el Super Panel para la lista completa.</div>`;
+      }
     } else {
-      el.innerHTML = `<div style="font-size:13px;color:var(--muted)">Sin usuarios registrados</div>`;
+      const localUsers = JSON.parse(localStorage.getItem('exani_users') || 'null');
+      const localEntries = localUsers && typeof localUsers === 'object' ? Object.keys(localUsers) : [];
+      if (localEntries.length) {
+        el.innerHTML = localEntries.map((u, i) => {
+          const censored = u.length > 3 ? u.slice(0,2) + '●'.repeat(Math.max(2, u.length - 2)) : u;
+          return `<div style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid #f1f5f9">
+            <span style="font-size:13px;font-family:'JetBrains Mono',monospace;color:var(--text);flex:1" id="uname_${i}" data-real="${_escHTML(u)}" data-censored="${censored}" data-hidden="true">${censored}</span>
+            <button onclick="toggleUsername(${i})" id="ueye_${i}" title="Mostrar/ocultar"
+              style="background:none;border:none;cursor:pointer;font-size:15px;padding:2px 6px;color:var(--muted);border-radius:6px;transition:color .15s"
+              onmouseover="this.style.color='#0d9488'" onmouseout="this.style.color='var(--muted)'">👁</button>
+          </div>`;
+        }).join('');
+      } else {
+        el.innerHTML = `<div style="font-size:13px;color:var(--muted);text-align:center;padding:8px">Sin usuarios cargados aún. Abre el <strong>Super Panel ⚡</strong> para sincronizar en tiempo real desde Firebase.</div>`;
+      }
     }
-  } catch {
-    el.innerHTML = `<div style="font-size:13px;color:var(--muted)">Modo demo — sin base de usuarios local</div>`;
+  } catch (err) {
+    el.innerHTML = `<div style="font-size:13px;color:var(--muted);text-align:center;padding:8px">Abre el <strong>Super Panel ⚡</strong> para ver y administrar usuarios con Firebase.</div>`;
   }
   el.style.display = 'flex';
   el.style.flexDirection = 'column';
@@ -11797,15 +11879,25 @@ function toggleUsername(i) {
   span.dataset.hidden = hidden ? 'false' : 'true';
   btn.textContent    = hidden ? '🙈' : '👁';
 }
+
 async function clearLoadedExam() {
-  if (!(await spConfirm('Se eliminará el examen de la memoria. El archivo ZIP no se borra.', {title:'¿Eliminar examen cargado?', icon:'📋', okLabel:'Sí, eliminar', danger:false}))) return;
+  if (typeof spConfirm === 'function') {
+    const ok = await spConfirm('Se eliminará el examen de la memoria RAM del navegador. El archivo ZIP no se borra.', {title:'¿Eliminar examen cargado?', icon:'📋', okLabel:'Sí, eliminar', danger:false});
+    if (!ok) return;
+  }
   window.S.questions = []; window.S.meta = null; window.S.rawZip = null; window.S.fileName = null;
-  alert('Examen eliminado de la memoria. Recarga el Dashboard.');
+  if (typeof showToast === 'function') showToast('📋 Examen eliminado de la memoria.');
+  renderAdminPanel();
 }
+
 async function resetConfig() {
-  if (!(await spConfirm('Se restablecerá toda la configuración a sus valores predeterminados.', {title:'¿Restaurar configuración?', icon:'⚙️', okLabel:'Sí, restaurar', danger:false}))) return;
+  if (typeof spConfirm === 'function') {
+    const ok = await spConfirm('Se restablecerá toda la configuración a sus valores predeterminados.', {title:'¿Restaurar configuración?', icon:'⚙️', okLabel:'Sí, restaurar', danger:false});
+    if (!ok) return;
+  }
   localStorage.removeItem(CFG_KEY);
   initConfigTab();
+  if (typeof showToast === 'function') showToast('⚙️ Configuración restablecida');
 }
 
 // ══════════════════════════════════════════════
@@ -12917,10 +13009,18 @@ function saveGhToken() {
   const token = ($('cfgGhToken')?.value || '').trim();
   if (token) {
     localStorage.setItem('dash_gh_token', token);
+    const spInp = document.getElementById('spGhTokenInput');
+    if (spInp) spInp.value = token;
     showToast('🔑 Token de GitHub guardado en este navegador.');
+    updateCfgGhBadge(token);
+    if (typeof spTestGhToken === 'function') spTestGhToken(true);
   } else {
     localStorage.removeItem('dash_gh_token');
+    const spInp = document.getElementById('spGhTokenInput');
+    if (spInp) spInp.value = '';
     showToast('ℹ️ Token de GitHub eliminado.');
+    updateCfgGhBadge('');
+    if (typeof _spResetGhDetails === 'function') _spResetGhDetails();
   }
 }
 
@@ -12956,7 +13056,10 @@ async function testGhToken() {
       throw new Error(err.message || `HTTP ${res.status}`);
     }
     const data = await res.json();
-    showToast(`✅ Conexión exitosa con ${data.full_name} (${data.permissions?.push ? 'Permiso de escritura OK' : 'Sin permiso de escritura'})`);
+    const canPush = !!data.permissions?.push;
+    showToast(`✅ Conexión exitosa con ${data.full_name} (${canPush ? 'Escritura / Push OK' : 'Solo lectura'})`);
+    updateCfgGhBadge(token);
+    if (typeof spTestGhToken === 'function') spTestGhToken(true);
   } catch(err) {
     console.error('testGhToken error:', err);
     showToast(`❌ Error de conexión: ${err.message}`);
@@ -15772,6 +15875,7 @@ window.toggleSuperPanel = function() {
     _spRenderPermsTable();
     _spSyncTogglesAll();
     _spRenderLog();
+    if (typeof spInitGhPane === 'function') spInitGhPane();
     // Verificar rol en Firebase de forma NO bloqueante (background)
     if (window._fbCurrentUser && window._fbDB) {
       const { db: _db, ref: _ref } = window._fbDB;
@@ -16302,6 +16406,210 @@ function _spRenderLog() {
 }
 window.spClearLog = function() { _spLog = []; _spRenderLog(); };
 
+// ── Super Panel: GitHub API Management ──
+window.spInitGhPane = function() {
+  const token = localStorage.getItem('dash_gh_token') || '';
+  const inp = document.getElementById('spGhTokenInput');
+  if (inp && !inp.value) inp.value = token;
+  const cfgInp = document.getElementById('cfgGhToken');
+  if (cfgInp && !cfgInp.value) cfgInp.value = token;
+
+  const badge = document.getElementById('spGhStatusBadge');
+  const sub = document.getElementById('spGhStatusSub');
+  const homeBadge = document.getElementById('spHomeGhBadge');
+
+  if (token) {
+    if (badge) {
+      badge.textContent = 'Token Configurado';
+      badge.className = 'sp-role-pill sp-role-Profesor';
+    }
+    if (sub) sub.textContent = 'Token guardado en este navegador';
+    if (homeBadge) homeBadge.textContent = 'Token activo · Listo para publicar';
+    if (!window._ghLastTest || Date.now() - window._ghLastTest > 120000) {
+      spTestGhToken(true);
+    }
+  } else {
+    if (badge) {
+      badge.textContent = 'Sin Token';
+      badge.className = 'sp-role-pill sp-role-Aspirante';
+    }
+    if (sub) sub.textContent = 'Introduce un token para habilitar commits directos';
+    if (homeBadge) homeBadge.textContent = 'Sin token · Haz clic para configurar';
+    _spResetGhDetails();
+  }
+  if (typeof updateCfgGhBadge === 'function') updateCfgGhBadge(token);
+};
+
+window.spTestGhToken = async function(silent = false) {
+  const inp = document.getElementById('spGhTokenInput');
+  const token = (inp?.value || localStorage.getItem('dash_gh_token') || '').trim();
+  if (!token) {
+    if (!silent) spShowFeedback('spGhFeedback', 'err', '⚠️ Introduce un Token primero');
+    return;
+  }
+  if (!silent) spShowFeedback('spGhFeedback', 'info', '⏳ Verificando permisos con GitHub API...');
+
+  try {
+    const res = await fetch('https://api.github.com/repos/darklight-dk/dash', {
+      headers: {
+        'Authorization': `token ${token}`,
+        'Accept': 'application/vnd.github.v3+json'
+      }
+    });
+
+    const rateLimit = res.headers.get('x-ratelimit-remaining');
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `HTTP ${res.status}`);
+    }
+
+    const repoData = await res.json();
+    const canPush = !!repoData.permissions?.push;
+
+    let username = '—';
+    try {
+      const uRes = await fetch('https://api.github.com/user', {
+        headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' }
+      });
+      if (uRes.ok) {
+        const uData = await uRes.json();
+        username = uData.login || '—';
+      }
+    } catch {}
+
+    let lastCommit = '—';
+    try {
+      const cRes = await fetch('https://api.github.com/repos/darklight-dk/dash/commits/main', {
+        headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' }
+      });
+      if (cRes.ok) {
+        const cData = await cRes.json();
+        lastCommit = cData.sha ? cData.sha.substring(0, 7) + ` (${(cData.commit?.message || '').slice(0, 22)}…)` : '—';
+      }
+    } catch {}
+
+    window._ghLastTest = Date.now();
+
+    const userVal = document.getElementById('spGhUserVal');
+    if (userVal) userVal.textContent = `@${username}`;
+
+    const pushVal = document.getElementById('spGhPushVal');
+    if (pushVal) {
+      pushVal.textContent = canPush ? '✅ Autorizado (Escritura OK)' : '⚠️ Solo Lectura (Sin Push)';
+      pushVal.style.color = canPush ? '#34d399' : '#f87171';
+    }
+
+    const rateVal = document.getElementById('spGhRateVal');
+    if (rateVal) rateVal.textContent = `${rateLimit ?? '—'} peticiones restantes`;
+
+    const commitVal = document.getElementById('spGhCommitVal');
+    if (commitVal) commitVal.textContent = lastCommit;
+
+    const badge = document.getElementById('spGhStatusBadge');
+    if (badge) {
+      badge.textContent = canPush ? 'Conexión OK (Push)' : 'Solo Lectura';
+      badge.className = canPush ? 'sp-role-pill sp-role-Profesor' : 'sp-role-pill sp-role-Administrador';
+    }
+
+    const sub = document.getElementById('spGhStatusSub');
+    if (sub) sub.textContent = `Conectado como @${username} a darklight-dk/dash`;
+
+    const homeBadge = document.getElementById('spHomeGhBadge');
+    if (homeBadge) homeBadge.textContent = `@${username} · Push OK`;
+
+    if (!silent) spShowFeedback('spGhFeedback', 'ok', `✅ Conexión exitosa como @${username} (Push: ${canPush ? 'SÍ' : 'NO'})`);
+    if (typeof showToast === 'function' && !silent) showToast(`✅ GitHub API: Conectado como @${username}`);
+  } catch(err) {
+    console.error('spTestGhToken error:', err);
+    const badge = document.getElementById('spGhStatusBadge');
+    if (badge) {
+      badge.textContent = 'Error Conexión';
+      badge.className = 'sp-role-pill sp-role-danger';
+      badge.style.background = 'rgba(239,68,68,.15)';
+      badge.style.color = '#f87171';
+    }
+    const sub = document.getElementById('spGhStatusSub');
+    if (sub) sub.textContent = `Error: ${err.message}`;
+    if (!silent) spShowFeedback('spGhFeedback', 'err', `❌ Error: ${err.message}`);
+    if (typeof showToast === 'function' && !silent) showToast(`❌ Error GitHub: ${err.message}`);
+  }
+};
+
+window.spSaveGhToken = function() {
+  const inp = document.getElementById('spGhTokenInput');
+  const token = (inp?.value || '').trim();
+  if (token) {
+    localStorage.setItem('dash_gh_token', token);
+    const cfgInp = document.getElementById('cfgGhToken');
+    if (cfgInp) cfgInp.value = token;
+    spShowFeedback('spGhFeedback', 'ok', '🔑 Token guardado y sincronizado');
+    if (typeof showToast === 'function') showToast('🔑 Token de GitHub guardado.');
+    spTestGhToken(false);
+  } else {
+    spClearGhToken();
+  }
+  if (typeof updateCfgGhBadge === 'function') updateCfgGhBadge(token);
+};
+
+window.spClearGhToken = async function() {
+  if (typeof spConfirm === 'function') {
+    const ok = await spConfirm('Se eliminará el token de GitHub guardado en este navegador.', {title: '¿Eliminar Token?', icon: '🐙', okLabel: 'Sí, eliminar'});
+    if (!ok) return;
+  }
+  localStorage.removeItem('dash_gh_token');
+  const inp = document.getElementById('spGhTokenInput');
+  if (inp) inp.value = '';
+  const cfgInp = document.getElementById('cfgGhToken');
+  if (cfgInp) cfgInp.value = '';
+  _spResetGhDetails();
+  spShowFeedback('spGhFeedback', 'ok', '🗑️ Token eliminado');
+  if (typeof showToast === 'function') showToast('ℹ️ Token de GitHub eliminado.');
+  if (typeof updateCfgGhBadge === 'function') updateCfgGhBadge('');
+};
+
+window.spToggleGhTokenEye = function() {
+  const inp = document.getElementById('spGhTokenInput');
+  const btn = document.getElementById('spBtnGhEye');
+  if (!inp) return;
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    if (btn) btn.textContent = '🙈';
+  } else {
+    inp.type = 'password';
+    if (btn) btn.textContent = '👁';
+  }
+};
+
+window.spOnGhTokenChange = function() {
+  const inp = document.getElementById('spGhTokenInput');
+  const cfgInp = document.getElementById('cfgGhToken');
+  if (inp && cfgInp) cfgInp.value = inp.value;
+};
+
+function _spResetGhDetails() {
+  const userVal = document.getElementById('spGhUserVal');
+  if (userVal) userVal.textContent = '—';
+  const pushVal = document.getElementById('spGhPushVal');
+  if (pushVal) { pushVal.textContent = '—'; pushVal.style.color = ''; }
+  const rateVal = document.getElementById('spGhRateVal');
+  if (rateVal) rateVal.textContent = '—';
+  const commitVal = document.getElementById('spGhCommitVal');
+  if (commitVal) commitVal.textContent = '—';
+  const badge = document.getElementById('spGhStatusBadge');
+  if (badge) {
+    badge.textContent = 'Sin Token';
+    badge.className = 'sp-role-pill sp-role-Aspirante';
+    badge.style.background = '';
+    badge.style.color = '';
+  }
+  const sub = document.getElementById('spGhStatusSub');
+  if (sub) sub.textContent = 'Introduce un token para habilitar commits directos';
+  const homeBadge = document.getElementById('spHomeGhBadge');
+  if (homeBadge) homeBadge.textContent = 'Sin token · Haz clic para configurar';
+}
+
+
 // ── Feedback helper ──
 window.spShowFeedback = function(id, type, msg) {
   const el = document.getElementById(id);
@@ -16553,6 +16861,9 @@ window._enterDash = function(user, role, picture, email) {
     <button class="sp-tab" data-pane="spLog" onclick="spSwitchTab(this)">
       <span class="sp-tab-icon">📋</span>Log
     </button>
+    <button class="sp-tab" data-pane="spGithub" onclick="spSwitchTab(this)">
+      <span class="sp-tab-icon">🐙</span>GitHub API
+    </button>
   </div>
 
   <!-- Body -->
@@ -16605,6 +16916,11 @@ window._enterDash = function(user, role, picture, email) {
         <button class="sp-btn sp-btn-ghost" onclick="openAdmin();toggleSuperPanel()">
           <span class="sp-btn-icon">📋</span>
           <span class="sp-btn-text">Panel Admin clásico<small>Editor de exámenes y estadísticas</small></span>
+          <span class="sp-btn-arrow">›</span>
+        </button>
+        <button class="sp-btn sp-btn-cyan" onclick="spSwitchTabById('spGithub')">
+          <span class="sp-btn-icon">🐙</span>
+          <span class="sp-btn-text">GitHub API & Repositorio<small id="spHomeGhBadge">Configurar Token PAT para publicación directa</small></span>
           <span class="sp-btn-arrow">›</span>
         </button>
       </div>
@@ -17025,6 +17341,88 @@ window._enterDash = function(user, role, picture, email) {
       </div>
       <div id="spLogFeed">
         <div class="sp-log-item">Iniciando registro…</div>
+      </div>
+    </div>
+
+    <!-- ── PANE: GITHUB API ── -->
+    <div class="sp-pane" id="spGithub">
+      <div class="sp-section">
+        <div class="sp-section-title">Repositorio y Despliegue</div>
+        <div class="sp-row">
+          <div class="sp-row-info">
+            <div class="sp-row-label">Repositorio GitHub</div>
+            <div class="sp-row-sub"><code>darklight-dk/dash</code> (rama: <code>main</code>)</div>
+          </div>
+          <span class="sp-role-pill sp-role-Profesor" id="spGhRepoBadge">Público</span>
+        </div>
+        <div class="sp-row">
+          <div class="sp-row-info">
+            <div class="sp-row-label">Estado de la conexión</div>
+            <div class="sp-row-sub" id="spGhStatusSub">Verificando estado...</div>
+          </div>
+          <span class="sp-role-pill" id="spGhStatusBadge" style="background:rgba(255,255,255,.06);color:rgba(255,255,255,.5)">Sin verificar</span>
+        </div>
+      </div>
+
+      <div class="sp-divider"></div>
+
+      <div class="sp-section">
+        <div class="sp-section-title">Token de Acceso Personal (PAT)</div>
+        <label class="sp-label" style="font-size:11px;color:rgba(255,255,255,.5);margin-bottom:6px;display:block">
+          Token de GitHub (permiso <code>repo</code>)
+        </label>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+          <input type="password" id="spGhTokenInput" class="sp-search" style="margin-bottom:0;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.5px" placeholder="github_pat_... o ghp_..." oninput="spOnGhTokenChange()"/>
+          <button class="sp-role-btn" id="spBtnGhEye" onclick="spToggleGhTokenEye()" title="Mostrar/Ocultar" style="padding:9px 12px;font-size:14px">👁</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+          <button class="sp-btn sp-btn-teal" onclick="spSaveGhToken()" style="justify-content:center;margin-bottom:0">
+            <span class="sp-btn-icon">💾</span>
+            <span class="sp-btn-text" style="flex:none">Guardar Token</span>
+          </button>
+          <button class="sp-btn sp-btn-cyan" onclick="spTestGhToken()" style="justify-content:center;margin-bottom:0">
+            <span class="sp-btn-icon">🧪</span>
+            <span class="sp-btn-text" style="flex:none">Probar Conexión</span>
+          </button>
+        </div>
+        <button class="sp-btn sp-btn-red" onclick="spClearGhToken()" style="justify-content:center;margin-bottom:10px">
+          <span class="sp-btn-icon">🗑️</span>
+          <span class="sp-btn-text" style="flex:none">Eliminar Token de este navegador</span>
+        </button>
+        <div class="sp-feedback" id="spGhFeedback"></div>
+      </div>
+
+      <div class="sp-divider"></div>
+
+      <div class="sp-section">
+        <div class="sp-section-title">Información de la Cuenta y Permisos</div>
+        <div id="spGhAccountDetails" style="background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:12px;color:rgba(255,255,255,.7)">
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:rgba(255,255,255,.35)">Usuario autenticado:</span>
+            <span id="spGhUserVal" style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#0d9488">—</span>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:rgba(255,255,255,.35)">Permiso de escritura (Push):</span>
+            <span id="spGhPushVal" style="font-weight:700">—</span>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:rgba(255,255,255,.35)">Límite de API restante:</span>
+            <span id="spGhRateVal" style="font-family:'JetBrains Mono',monospace">—</span>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:rgba(255,255,255,.35)">Último commit en main:</span>
+            <span id="spGhCommitVal" style="font-family:'JetBrains Mono',monospace;font-size:11px">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sp-divider"></div>
+
+      <div class="sp-section">
+        <div class="sp-section-title">¿Cómo funciona la publicación?</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.45);line-height:1.6">
+          Cuando este token está guardado, cualquier administrador que pulse <strong style="color:#0d9488">🚀 Publicar en GitHub</strong> en el Creador de Exámenes generará automáticamente el archivo ZIP comprimido y actualizará <code>catalog.json</code> en el repositorio, creando un commit directo sin necesidad de comandos git ni descargas manuales.
+        </div>
       </div>
     </div>
 
