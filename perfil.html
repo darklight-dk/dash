@@ -421,10 +421,9 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
       <div class="hero-header-left">
         <div class="hero-name" id="heroName">Cargando…</div>
         <div id="heroHandle" style="font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:6px;display:none"></div>
-        <div class="hero-community-stats">
-          <button type="button" class="hero-stat-chip" onclick="openPerfilFollowModal('followers')" title="Ver quién te sigue">👥 <b id="pFollowersCount">0</b> Seguidores</button>
-          <span class="hero-stat-sep">•</span>
-          <button type="button" class="hero-stat-chip" onclick="openPerfilFollowModal('following')" title="Ver a quién sigues">🤝 <b id="pFollowingCount">0</b> Siguiendo</button>
+        <div class="hero-community-stats" style="gap:10px">
+          <button type="button" class="hero-stat-chip" style="padding:2px 0;font-size:12px" onclick="openPerfilFollowModal('followers')" title="Ver quién te sigue"><b id="pFollowersCount">0</b> Seguidores</button>
+          <button type="button" class="hero-stat-chip" style="padding:2px 0;font-size:12px" onclick="openPerfilFollowModal('following')" title="Ver a quién sigues"><b id="pFollowingCount">0</b> Siguiendo</button>
         </div>
         <div class="hero-meta-row">
           <span class="hero-role" id="heroRole">—</span>

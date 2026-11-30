@@ -230,28 +230,28 @@ button,input{font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer}
   display:flex;justify-content:flex-start;margin-bottom:12px;
 }
 .pview-follow-btn{
-  background:#0d9488;color:#ffffff;border:none;border-radius:20px;
-  padding:6px 20px;font-size:12.5px;font-weight:700;cursor:pointer;
-  display:inline-flex;align-items:center;gap:6px;transition:all .18s;
-  box-shadow:0 2px 8px rgba(13,148,136,.25);font-family:inherit;
+  background:#0d9488;color:#ffffff;border:none;border-radius:16px;
+  padding:4px 12px;font-size:11.5px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:4px;transition:all .18s;
+  box-shadow:0 2px 6px rgba(13,148,136,.2);font-family:inherit;white-space:nowrap;
 }
 .pview-follow-btn:hover{background:#0f766e;transform:translateY(-1px)}
 .pview-follow-btn.following{background:#334155;color:#f8fafc;box-shadow:none}
 .pview-follow-btn.following:hover{background:#b91c1c;color:#fff}
 .pview-stats-row{
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  padding:6px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;
-  margin-bottom:14px;
+  display:flex;align-items:center;justify-content:flex-start;gap:10px;
+  padding:0;background:transparent;border:none;
+  margin-top:6px;margin-bottom:2px;
 }
 .pview-stat-chip{
-  display:inline-flex;align-items:center;gap:6px;font-size:12px;
-  background:transparent;border:none;padding:5px 10px;border-radius:8px;
-  cursor:pointer;font-family:inherit;transition:background .15s,color .15s;
+  display:inline-flex;align-items:baseline;gap:3px;font-size:11.5px;
+  background:transparent;border:none;padding:2px 0;
+  cursor:pointer;font-family:inherit;transition:opacity .15s;
 }
-.pview-stat-chip:hover{background:#e2e8f0}
+.pview-stat-chip:hover{opacity:.75}
 .pview-stat-chip:hover .pview-stat-num{color:#0d9488}
-.pview-stat-num{font-weight:800;color:var(--text);font-size:13px}
-.pview-stat-lbl{color:var(--muted);font-weight:600}
+.pview-stat-num{font-weight:800;color:var(--text);font-size:12px}
+.pview-stat-lbl{color:var(--muted);font-weight:500;font-size:11.5px}
 .pview-stat-divider{width:1px;height:16px;background:#cbd5e1}
 
 /* Follow List Modal (Solid DASH Palette) */
@@ -15672,15 +15672,11 @@ window.openProfileView = async function(username, role, picture, targetUid, acco
 
   const fullProfileUrl = `perfil.html?u=${encodeURIComponent(username)}${effectiveUid ? `&uid=${encodeURIComponent(effectiveUid)}` : ''}`;
   if (actionRow) {
-    let btnsHTML = '';
     if (isSelf) {
-      btnsHTML += `<button type="button" class="pview-follow-btn" style="background:#0d9488;border-color:#0d9488;color:#fff;cursor:pointer" onclick="document.getElementById('pviewOverlay').classList.remove('show'); window.location.href='perfil.html';">✏️ Editar perfil y banner</button>`;
-      btnsHTML += `<button type="button" class="pview-full-btn" onclick="document.getElementById('pviewOverlay').classList.remove('show'); window.location.href='perfil.html';">👤 Ver perfil completo</button>`;
+      actionRow.innerHTML = `<button type="button" class="pview-follow-btn" style="background:#0d9488;color:#fff;cursor:pointer" onclick="document.getElementById('pviewOverlay').classList.remove('show'); window.location.href='perfil.html';">✏️ Editar</button>`;
     } else {
-      btnsHTML += `<button class="pview-follow-btn" id="pviewFollowBtn" onclick="toggleFollowTargetUser()" title="Seguir a este compañero">+ Seguir</button>`;
-      btnsHTML += `<button type="button" class="pview-full-btn" onclick="document.getElementById('pviewOverlay').classList.remove('show'); window.location.href='${fullProfileUrl}';">👤 Ver perfil completo</button>`;
+      actionRow.innerHTML = `<button class="pview-follow-btn" id="pviewFollowBtn" onclick="toggleFollowTargetUser()" title="Seguir a este compañero">+ Seguir</button>`;
     }
-    actionRow.innerHTML = btnsHTML;
   }
 
   const candidateKeys = Array.from(new Set([
@@ -17238,31 +17234,28 @@ window._enterDash = function(user, role, picture, email) {
       <button class="pview-close" onclick="document.getElementById('pviewOverlay').classList.remove('show')">✕</button>
     </div>
     <div class="pview-modal-body">
-      <!-- Fila superior: Izquierda (Nombre) | Derecha (Avatar montado sobre banner) -->
+      <!-- Fila superior: Izquierda (Nombre + Botón a la derecha del nombre, @handle, Seguidores/Siguiendo) | Derecha (Avatar) -->
       <div class="pview-header-row">
         <div class="pview-header-left">
-          <div class="pview-uname" id="pviewName">—</div>
-          <div id="pviewHandle" style="font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:2px;display:none"></div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%">
+            <div class="pview-uname" id="pviewName" style="margin-bottom:0">—</div>
+            <div class="pview-action-row" id="pviewActionRow" style="margin-bottom:0">
+              <button class="pview-follow-btn" id="pviewFollowBtn" onclick="toggleFollowTargetUser()">+ Seguir</button>
+            </div>
+          </div>
+          <div id="pviewHandle" style="font-size:11.5px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:2px;display:none"></div>
+          <div class="pview-stats-row">
+            <button type="button" class="pview-stat-chip" onclick="openFollowListModal('followers')" title="Ver quién sigue a este usuario">
+              <span class="pview-stat-num" id="pviewFollowersCount">0</span> <span class="pview-stat-lbl">Seguidores</span>
+            </button>
+            <button type="button" class="pview-stat-chip" onclick="openFollowListModal('following')" title="Ver a quién sigue este usuario">
+              <span class="pview-stat-num" id="pviewFollowingCount">0</span> <span class="pview-stat-lbl">Siguiendo</span>
+            </button>
+          </div>
         </div>
         <div class="pview-header-right">
           <div class="pview-avatar-wrap" id="pviewAvatar">?</div>
         </div>
-      </div>
-
-      <!-- Contadores de Seguidores y Siguiendo (clicables) -->
-      <div class="pview-stats-row">
-        <button type="button" class="pview-stat-chip" onclick="openFollowListModal('followers')" title="Ver quién sigue a este usuario">
-          👥 <span class="pview-stat-num" id="pviewFollowersCount">0</span> <span class="pview-stat-lbl">Seguidores</span>
-        </button>
-        <span class="pview-stat-divider"></span>
-        <button type="button" class="pview-stat-chip" onclick="openFollowListModal('following')" title="Ver a quién sigue este usuario">
-          🤝 <span class="pview-stat-num" id="pviewFollowingCount">0</span> <span class="pview-stat-lbl">Siguiendo</span>
-        </button>
-      </div>
-
-      <!-- Botón de seguir / dejar de seguir -->
-      <div class="pview-action-row" id="pviewActionRow">
-        <button class="pview-follow-btn" id="pviewFollowBtn" onclick="toggleFollowTargetUser()">+ Seguir</button>
       </div>
 
       <!-- Roles e insignias sólidas estilo Discord -->
