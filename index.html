@@ -4733,22 +4733,268 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
 }
 
 
+/* ── MOBILE 3-CARD 3D COVERFLOW CAROUSEL (Xbox 360 modernizado) ── */
+.mcf-wrap{
+  position:relative;
+  width:100%;
+  padding:8px 0 4px;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.mcf-stage{
+  position:relative;
+  width:100%;
+  height:224px;
+  perspective:950px;
+  perspective-origin:50% 48%;
+  touch-action:pan-y;
+  overflow:visible;
+}
+.mcf-card{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:214px;
+  height:202px;
+  background:#ffffff;
+  border:1.5px solid var(--b2);
+  border-radius:18px;
+  padding:13px 13px 11px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  transform-style:preserve-3d;
+  backface-visibility:hidden;
+  will-change:transform,opacity;
+  transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .3s ease,filter .3s ease,box-shadow .3s ease,border-color .3s ease;
+  overflow:hidden;
+  cursor:pointer;
+}
+.mcf-card::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:3.5px;
+  background:linear-gradient(90deg,var(--teal),#0891b2);
+}
+.mcf-card[data-cat="admiwapos"]::before{
+  background:linear-gradient(90deg,#ec4899,#22c55e,#facc15);
+}
+.mcf-card.mcf-center{
+  z-index:10;
+  transform:translate(-50%,-50%) translateX(0) translateZ(0) scale(1) rotateY(0deg);
+  opacity:1;
+  filter:none;
+  border-color:rgba(13,148,136,.45);
+  box-shadow:0 14px 30px -6px rgba(13,148,136,.22),0 6px 14px rgba(15,23,42,.08);
+}
+.mcf-card[data-cat="admiwapos"].mcf-center{
+  border-color:rgba(236,72,153,.42);
+  box-shadow:0 14px 30px -6px rgba(236,72,153,.18),0 6px 14px rgba(15,23,42,.08);
+}
+.mcf-card.mcf-left{
+  z-index:5;
+  transform:translate(-50%,-50%) translateX(-56%) translateZ(-80px) scale(.84) rotateY(16deg);
+  opacity:.8;
+  filter:brightness(.95);
+  box-shadow:0 8px 20px rgba(15,23,42,.09);
+}
+.mcf-card.mcf-right{
+  z-index:5;
+  transform:translate(-50%,-50%) translateX(56%) translateZ(-80px) scale(.84) rotateY(-16deg);
+  opacity:.8;
+  filter:brightness(.95);
+  box-shadow:0 8px 20px rgba(15,23,42,.09);
+}
+.mcf-card.mcf-hidden-left{
+  z-index:1;
+  pointer-events:none;
+  opacity:0;
+  transform:translate(-50%,-50%) translateX(-92%) translateZ(-150px) scale(.7) rotateY(24deg);
+}
+.mcf-card.mcf-hidden-right{
+  z-index:1;
+  pointer-events:none;
+  opacity:0;
+  transform:translate(-50%,-50%) translateX(92%) translateZ(-150px) scale(.7) rotateY(-24deg);
+}
+.mcf-card:not(.mcf-center) .mcf-action-btn,
+.mcf-card:not(.mcf-center) .ee-row-admin-btns{
+  pointer-events:none;
+  opacity:.65;
+}
+.mcf-card-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:2px;
+}
+.mcf-num-badge{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10.5px;
+  font-weight:800;
+  color:var(--teal);
+  background:rgba(13,148,136,.1);
+  border:1px solid rgba(13,148,136,.22);
+  padding:2px 8px;
+  border-radius:99px;
+  letter-spacing:.2px;
+}
+.mcf-card[data-cat="admiwapos"] .mcf-num-badge{
+  color:#db2777;
+  background:rgba(236,72,153,.1);
+  border-color:rgba(236,72,153,.24);
+}
+.mcf-title{
+  font-size:13px;
+  font-weight:800;
+  color:var(--text);
+  line-height:1.28;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  margin:4px 0 2px;
+}
+.mcf-meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  align-items:center;
+}
+.mcf-meta .ee-meta-chip{
+  font-size:9.5px;
+  padding:2px 6px;
+}
+.mcf-action-btn{
+  width:100%;
+  padding:7px 10px;
+  border-radius:10px;
+  border:none;
+  background:linear-gradient(135deg,var(--teal),#0f766e);
+  color:#fff;
+  font-family:inherit;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  box-shadow:0 3px 10px rgba(13,148,136,.24);
+  transition:transform .15s ease,opacity .15s ease;
+}
+.mcf-action-btn:active{transform:scale(.96)}
+.mcf-action-btn.offline{
+  background:#f1f5f9;
+  color:#475569;
+  box-shadow:none;
+  border:1px solid var(--b2);
+}
+.mcf-controls{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  margin-top:8px;
+  padding:0 6px;
+}
+.mcf-nav-btn{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  border:1.5px solid var(--b2);
+  background:#ffffff;
+  color:var(--text);
+  font-size:19px;
+  font-weight:800;
+  line-height:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  box-shadow:0 3px 10px rgba(15,23,42,.08);
+  transition:transform .14s ease,border-color .15s ease,background .15s ease,color .15s ease;
+  flex-shrink:0;
+}
+.mcf-nav-btn:active{
+  transform:scale(.9);
+  background:var(--teal);
+  border-color:var(--teal);
+  color:#fff;
+}
+.mcf-counter-pill{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:#f8fafc;
+  border:1px solid var(--b2);
+  border-radius:99px;
+  padding:5px 12px;
+}
+.mcf-counter-text{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11.5px;
+  font-weight:800;
+  color:var(--text);
+  min-width:34px;
+  text-align:center;
+}
+.mcf-dots{
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+.mcf-dot{
+  width:6px;
+  height:6px;
+  border-radius:99px;
+  background:#cbd5e1;
+  transition:width .22s ease,background .22s ease;
+  cursor:pointer;
+}
+.mcf-dot.active{
+  width:16px;
+  background:var(--teal);
+}
+.mcf-pdf-compact{
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px dashed var(--b2);
+}
+
 /* ── MOBILE SPACING & LAYOUT POLISH (index.html) ── */
 @media(max-width:640px){
-  .dash-body{padding:16px 12px 92px!important;gap:16px!important}
-  .portal-hub-grid{grid-template-columns:1fr!important;gap:14px!important}
-  .portal-hub-title{font-size:18px!important}
+  .dash-body{padding:12px 10px 84px!important;gap:12px!important}
+  .portal-hub-intro{margin-bottom:12px!important}
+  .portal-hub-grid{grid-template-columns:1fr!important;gap:12px!important}
+  .portal-hub-title{font-size:17px!important}
+  .portal-hub-sub{font-size:12px!important}
   .hub-card{border-radius:16px!important}
-  .hub-card-banner{padding:16px 16px 14px!important;gap:10px!important}
-  .portal-header{margin-bottom:14px!important;gap:10px!important}
-  .portal-nav-bar{padding:4px!important;gap:4px!important;border-radius:20px!important}
-  .portal-nav-btn{padding:6px 12px!important;font-size:12px!important;gap:6px!important}
+  .hub-card-banner{padding:14px 14px 12px!important;gap:10px!important}
+  .hub-card-content{padding:14px!important}
+  .hub-card-title{font-size:17px!important;margin-top:6px!important}
+  .hub-card-desc{font-size:12px!important;line-height:1.45!important;margin-top:5px!important}
+  .hub-card-meta{gap:5px!important;margin:10px 0 12px!important}
+  .portal-header{margin-bottom:10px!important;gap:8px!important}
+  .portal-nav-bar{padding:4px!important;gap:4px!important;border-radius:18px!important;overflow-x:auto;max-width:100%}
+  .portal-nav-btn{padding:6px 11px!important;font-size:11.5px!important;gap:5px!important;white-space:nowrap}
   .portal-card{border-radius:16px!important}
-  .portal-card-header{padding:14px 16px!important;gap:10px!important}
-  .portal-card-body{padding:12px 14px!important}
-  .portal-pdf-grid{grid-template-columns:1fr!important;gap:10px!important}
-  .portal-toolbar{flex-direction:column!important;align-items:stretch!important;gap:8px!important}
-  .portal-search-wrap{width:100%!important;max-width:100%!important}
+  .portal-card-header{padding:12px 14px!important;gap:8px!important;flex-wrap:wrap}
+  .portal-card-title{font-size:16px!important}
+  .portal-card-desc{font-size:11.5px!important;line-height:1.35!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .portal-float-btn .pf-text{display:none}
+  .portal-float-btn{padding:6px 9px!important;border-radius:10px!important}
+  .admi-menu-bar,.free-menu-bar{padding:8px 12px!important;gap:6px!important;flex-wrap:nowrap!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .admi-menu-bar::-webkit-scrollbar,.free-menu-bar::-webkit-scrollbar{display:none}
+  .admi-menu-pill,.free-menu-pill{padding:5px 10px!important;font-size:11px!important;white-space:nowrap!important;flex-shrink:0}
+  .portal-toolbar{padding:8px 12px!important;flex-direction:row!important;align-items:center!important;gap:8px!important}
+  .portal-search-wrap{width:100%!important;max-width:100%!important;flex:1}
+  .ee-view-toggle{display:none!important}
+  .portal-card-body{padding:10px 12px!important}
+  .portal-card-body.mcf-active{max-height:none!important;overflow:visible!important;padding:6px 4px 12px!important}
+  .portal-pdf-grid{grid-template-columns:1fr!important;gap:8px!important}
   .pview-modal{width:calc(100vw - 20px)!important;max-height:88vh!important;border-radius:18px!important}
   .pview-banner{height:96px!important}
   .pview-modal-body{padding:10px 16px 18px!important}
@@ -4761,6 +5007,8 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
 @media(max-width:420px){
   .topbar{padding:8px!important;gap:4px!important}
   .logo-sm{font-size:14px!important}
+  .mcf-stage{height:212px}
+  .mcf-card{width:196px;height:192px;padding:11px 11px 10px}
 }
 </style>
 
@@ -10206,19 +10454,209 @@ function eeSetCat(c, el) { setFreeCat(c, el); }
 function eeSetView(v) { setAdmiView(v); setFreeView(v); }
 function eeFilter() { eeFilterFree(); eeFilterAdmi(); }
 
+const _mcfState = { admi: 0, free: 0 };
+const _mcfMeta  = { admi: 0, free: 0 };
+let _mcfLastMobile = (typeof window !== 'undefined') ? window.innerWidth <= 640 : false;
+
+function _mcfIsMobile() {
+  return typeof window !== 'undefined' && window.innerWidth <= 640;
+}
+
+function _mcfPosClass(i, cur, len) {
+  if (len <= 1) return 'mcf-center';
+  if (len === 2) return i === cur ? 'mcf-center' : 'mcf-right';
+  const prev = (cur - 1 + len) % len;
+  const next = (cur + 1) % len;
+  if (i === cur)  return 'mcf-center';
+  if (i === prev) return 'mcf-left';
+  if (i === next) return 'mcf-right';
+  let d = (i - cur + len) % len;
+  if (d > len / 2) d -= len;
+  return d < 0 ? 'mcf-hidden-left' : 'mcf-hidden-right';
+}
+
+function mcfCardHTML(ex, idx, posIdx, total, isAdmin, key, posCls) {
+  const isOnline = ex.questions && Array.isArray(ex.questions) && ex.questions.length > 0;
+  const isPlayable = isOnline || !!(ex.path || ex.archivo || ex.file);
+  const horas = ex.horas || minutosToHoras(ex.tiempo_minutos || 0);
+  const pregs = ex.preguntas ?? ex.total_preguntas ?? '?';
+  const diffBadge = (typeof getPersonalDiffBadge === 'function') ? getPersonalDiffBadge(ex.titulo) : '';
+
+  const t = ((ex.titulo||'')+(ex.materia||'')+(ex.tags||[]).join('')+(ex.path||'')).toLowerCase();
+  const cat = (t.includes('admiwapos') || t.includes('admi wapos')) ? 'admiwapos'
+    : t.includes('premedicina')||t.includes('biolog')||t.includes('fisiolog') ? 'premedicina'
+    : t.includes('comprens')||t.includes('lectura') ? 'comprension'
+    : t.includes('redac') ? 'redaccion'
+    : t.includes('matem')||t.includes('calc')||t.includes('algebra') ? 'matematicas'
+    : 'otros';
+
+  const iconBlock = cat === 'admiwapos'
+    ? `<div class="ee-row-icon-admi" title="Simulador Oficial AdmiWapos">
+        <img src="${AW_LOGO_SRC}" class="ee-row-aw-logo" alt="AW!"/>
+       </div>`
+    : `<div class="ee-row-icon">${ex.icono || '📄'}</div>`;
+
+  const actionBtn = isAdmin
+    ? `<div class="ee-row-admin-btns" style="width:100%;justify-content:space-between">
+        <button class="ee-row-admin-btn edit" onclick="event.stopPropagation();editCatalogExam(${idx})">✏️ Editar</button>
+        <button class="ee-row-admin-btn del" onclick="event.stopPropagation();deleteCatalogExam(${idx})">🗑</button>
+       </div>`
+    : `<button class="mcf-action-btn${isPlayable?'':' offline'}" onclick="event.stopPropagation();loadCatalogExam(${idx})">${isPlayable ? '▶ Iniciar' : '📦 Importar'}</button>`;
+
+  return `<div class="mcf-card ${posCls}" data-cat="${cat}" data-mcf-pos="${posIdx}" onclick="mcfCardClick(this,'${key}',${idx})">
+    <div class="mcf-card-top">
+      ${iconBlock}
+      <span class="mcf-num-badge">#${posIdx + 1}</span>
+    </div>
+    <div class="mcf-title">${ex.titulo}</div>
+    <div class="mcf-meta">
+      <span class="ee-meta-chip accent">${pregs} pregs</span>
+      <span class="ee-meta-chip">${horas}h</span>
+      ${diffBadge}
+    </div>
+    ${actionBtn}
+  </div>`;
+}
+
+function mcfRenderCarousel(container, items, key, isAdmin, extraHTML = '') {
+  const len = items.length;
+  _mcfMeta[key] = len;
+  if (_mcfState[key] >= len || _mcfState[key] < 0) _mcfState[key] = 0;
+  const cur = _mcfState[key];
+
+  container.classList.remove('grid-view');
+  container.classList.add('mcf-active');
+
+  const cardsHTML = items.map(({ ex, idx }, i) =>
+    mcfCardHTML(ex, idx, i, len, isAdmin, key, _mcfPosClass(i, cur, len))
+  ).join('');
+
+  const maxDots = Math.min(len, 7);
+  const dotsHTML = len > 1
+    ? `<div class="mcf-dots" id="mcfDots_${key}">${
+        Array.from({ length: maxDots }, (_, d) => {
+          const activeDot = len <= 7 ? d === cur : d === Math.round((cur / (len - 1)) * (maxDots - 1));
+          return `<span class="mcf-dot${activeDot ? ' active' : ''}" onclick="mcfGoTo('${key}',${len <= 7 ? d : Math.round((d / (maxDots - 1)) * (len - 1))})"></span>`;
+        }).join('')
+      }</div>`
+    : '';
+
+  const controlsHTML = len > 1 ? `
+    <div class="mcf-controls">
+      <button class="mcf-nav-btn" type="button" onclick="mcfMove('${key}',-1)" aria-label="Anterior">‹</button>
+      <div class="mcf-counter-pill">
+        <span class="mcf-counter-text" id="mcfCounter_${key}">${cur + 1} / ${len}</span>
+        ${dotsHTML}
+      </div>
+      <button class="mcf-nav-btn" type="button" onclick="mcfMove('${key}',1)" aria-label="Siguiente">›</button>
+    </div>` : '';
+
+  container.innerHTML = `
+    <div class="mcf-wrap">
+      <div class="mcf-stage" id="mcfStage_${key}">${cardsHTML}</div>
+      ${controlsHTML}
+    </div>${extraHTML}`;
+
+  const stage = document.getElementById(`mcfStage_${key}`);
+  if (stage && len > 1) {
+    let startX = 0;
+    let startY = 0;
+    stage.addEventListener('touchstart', e => {
+      if (!e.touches || !e.touches[0]) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+    stage.addEventListener('touchend', e => {
+      if (!e.changedTouches || !e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        mcfMove(key, dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+  }
+}
+
+function mcfUpdateClasses(key) {
+  const stage = document.getElementById(`mcfStage_${key}`);
+  if (!stage) return;
+  const len = _mcfMeta[key] || 0;
+  const cur = _mcfState[key] || 0;
+  const cards = stage.querySelectorAll('.mcf-card');
+  cards.forEach((card, i) => {
+    card.classList.remove('mcf-center', 'mcf-left', 'mcf-right', 'mcf-hidden-left', 'mcf-hidden-right');
+    card.classList.add(_mcfPosClass(i, cur, len));
+  });
+  const counterEl = document.getElementById(`mcfCounter_${key}`);
+  if (counterEl) counterEl.textContent = `${cur + 1} / ${len}`;
+  const dotsWrap = document.getElementById(`mcfDots_${key}`);
+  if (dotsWrap) {
+    const dots = dotsWrap.querySelectorAll('.mcf-dot');
+    const maxDots = dots.length;
+    const activeIdx = len <= 7 ? cur : Math.round((cur / Math.max(1, len - 1)) * (maxDots - 1));
+    dots.forEach((dot, d) => dot.classList.toggle('active', d === activeIdx));
+  }
+}
+
+function mcfMove(key, delta) {
+  const len = _mcfMeta[key] || 0;
+  if (len <= 1) return;
+  _mcfState[key] = ((_mcfState[key] || 0) + delta + len) % len;
+  mcfUpdateClasses(key);
+}
+
+function mcfGoTo(key, targetIdx) {
+  const len = _mcfMeta[key] || 0;
+  if (len <= 1) return;
+  _mcfState[key] = Math.max(0, Math.min(len - 1, targetIdx));
+  mcfUpdateClasses(key);
+}
+
+function mcfCardClick(el, key, examIdx) {
+  if (el.classList.contains('mcf-left')) {
+    mcfMove(key, -1);
+    return;
+  }
+  if (el.classList.contains('mcf-right')) {
+    mcfMove(key, 1);
+    return;
+  }
+  if (el.classList.contains('mcf-center')) {
+    loadCatalogExam(examIdx);
+  }
+}
+
+if (typeof window !== 'undefined') {
+  let _mcfResizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(_mcfResizeTimer);
+    _mcfResizeTimer = setTimeout(() => {
+      const nowMob = _mcfIsMobile();
+      if (nowMob !== _mcfLastMobile) {
+        _mcfLastMobile = nowMob;
+        if (typeof eeRender === 'function') eeRender();
+      }
+    }, 150);
+  });
+}
+
 function eeRender() {
   const admiBody = document.getElementById('admiwaposBody');
   const freeBody = document.getElementById('freeBody');
   const legacyBody = document.getElementById('eeBody');
+  const isMob = _mcfIsMobile();
+
+  if (admiBody) admiBody.classList.remove('mcf-active');
+  if (freeBody) freeBody.classList.remove('mcf-active');
 
   // Sincronizar estado visual de vista (Lista vs Tarjetitas)
   document.getElementById('admiBtnList')?.classList.toggle('active', _admiView === 'list');
   document.getElementById('admiBtnGrid')?.classList.toggle('active', _admiView === 'grid');
-  if (admiBody) admiBody.classList.toggle('grid-view', _admiView === 'grid');
+  if (admiBody) admiBody.classList.toggle('grid-view', !isMob && _admiView === 'grid');
 
   document.getElementById('freeBtnList')?.classList.toggle('active', _freeView === 'list');
   document.getElementById('freeBtnGrid')?.classList.toggle('active', _freeView === 'grid');
-  if (freeBody) freeBody.classList.toggle('grid-view', _freeView === 'grid');
+  if (freeBody) freeBody.classList.toggle('grid-view', !isMob && _freeView === 'grid');
   
   if (!window.CATALOG || !window.CATALOG.length) {
     const loadingHTML = '<div class="ee-empty"><div class="ee-empty-icon">⏳</div><div class="ee-empty-text">Cargando catálogo…</div></div>';
@@ -10273,6 +10711,8 @@ function eeRender() {
 
     if (!filteredAdmi.length) {
       admiBody.innerHTML = '<div class="ee-empty"><div class="ee-empty-icon">🔍</div><div class="ee-empty-text">Sin simuladores encontrados</div><div class="ee-empty-sub">Prueba con otro término de búsqueda o selecciona otra materia</div></div>';
+    } else if (isMob) {
+      mcfRenderCarousel(admiBody, filteredAdmi, 'admi', isAdmin);
     } else {
       let html = '';
       if (_admiCat === 'all' && !_admiQuery) {
@@ -10352,7 +10792,12 @@ function eeRender() {
       }
 
       if (!filteredFree.length) {
-        htmlFree = '<div class="ee-empty"><div class="ee-empty-icon">🔍</div><div class="ee-empty-text">Sin resultados en esta categoría</div><div class="ee-empty-sub">Selecciona otra materia o busca con otro término</div></div>';
+        freeBody.innerHTML = '<div class="ee-empty"><div class="ee-empty-icon">🔍</div><div class="ee-empty-text">Sin resultados en esta categoría</div><div class="ee-empty-sub">Selecciona otra materia o busca con otro término</div></div>';
+      } else if (isMob) {
+        const extraPdf = (_freeCat === 'all' && !_freeQuery)
+          ? `<div class="mcf-pdf-compact"><div class="ee-group-label" style="margin-bottom:8px">📘 Guías de Estudio (PDF)</div>${pdfGuidesHTML}</div>`
+          : '';
+        mcfRenderCarousel(freeBody, filteredFree, 'free', isAdmin, extraPdf);
       } else {
         if (_freeCat === 'all' && !_freeQuery) {
           const freeGroups = [
@@ -10376,9 +10821,12 @@ function eeRender() {
             htmlFree += eeRowHTML(ex, idx, isAdmin);
           });
         }
+        freeBody.innerHTML = htmlFree;
       }
     }
-    freeBody.innerHTML = htmlFree;
+    if (!isMob || _freeCat === 'guias') {
+      freeBody.innerHTML = htmlFree;
+    }
   }
 }
 
