@@ -4964,6 +4964,93 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
   border-top:1px dashed var(--b2);
 }
 
+/* ── MOBILE TOPBAR HAMBURGER & DRAWER ── */
+.mob-menu-btn{
+  display:none;
+  width:38px;height:38px;
+  border-radius:11px;
+  border:1.5px solid var(--b2);
+  background:#ffffff;
+  color:var(--text);
+  align-items:center;justify-content:center;
+  cursor:pointer;
+  flex-direction:column;gap:4.5px;
+  padding:0;flex-shrink:0;
+  box-shadow:0 2px 6px rgba(15,23,42,.05);
+  transition:border-color .15s,transform .12s;
+}
+.mob-menu-btn:active{transform:scale(.93)}
+.mob-menu-btn span{
+  display:block;width:18px;height:2px;
+  background:var(--text);border-radius:2px;
+}
+@media(max-width:768px){
+  .mob-menu-btn{display:flex!important}
+  #dashScreen .topbar .mob-hide-item{display:none!important}
+  #dashScreen .topbar{padding:8px 12px!important;gap:8px!important;justify-content:space-between!important}
+}
+.mob-drawer-backdrop{
+  position:fixed;inset:0;
+  background:rgba(15,23,42,.45);
+  backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
+  z-index:950;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .22s ease,visibility .22s ease;
+}
+.mob-drawer-backdrop.open{opacity:1;visibility:visible;pointer-events:auto}
+.mob-drawer{
+  position:fixed;top:0;right:0;bottom:0;
+  width:min(286px,82vw);
+  background:#ffffff;
+  z-index:951;
+  box-shadow:-12px 0 36px rgba(15,23,42,.18);
+  display:flex;flex-direction:column;
+  transform:translateX(100%);
+  transition:transform .26s cubic-bezier(.22,1,.36,1);
+  font-family:'Plus Jakarta Sans',sans-serif;
+}
+.mob-drawer.open{transform:translateX(0)}
+.mob-drawer-head{
+  padding:16px 16px 14px;
+  border-bottom:1px solid var(--b2);
+  display:flex;align-items:center;gap:11px;
+  background:#f8fafc;
+}
+.mob-drawer-avatar{
+  width:42px;height:42px;border-radius:50%;
+  background:linear-gradient(135deg,var(--teal),#065f46);
+  color:#fff;font-size:15px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;overflow:hidden;
+}
+.mob-drawer-uinfo{flex:1;min-width:0}
+.mob-drawer-uname{font-size:14px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mob-drawer-urole{font-size:11px;font-weight:700;color:var(--teal);margin-top:1px}
+.mob-drawer-close{
+  width:32px;height:32px;border-radius:9px;
+  border:1px solid var(--b2);background:#fff;
+  color:var(--muted);font-size:16px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.mob-drawer-nav{
+  flex:1;overflow-y:auto;padding:12px;
+  display:flex;flex-direction:column;gap:4px;
+}
+.mob-drawer-item{
+  display:flex;align-items:center;gap:11px;
+  padding:11px 13px;border-radius:12px;
+  border:none;background:transparent;
+  color:var(--text);font-size:13.5px;font-weight:700;
+  font-family:inherit;text-decoration:none;
+  cursor:pointer;text-align:left;width:100%;
+  transition:background .15s,color .15s;
+}
+.mob-drawer-item:active,.mob-drawer-item:hover{background:#f0fdf9;color:var(--teal)}
+.mob-drawer-item.danger{color:#dc2626}
+.mob-drawer-item.danger:active,.mob-drawer-item.danger:hover{background:#fef2f2;color:#b91c1c}
+.mob-drawer-divider{height:1px;background:var(--b2);margin:6px 4px}
+
 /* ── MOBILE SPACING & LAYOUT POLISH (index.html) ── */
 @media(max-width:640px){
   .dash-body{padding:12px 10px 84px!important;gap:12px!important}
@@ -4977,9 +5064,12 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
   .hub-card-title{font-size:17px!important;margin-top:6px!important}
   .hub-card-desc{font-size:12px!important;line-height:1.45!important;margin-top:5px!important}
   .hub-card-meta{gap:5px!important;margin:10px 0 12px!important}
-  .portal-header{margin-bottom:10px!important;gap:8px!important}
-  .portal-nav-bar{padding:4px!important;gap:4px!important;border-radius:18px!important;overflow-x:auto;max-width:100%}
-  .portal-nav-btn{padding:6px 11px!important;font-size:11.5px!important;gap:5px!important;white-space:nowrap}
+  .portal-header{margin-bottom:10px!important;gap:6px!important;width:100%!important}
+  .portal-nav-bar{display:flex!important;width:100%!important;padding:3px!important;gap:3px!important;border-radius:14px!important;overflow-x:auto!important;max-width:100%!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .portal-nav-bar::-webkit-scrollbar{display:none}
+  .portal-nav-btn{padding:5px 8px!important;font-size:10.5px!important;gap:4px!important;border-radius:10px!important;white-space:nowrap!important;flex:1 0 auto!important;justify-content:center!important}
+  .portal-btn-logo{width:14px!important;height:14px!important}
+  .portal-tab-pill-badge{font-size:9px!important;padding:1px 5px!important}
   .portal-card{border-radius:16px!important}
   .portal-card-header{padding:12px 14px!important;gap:8px!important;flex-wrap:wrap}
   .portal-card-title{font-size:16px!important}
@@ -5496,8 +5586,8 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
   <div class="topbar">
     <div style="display:flex;align-items:center;gap:12px">
       <div class="logo-sm"><span style="color:var(--teal)">DASH</span></div>
-      <a href="videos.html" style="background:var(--card);border:1.5px solid var(--b2);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;color:var(--muted);text-decoration:none;display:flex;align-items:center;gap:5px;transition:all .15s" onmouseover="this.style.borderColor='var(--teal)';this.style.color='var(--teal)'" onmouseout="this.style.borderColor='var(--b2)';this.style.color='var(--muted)'"><span class="tb-icon">📹</span><span class="tb-label"> Videos</span></a>
-      <button onclick="openNova()" style="background:var(--card);border:1.5px solid var(--b2);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .15s;font-family:inherit" onmouseover="this.style.borderColor='var(--teal)';this.style.color='var(--teal)'" onmouseout="this.style.borderColor='var(--b2)';this.style.color='var(--muted)'"><span class="tb-icon">💡</span><span class="tb-label"> Asistente</span></button>
+      <a href="videos.html" class="mob-hide-item" style="background:var(--card);border:1.5px solid var(--b2);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;color:var(--muted);text-decoration:none;display:flex;align-items:center;gap:5px;transition:all .15s" onmouseover="this.style.borderColor='var(--teal)';this.style.color='var(--teal)'" onmouseout="this.style.borderColor='var(--b2)';this.style.color='var(--muted)'"><span class="tb-icon">📹</span><span class="tb-label"> Videos</span></a>
+      <button class="mob-hide-item" onclick="openNova()" style="background:var(--card);border:1.5px solid var(--b2);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .15s;font-family:inherit" onmouseover="this.style.borderColor='var(--teal)';this.style.color='var(--teal)'" onmouseout="this.style.borderColor='var(--b2)';this.style.color='var(--muted)'"><span class="tb-icon">💡</span><span class="tb-label"> Asistente</span></button>
     </div>
     <!-- RACHA topbar -->
     <div id="streakBar" style="display:none;align-items:center;gap:5px;background:linear-gradient(135deg,#fff7ed,#fef3c7);border:1.5px solid #fed7aa;border-radius:20px;padding:4px 10px 4px 8px;flex-shrink:0">
@@ -5506,8 +5596,8 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
       <span class="streak-days-label" style="font-size:10px;font-weight:700;color:#92400e">días</span>
     </div>
     <div style="display:flex;gap:10px;align-items:center">
-      <button class="ranking-topbar-btn" id="rankingTopbarBtn" onclick="openRanking()">🏆 <span class="tb-ranking-text">Ranking</span></button>
-      <div class="profile-btn" id="profileBtn" onclick="toggleProfileMenu(this, event)">
+      <button class="ranking-topbar-btn mob-hide-item" id="rankingTopbarBtn" onclick="openRanking()">🏆 <span class="tb-ranking-text">Ranking</span></button>
+      <div class="profile-btn mob-hide-item" id="profileBtn" onclick="toggleProfileMenu(this, event)">
         <div class="profile-avatar-initials" id="profileAvatarSmall">?</div>
         <div class="profile-info">
           <div class="profile-name" id="profileNameSmall">—</div>
@@ -5530,9 +5620,37 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
           <div class="profile-dd-item danger" onclick="doLogout()">🚪 Cerrar sesión</div>
         </div>
       </div>
-      <button id="btnAdminPanel" class="btn-sm btn-admin" style="display:none" onclick="openAdmin()">⚙️ Admin</button>
+      <button id="btnAdminPanel" class="btn-sm btn-admin mob-hide-item" style="display:none" onclick="openAdmin()">⚙️ Admin</button>
+      <button id="mobMenuBtn" class="mob-menu-btn" type="button" onclick="toggleMobMenu()" aria-label="Menú">
+        <span></span><span></span><span></span>
+      </button>
     </div>
   </div>
+
+  <!-- ── DRAWER MENÚ MÓVIL (3 LÍNEAS) ── -->
+  <div id="mobDrawerBackdrop" class="mob-drawer-backdrop" onclick="closeMobMenu()"></div>
+  <aside id="mobDrawer" class="mob-drawer" aria-hidden="true">
+    <div class="mob-drawer-head">
+      <div class="mob-drawer-avatar" id="mobDrawerAvatar">?</div>
+      <div class="mob-drawer-uinfo">
+        <div class="mob-drawer-uname" id="mobDrawerName">—</div>
+        <div class="mob-drawer-urole" id="mobDrawerRole">—</div>
+      </div>
+      <button class="mob-drawer-close" type="button" onclick="closeMobMenu()" aria-label="Cerrar menú">✕</button>
+    </div>
+    <nav class="mob-drawer-nav">
+      <button class="mob-drawer-item" type="button" onclick="closeMobMenu();if(typeof setPortalTab==='function')setPortalTab('hub');">🏠 Inicio</button>
+      <button class="mob-drawer-item" type="button" onclick="closeMobMenu();openNova();">💡 Asistente (Nova IA)</button>
+      <a class="mob-drawer-item" href="perfil.html" onclick="closeMobMenu();">👤 Mi Perfil</a>
+      <button class="mob-drawer-item" type="button" onclick="closeMobMenu();openMyProfile();">📱 Mis redes sociales</button>
+      <a class="mob-drawer-item" href="videos.html" onclick="closeMobMenu();">📹 Videos</a>
+      <button class="mob-drawer-item" type="button" onclick="closeMobMenu();enterEjercicios();">🧮 Ejercicios</button>
+      <button class="mob-drawer-item" type="button" onclick="closeMobMenu();openRanking();">🏆 Ranking</button>
+      <button class="mob-drawer-item" id="mobDrawerAdminItem" type="button" style="display:none" onclick="closeMobMenu();openAdmin();">⚙️ Panel Admin</button>
+      <div class="mob-drawer-divider"></div>
+      <button class="mob-drawer-item danger" type="button" onclick="closeMobMenu();doLogout();">🚪 Cerrar sesión</button>
+    </nav>
+  </aside>
       <div class="dash-body">
 
     <!-- ── VISTA INICIAL / PORTADA DE CURSOS (TARJETAS ESTILO PLATAFORMA) ── -->
@@ -10453,6 +10571,53 @@ function closeFloatingModalOnBg(e) {
 function eeSetCat(c, el) { setFreeCat(c, el); }
 function eeSetView(v) { setAdmiView(v); setFreeView(v); }
 function eeFilter() { eeFilterFree(); eeFilterAdmi(); }
+
+function _syncMobDrawerUser() {
+  const srcAv = document.getElementById('profileAvatarSmall');
+  const dstAv = document.getElementById('mobDrawerAvatar');
+  if (srcAv && dstAv) dstAv.innerHTML = srcAv.innerHTML;
+
+  const srcName = document.getElementById('profileNameSmall');
+  const dstName = document.getElementById('mobDrawerName');
+  if (dstName) dstName.textContent = (srcName && srcName.textContent) || (typeof S !== 'undefined' && S.user) || 'Estudiante';
+
+  const srcRole = document.getElementById('profileRoleSmall');
+  const dstRole = document.getElementById('mobDrawerRole');
+  if (dstRole) dstRole.textContent = (srcRole && srcRole.textContent) || (typeof S !== 'undefined' && S.role) || 'Aspirante';
+
+  const adminBtn = document.getElementById('btnAdminPanel');
+  const mobAdmin = document.getElementById('mobDrawerAdminItem');
+  if (mobAdmin) {
+    const isAdmin = (typeof S !== 'undefined' && S.role === 'Administrador') ||
+      (adminBtn && adminBtn.style.display !== 'none');
+    mobAdmin.style.display = isAdmin ? 'flex' : 'none';
+  }
+}
+
+function openMobMenu() {
+  _syncMobDrawerUser();
+  document.getElementById('mobDrawerBackdrop')?.classList.add('open');
+  const drw = document.getElementById('mobDrawer');
+  if (drw) {
+    drw.classList.add('open');
+    drw.setAttribute('aria-hidden', 'false');
+  }
+}
+
+function closeMobMenu() {
+  document.getElementById('mobDrawerBackdrop')?.classList.remove('open');
+  const drw = document.getElementById('mobDrawer');
+  if (drw) {
+    drw.classList.remove('open');
+    drw.setAttribute('aria-hidden', 'true');
+  }
+}
+
+function toggleMobMenu() {
+  const drw = document.getElementById('mobDrawer');
+  if (drw && drw.classList.contains('open')) closeMobMenu();
+  else openMobMenu();
+}
 
 const _mcfState = { admi: 0, free: 0 };
 const _mcfMeta  = { admi: 0, free: 0 };
