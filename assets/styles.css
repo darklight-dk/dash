@@ -5190,3 +5190,7 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
 @media(max-width:640px){
   #admiwaposCard .ee-filters{display:none!important}
 }
+
+@media(max-width:640px){
+  .portal-float-btn{display:none!important}
+}

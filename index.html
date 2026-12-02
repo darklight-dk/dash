@@ -14,7 +14,7 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/styles.css?v=7">
+<link rel="stylesheet" href="assets/styles.css?v=8">
 </head>
 <body>
 
@@ -5548,6 +5548,7 @@ function mcfCardHTML(ex, idx, posIdx, total, isAdmin, key, posCls) {
 }
 
 function mcfRenderCarousel(container, items, key, isAdmin, extraHTML = '') {
+  if (_mcfState[key] === undefined) _mcfState[key] = 0;
   const len = items.length;
   _mcfMeta[key] = len;
   if (_mcfState[key] >= len || _mcfState[key] < 0) _mcfState[key] = 0;
