@@ -15003,5 +15003,59 @@ Responde directo, sin encabezados, en español claro y motivador.`;
   <option value="Escuelas Normales de México (DGESuM)">Normal Superior / Docencia</option>
   <option value="Universidad Naval (SEMAR)">SEMAR - Médico Naval y Enfermería</option>
 </datalist>
+<script>
+(function initUniversityAutocomplete() {
+  const dl = document.getElementById('exaniUniversitiesList');
+  if (!dl) return;
+  const items = Array.from(dl.querySelectorAll('option')).map(o => ({
+    val: o.value,
+    label: o.textContent || o.value
+  }));
+  const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  const box = document.createElement('div');
+  box.id = 'uniAutocompleteBox';
+  box.style.cssText = 'position:fixed;z-index:99999;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.12);max-height:210px;overflow-y:auto;display:none;font-family:inherit';
+  document.body.appendChild(box);
+
+  let activeInput = null;
+  function hide() { box.style.display = 'none'; }
+
+  function showFor(inp) {
+    activeInput = inp;
+    const q = norm(inp.value.trim());
+    const matches = q
+      ? items.filter(it => norm(it.val).includes(q) || norm(it.label).includes(q)).slice(0, 8)
+      : items.slice(0, 8);
+    if (!matches.length) { hide(); return; }
+    const r = inp.getBoundingClientRect();
+    box.style.left = r.left + 'px';
+    box.style.top = (r.bottom + 4) + 'px';
+    box.style.width = r.width + 'px';
+    box.innerHTML = matches.map(m =>
+      `<div class="uni-ac-item" data-val="${m.val.replace(/"/g, '&quot;')}" style="padding:9px 12px;font-size:12.5px;color:#0f172a;cursor:pointer;border-bottom:1px solid #f1f5f9">${m.val}</div>`
+    ).join('');
+    box.style.display = 'block';
+  }
+
+  box.addEventListener('mousedown', e => {
+    const item = e.target.closest('.uni-ac-item');
+    if (!item || !activeInput) return;
+    e.preventDefault();
+    activeInput.value = item.getAttribute('data-val');
+    activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+    hide();
+  });
+
+  ['grInstitucion', 'regInstitucion', 'mypInstitucion'].forEach(id => {
+    const inp = document.getElementById(id);
+    if (!inp) return;
+    inp.removeAttribute('list');
+    inp.addEventListener('focus', () => showFor(inp));
+    inp.addEventListener('input', () => showFor(inp));
+    inp.addEventListener('blur', () => setTimeout(hide, 150));
+  });
+})();
+</script>
 </body>
 </html>
