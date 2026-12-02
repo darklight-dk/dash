@@ -14,7 +14,7 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/styles.css?v=8">
+<link rel="stylesheet" href="assets/styles.css?v=9">
 </head>
 <body>
 
@@ -5767,13 +5767,14 @@ function eeRender() {
       let html = '';
       if (_admiCat === 'all' && !_admiQuery) {
         const admiGroups = [
-          { label: '🩺 Premedicina Oficial — AdmiWapos', fn: EE_CATS.premedicina, badge: 'Especialidad Médica' },
-          { label: '📐 Pensamiento Matemático Oficial — AdmiWapos', fn: EE_CATS.matematicas, badge: 'Módulo Transversal' }
+          { label: 'Premedicina', color: 'var(--teal)', fn: EE_CATS.premedicina },
+          { label: 'Pensamiento Matemático', color: '#d97706', fn: EE_CATS.matematicas }
         ];
         const usedIdxs = new Set();
         admiGroups.forEach(g => {
           const items = filteredAdmi.filter(({ ex, idx }) => !usedIdxs.has(idx) && g.fn(ex));
           if (!items.length) return;
+          html += `<div class="ee-group-label admi-split-hdr" style="grid-column:1/-1;background:transparent;border:none;padding:10px 4px 4px;font-size:15px;font-weight:800;letter-spacing:-.2px;text-transform:none;color:${g.color}">${g.label}</div>`;
           items.forEach(({ idx }) => usedIdxs.add(idx));
           html += `<div class="ee-group-label admiwapos"><span>${g.label}</span><span class="ee-gl-badge">${g.badge}</span></div>`;
           items.forEach(({ ex, idx }) => { html += eeRowHTML(ex, idx, isAdmin); });
