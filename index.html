@@ -5174,6 +5174,19 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
   #novaInputBox{border-radius:12px !important;padding:8px 8px 8px 12px !important}
   #novaInput{font-size:14px !important}
 }
+/* ── MOBILE EXAM TOOLS (reemplaza DASH y barra inferior en móvil) ── */
+.exam-tools-btn{display:none;background:none;border:none;padding:0;margin:0;font-family:inherit;font-size:inherit;font-weight:inherit;letter-spacing:inherit;color:var(--teal);cursor:pointer}
+.exam-tools-menu{display:none;flex-wrap:wrap;gap:14px;padding:10px 14px;background:#ffffff;border-bottom:1px solid var(--b2);justify-content:flex-end}
+.exam-tools-menu.open{display:flex}
+.exam-tools-item{background:none;border:none;padding:4px 2px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;color:var(--teal);cursor:pointer}
+.exam-tools-item.danger{color:#dc2626}
+@media(max-width:768px){
+  .exam-logo-desktop{display:none!important}
+  .exam-tools-btn{display:inline-block!important}
+}
+@media(min-width:769px){
+  .exam-tools-menu{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -5585,7 +5598,10 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
 
   <div class="topbar">
     <div style="display:flex;align-items:center;gap:12px">
-      <div class="logo-sm"><span style="color:var(--teal)">DASH</span></div>
+      <div class="logo-sm">
+        <span class="exam-logo-desktop" style="color:var(--teal)">DASH</span>
+        <button type="button" class="exam-tools-btn" id="examToolsBtn" onclick="toggleExamTools()">TOOLS</button>
+      </div>
       <a href="videos.html" class="mob-hide-item" style="background:var(--card);border:1.5px solid var(--b2);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;color:var(--muted);text-decoration:none;display:flex;align-items:center;gap:5px;transition:all .15s" onmouseover="this.style.borderColor='var(--teal)';this.style.color='var(--teal)'" onmouseout="this.style.borderColor='var(--b2)';this.style.color='var(--muted)'"><span class="tb-icon">📹</span><span class="tb-label"> Videos</span></a>
       <button class="mob-hide-item" onclick="openNova()" style="background:var(--card);border:1.5px solid var(--b2);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .15s;font-family:inherit" onmouseover="this.style.borderColor='var(--teal)';this.style.color='var(--teal)'" onmouseout="this.style.borderColor='var(--b2)';this.style.color='var(--muted)'"><span class="tb-icon">💡</span><span class="tb-label"> Asistente</span></button>
     </div>
@@ -6435,7 +6451,10 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
         <div class="timer-digits" id="timerDigits">04:30:00</div>
         <div class="timer-bar"><div class="timer-fill" id="timerFill" style="width:0%"></div></div>
       </div>
-      <div class="logo-sm"><span style="color:var(--teal)">DASH</span></div>
+      <div class="logo-sm">
+        <span class="exam-logo-desktop" style="color:var(--teal)">DASH</span>
+        <button type="button" class="exam-tools-btn" id="examToolsBtn" onclick="toggleExamTools()">TOOLS</button>
+      </div>
     </div>
     <div class="ctrl-group">
       <button class="btn-ctrl btn-calc" onclick="toggleCalc()">🧮 CALCULADORA</button>
@@ -6444,6 +6463,14 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
       <button class="btn-ctrl btn-nav-arrow" onclick="goQ(-1)" title="Anterior">◀</button>
       <button class="btn-ctrl btn-nav-arrow" onclick="goQ(1)" title="Siguiente">▶</button>
     </div>
+  </div>
+
+  <div class="exam-tools-menu" id="examToolsMenu">
+    <button type="button" class="exam-tools-item danger" onclick="closeExamTools();showSuspend()">Suspender</button>
+    <button type="button" class="exam-tools-item" id="mobPauseBtn" onclick="closeExamTools();togglePause()">Pausar</button>
+    <button type="button" class="exam-tools-item" onclick="closeExamTools();toggleCalc()">Calculadora</button>
+    <button type="button" class="exam-tools-item" onclick="closeExamTools();openExamAI()">IA</button>
+    <button type="button" class="exam-tools-item" id="mobNoteBtn" onclick="closeExamTools();openNotesModal()">Notas</button>
   </div>
 
   <div class="nav-bar" id="navBar"></div>
@@ -6501,13 +6528,6 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
 
 <!-- MOBILE BOTTOM NAV BAR (solo visible en móvil durante el examen) -->
 <div class="mobile-exam-bar" id="mobileExamBar" style="display:none">
-  <div class="mob-bar-controls">
-    <button class="mob-ctrl-btn mob-ctrl-suspend" onclick="showSuspend()">⛔ Suspender</button>
-    <button class="mob-ctrl-btn mob-ctrl-pause" id="mobPauseBtn" onclick="togglePause()">⏸ Pausar</button>
-    <button class="mob-ctrl-btn mob-ctrl-calc" onclick="toggleCalc()">🧮 Calc</button>
-    <button class="mob-ctrl-btn mob-ctrl-ai" onclick="openExamAI()">🤖 IA</button>
-    <button class="mob-ctrl-btn" onclick="openNotesModal()" id="mobNoteBtn" style="border-color:#fbbf24;color:#d97706">📝</button>
-  </div>
   <button class="mob-bar-btn mob-prev" onclick="goQ(-1)" id="mobPrev">◀ Anterior</button>
   <button class="mob-bar-chat" onclick="toggleChat()" id="mobChatBtn">
     <span id="mobChatBadge" class="mob-chat-badge" style="display:none"></span>
@@ -10611,6 +10631,15 @@ function closeMobMenu() {
     drw.classList.remove('open');
     drw.setAttribute('aria-hidden', 'true');
   }
+}
+
+function toggleExamTools() {
+  var m = document.getElementById('examToolsMenu');
+  if (m) m.classList.toggle('open');
+}
+function closeExamTools() {
+  var m = document.getElementById('examToolsMenu');
+  if (m) m.classList.remove('open');
 }
 
 function toggleMobMenu() {
