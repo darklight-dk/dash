@@ -3208,13 +3208,20 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
     box-shadow:0 3px 14px rgba(58,173,169,.18);
     padding:6px 10px;justify-content:space-between
   }
-  /* Ocultar grupo 1 (suspender/pausar) y grupo 3 (calc/flechas) del header */
-  .exam-header .ctrl-group:nth-child(1){ display:none }
+  /* Mostrar grupo 1 (suspender/pausar) a la izquierda y ocultar grupo 3 */
+  .exam-header .ctrl-group:nth-child(1){
+    display:flex;align-items:center;gap:6px;order:1;flex:1;justify-content:flex-start;min-width:0
+  }
+  .exam-header .ctrl-group:nth-child(1) .progress-chip{display:none}
+  .exam-header .ctrl-group:nth-child(1) .btn-ctrl{
+    background:none!important;border:none!important;box-shadow:none!important;
+    padding:2px 3px!important;font-size:10.5px!important;font-weight:800!important;letter-spacing:.3px
+  }
   .exam-header .ctrl-group:nth-child(3){ display:none }
-  /* Solo mostrar timer + progreso en el header */
+  /* Timer centrado y TOOLS a la derecha */
   .exam-header .ctrl-group:nth-child(2){
-    order:1;padding:0;justify-content:space-between;align-items:center;
-    width:100%;flex-direction:row
+    order:2;padding:0;justify-content:space-between;align-items:center;
+    flex:2;width:auto;flex-direction:row
   }
   .logo-sm{font-size:13px;letter-spacing:1px;color:#1a1a2e!important}
   .logo-sm span{color:#3AADA9!important}
@@ -6466,8 +6473,6 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
   </div>
 
   <div class="exam-tools-menu" id="examToolsMenu">
-    <button type="button" class="exam-tools-item danger" onclick="closeExamTools();showSuspend()">Suspender</button>
-    <button type="button" class="exam-tools-item" id="mobPauseBtn" onclick="closeExamTools();togglePause()">Pausar</button>
     <button type="button" class="exam-tools-item" onclick="closeExamTools();toggleCalc()">Calculadora</button>
     <button type="button" class="exam-tools-item" onclick="closeExamTools();openExamAI()">IA</button>
     <button type="button" class="exam-tools-item" id="mobNoteBtn" onclick="closeExamTools();openNotesModal()">Notas</button>
