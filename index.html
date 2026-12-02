@@ -9857,8 +9857,8 @@ function spRenderOnlineUsers() {
     return;
   }
   box.innerHTML = '<div style="font-size:11px;font-weight:800;color:#0f766e;margin-bottom:6px;text-transform:uppercase">Usuarios en línea (' + list.length + ')</div>' +
-    '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
-    list.map(u => '<span style="display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;color:#0f172a"><span style="width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block"></span>' + _escHTML(u.name || 'Usuario') + '</span>').join('') +
+    '<div style="display:flex;flex-direction:column;gap:4px">' +
+    list.map(u => '<div style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:600;color:#0f172a"><span style="width:7px;height:7px;border-radius:50%;background:#10b981;flex-shrink:0"></span><span>' + _escHTML(u.name || 'Usuario') + '</span></div>').join('') +
     '</div>';
 }
 window.spToggleOnlineUsers = function() {
