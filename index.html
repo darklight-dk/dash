@@ -3791,6 +3791,15 @@ function doLogout() {
   const rtbLogout = $('rankingTopbarBtn'); if (rtbLogout) rtbLogout.style.display = 'none';
   closeRanking();
   localStorage.removeItem('exani_session');
+  localStorage.removeItem('exani_fb_uid');
+  localStorage.removeItem('exani_institucion');
+  // Limpiar perfil/caché de sesión anterior en memoria
+  _googleProfile = null;
+  window._fbCurrentUser = null;
+  if (typeof _spUsers !== 'undefined') _spUsers = {};
+  if (typeof _spGoogleUsers !== 'undefined') _spGoogleUsers = {};
+  const grInst = document.getElementById('grInstitucion'); if (grInst) grInst.value = '';
+  const regInst = document.getElementById('regInstitucion'); if (regInst) regInst.value = '';
   // Reset anti-spam state
   window._lastSentMsg = null;
   // Ocultar Super Panel y burbuja
@@ -6592,6 +6601,15 @@ loadCatalog();   // carga exams/catalog.json y renderiza las tarjetas
   } catch(e) {
     console.warn('restoreSession error:', e);
     localStorage.removeItem('exani_session');
+  localStorage.removeItem('exani_fb_uid');
+  localStorage.removeItem('exani_institucion');
+  // Limpiar perfil/caché de sesión anterior en memoria
+  _googleProfile = null;
+  window._fbCurrentUser = null;
+  if (typeof _spUsers !== 'undefined') _spUsers = {};
+  if (typeof _spGoogleUsers !== 'undefined') _spGoogleUsers = {};
+  const grInst = document.getElementById('grInstitucion'); if (grInst) grInst.value = '';
+  const regInst = document.getElementById('regInstitucion'); if (regInst) regInst.value = '';
   }
 })();
 
