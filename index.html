@@ -379,9 +379,6 @@
       <a class="sidebar-nav-item" href="videos.html">
         <span class="nav-icon">📹</span> Videos
       </a>
-      <button class="sidebar-nav-item" onclick="openNova()">
-        <span class="nav-icon">💡</span> Asistente
-      </button>
       <button class="sidebar-nav-item" onclick="openRanking()">
         <span class="nav-icon">🏆</span> Ranking
       </button>
@@ -431,7 +428,6 @@
         <button type="button" class="exam-tools-btn" id="examToolsBtn" onclick="toggleExamTools()">TOOLS</button>
       </div>
       <a href="videos.html" class="mob-hide-item" style="background:var(--card);border:1.5px solid var(--b2);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;color:var(--muted);text-decoration:none;display:flex;align-items:center;gap:5px;transition:all .15s" onmouseover="this.style.borderColor='var(--teal)';this.style.color='var(--teal)'" onmouseout="this.style.borderColor='var(--b2)';this.style.color='var(--muted)'"><span class="tb-icon">📹</span><span class="tb-label"> Videos</span></a>
-      <button class="mob-hide-item" onclick="openNova()" style="background:var(--card);border:1.5px solid var(--b2);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .15s;font-family:inherit" onmouseover="this.style.borderColor='var(--teal)';this.style.color='var(--teal)'" onmouseout="this.style.borderColor='var(--b2)';this.style.color='var(--muted)'"><span class="tb-icon">💡</span><span class="tb-label"> Asistente</span></button>
     </div>
     <!-- RACHA topbar -->
     <div id="streakBar" style="display:none;align-items:center;gap:5px;background:linear-gradient(135deg,#fff7ed,#fef3c7);border:1.5px solid #fed7aa;border-radius:20px;padding:4px 10px 4px 8px;flex-shrink:0">
@@ -484,7 +480,6 @@
     </div>
     <nav class="mob-drawer-nav">
       <button class="mob-drawer-item" type="button" onclick="closeMobMenu();if(typeof setPortalTab==='function')setPortalTab('hub');">🏠 Inicio</button>
-      <button class="mob-drawer-item" type="button" onclick="closeMobMenu();openNova();">💡 Asistente (Nova IA)</button>
       <a class="mob-drawer-item" href="perfil.html" onclick="closeMobMenu();">👤 Mi Perfil</a>
       <button class="mob-drawer-item" type="button" onclick="closeMobMenu();openMyProfile();">📱 Mis redes sociales</button>
       <a class="mob-drawer-item" href="videos.html" onclick="closeMobMenu();">📹 Videos</a>
