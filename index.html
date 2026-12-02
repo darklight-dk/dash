@@ -3827,6 +3827,7 @@ window.doLogout = doLogout;
 
 // ── Sync sidebar fields ──
 function syncSidebar() {
+  if (typeof S !== 'undefined' && S.user && window._fbRegisterPresence) window._fbRegisterPresence();
   const name = document.getElementById('profileNameSmall')?.textContent || '—';
   const role = document.getElementById('profileRoleSmall')?.textContent || '—';
   const initials = document.getElementById('profileAvatarSmall')?.textContent || '?';
@@ -9835,7 +9836,7 @@ let myPresenceRef = null;
 
 // ── Presencia ──
 function registerPresence() {
-  if (!S.user) return;
+  if (!S.user || myPresenceRef) return;
   const _presKey = encodeURIComponent(S.user).replace(/[.#$/\[\]]/g, '_');
   myPresenceRef = ref(db, 'chat/presence/' + _presKey);
   set(myPresenceRef, { name: S.user, online: true, ts: Date.now() });
