@@ -6487,7 +6487,10 @@ function renderRankingList(entries) {
     </div>`;
   }
 
-  html += entries.slice(0,20).map((e,i) => rankingRowHTML(e, i, e.email === myEmail)).join('');
+  html += entries.slice(0,20).map((e,i) => {
+    const isMe = !!(myEmail ? e.email === myEmail : (window.S && window.S.user && e.user === window.S.user));
+    return rankingRowHTML(e, i, isMe);
+  }).join('');
   $('rankingBody').innerHTML = html || '<div class="ranking-empty">Sin datos aún</div>';
 }
 
