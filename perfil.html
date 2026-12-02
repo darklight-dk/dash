@@ -1256,6 +1256,10 @@ async function init() {
   if (_isViewingOther && userSoc.picture) activeSess.googlePicture = userSoc.picture;
   if (_isViewingOther && userSoc.institucion) activeSess.institucion = userSoc.institucion;
 
+  if (!activeSess.googlePicture && typeof _resolveDirUser === 'function') {
+    const dirInfo = _resolveDirUser(activeUser, _targetViewingUid);
+    if (dirInfo && dirInfo.picture) activeSess.googlePicture = dirInfo.picture;
+  }
   renderHero(activeSess);
   if (_isViewingOther) {
     renderSocialsUI(userSoc);
@@ -1340,7 +1344,11 @@ async function init() {
   const dirEntry = (resolvedUid && dir.get(resolvedUid)) || dir.get(activeKey.toLowerCase()) || {};
   if (_isViewingOther && dirEntry.role && dirEntry.role !== activeSess.role) {
     activeSess.role = dirEntry.role;
-    renderHero(activeSess);
+    if (!activeSess.googlePicture && typeof _resolveDirUser === 'function') {
+    const dirInfo = _resolveDirUser(activeUser, _targetViewingUid);
+    if (dirInfo && dirInfo.picture) activeSess.googlePicture = dirInfo.picture;
+  }
+  renderHero(activeSess);
   }
   _perfilOfficialHandle = userSoc.accountUser || dirEntry.accountUser || (!_isViewingOther ? (activeSess.accountUser || activeUser) : '') || activeUser;
   const handleEl = document.getElementById('heroHandle');
