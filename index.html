@@ -12079,7 +12079,11 @@ function _spRenderUserList(filter) {
   const merged = { ..._spGoogleUsers, ..._spUsers };
   const entries = Object.entries(merged);
   const q = (filter || '').toLowerCase();
-  const filtered = q ? entries.filter(([,u]) => (u.username||'').toLowerCase().includes(q)) : entries;
+  const filtered = q ? entries.filter(([uid, u]) =>
+    (u.username || '').toLowerCase().includes(q) ||
+    (u.email || '').toLowerCase().includes(q) ||
+    uid.toLowerCase().includes(q)
+  ) : entries;
 
   if (!filtered.length) {
     el.innerHTML = `<div style="text-align:center;padding:28px;color:var(--muted);font-size:13px">
@@ -12103,25 +12107,21 @@ function _spRenderUserList(filter) {
       : SP_ROLES.filter(r => r !== 'Administrador')
     ).map(r => `<option value="${r}" ${r===role?'selected':''}>${r}</option>`).join('');
 
-    return `<div class="sp-user-item" style="${banned ? 'opacity:.5;border-color:rgba(239,68,68,.3)' : ''}">
-      <div style="display:flex;align-items:center;flex-shrink:0">${avatarHTML}</div>
-      <div class="sp-user-info">
+    const emailTxt = u.email ? _escHTML(u.email) : 'Sin correo';
+    const regTxt = u.createdAt ? new Date(u.createdAt).toLocaleDateString('es-MX') : '—';
+    const lastTxt = u.lastLogin ? new Date(u.lastLogin).toLocaleDateString('es-MX') : '—';
+
+    return `<div class="sp-user-item" style="${banned ? 'opacity:.5;border-color:rgba(239,68,68,.3)' : ''};align-items:flex-start;gap:10px">
+      <div style="display:flex;align-items:center;flex-shrink:0;padding-top:2px">${avatarHTML}</div>
+      <div class="sp-user-info" style="min-width:0;flex:1">
         <div class="sp-user-name">${_escHTML(u.username||uid)}${banned ? '<span class="sp-banned-tag">BANEADO</span>' : ''}${u.isGoogle ? '<span style="font-size:9px;background:rgba(66,133,244,.2);color:#60a5fa;border-radius:4px;padding:1px 5px;margin-left:4px;font-weight:700">G</span>' : ''}</div>
-        <div class="sp-user-meta">${u.role||'Aspirante'} · ${(u.createdAt||u.lastLogin) ? new Date(u.createdAt||u.lastLogin).toLocaleDateString('es-MX') : '—'}</div>
+        <div class="sp-user-meta" style="color:var(--teal);font-weight:600;word-break:break-all;user-select:all">${emailTxt}</div>
+        <div class="sp-user-meta" style="font-size:10.5px;opacity:.8">Registro: ${regTxt} · Último acceso: ${lastTxt} · ID: <span style="user-select:all">${_escHTML(uid)}</span></div>
       </div>
       ${canChange ? `
-        <select class="sp-role-btn" onchange="spChangeUserRole('${uid}','${_escHTML(u.username||uid)}',this.value)">
+        <select class="sp-role-btn" style="flex-shrink:0" onchange="spChangeUserRole('${uid}','${_escHTML(u.username||uid)}',this.value)">
           ${roleOpts}
         </select>` : ''}
-      ${S.role === 'Administrador' ? `
-        <div style="display:flex;gap:4px;flex-shrink:0">
-          ${banned
-            ? `<button class="sp-mini-btn sp-mini-btn-teal" onclick="spUnbanUser('${uid}','${_escHTML(u.username||uid)}')" title="Desbanear">✓</button>`
-            : `<button class="sp-mini-btn sp-mini-btn-red" onclick="spBanUser('${uid}','${_escHTML(u.username||uid)}')" title="Banear">🚫</button>`
-          }
-          <button class="sp-mini-btn sp-mini-btn-amber" onclick="spResetUserScores('${uid}','${_escHTML(u.username||uid)}')" title="Reset scores">🔄</button>
-          <button class="sp-mini-btn sp-mini-btn-red" onclick="spDeleteUser('${uid}','${_escHTML(u.username||uid)}')" title="Eliminar cuenta">🗑</button>
-        </div>` : ''}
     </div>`;
   }).join('');
 }
