@@ -292,18 +292,18 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
 .streak-day.empty{background:#f8fafc;color:#cbd5e1}
 
 /* LOGROS */
-.logros-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.logro{background:var(--bg);border-radius:12px;padding:14px 8px;text-align:center;
-  border:1px solid var(--b2);position:relative;transition:all .15s}
-.logro.unlocked{background:#fffbeb;border-color:#fcd34d;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-.logro.unlocked-teal{background:#f0fdfa;border-color:#5eead4;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-.logro.unlocked-purple{background:#f8fafc;border-color:#cbd5e1;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-.logro-icon{font-size:30px;margin-bottom:6px;display:block;line-height:1}
-.logro.locked .logro-icon{filter:grayscale(1);opacity:.3}
-.logro-name{font-size:10px;font-weight:800;color:var(--text);line-height:1.3}
+.logros-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px}
+.logro{background:#f8fafc;border-radius:10px;padding:10px 7px;text-align:center;
+  border:1px solid #e2e8f0;position:relative;transition:transform .15s}
+.logro.unlocked{background:#fef9c3;border-color:#ca8a04;box-shadow:none}
+.logro.unlocked-teal{background:#ccfbf1;border-color:#0d9488;box-shadow:none}
+.logro.unlocked-purple{background:#ede9fe;border-color:#7c3aed;box-shadow:none}
+.logro-icon{font-size:20px;margin-bottom:4px;display:block;line-height:1}
+.logro.locked .logro-icon{filter:grayscale(1);opacity:.35}
+.logro-name{font-size:10.5px;font-weight:800;color:var(--text);line-height:1.25}
 .logro.locked .logro-name{color:var(--muted)}
-.logro-desc{font-size:9px;color:var(--muted);margin-top:3px;line-height:1.4}
-.logro-lock{position:absolute;top:6px;right:6px;font-size:11px;opacity:.35}
+.logro-desc{font-size:9px;color:var(--muted);margin-top:2px;line-height:1.3}
+.logro-lock{position:absolute;top:5px;right:5px;font-size:10px;opacity:.35}
 
 /* CHARTS */
 .chart-wrap{height:190px;position:relative}
@@ -1139,18 +1139,47 @@ function getSafeKey(sess) {
 
 // ══ LOGROS ══
 const ALL_LOGROS = [
-  { id:'first',    icon:'🎯', name:'Primer paso',     desc:'Completa tu primer examen',        color:'unlocked-teal',   check: s => s.totalExams >= 1 },
-  { id:'pass5',    icon:'✅', name:'Aprobador',        desc:'Aprueba 5 exámenes',               color:'unlocked',        check: s => s.passed >= 5 },
-  { id:'perfect',  icon:'💯', name:'Perfecto',         desc:'Obtén 100% en un examen',          color:'unlocked',        check: s => s.bestPct >= 100 },
-  { id:'streak3',  icon:'🔥', name:'En racha',         desc:'3 días seguidos estudiando',       color:'unlocked',        check: s => s.streak >= 3 },
-  { id:'streak7',  icon:'🌟', name:'Semana de fuego',  desc:'7 días seguidos estudiando',       color:'unlocked',        check: s => s.streak >= 7 },
-  { id:'streak30', icon:'🏆', name:'Imparable',        desc:'30 días seguidos estudiando',      color:'unlocked-purple', check: s => s.streak >= 30 },
-  { id:'exams10',  icon:'📚', name:'Estudioso',        desc:'Completa 10 exámenes',             color:'unlocked-teal',   check: s => s.totalExams >= 10 },
-  { id:'exams25',  icon:'🎓', name:'Dedicado',         desc:'Completa 25 exámenes',             color:'unlocked-purple', check: s => s.totalExams >= 25 },
-  { id:'avg80',    icon:'⭐', name:'Alto rendimiento', desc:'Promedio general ≥ 80%',           color:'unlocked',        check: s => s.avgPct >= 80 },
-  { id:'avg90',    icon:'🌟', name:'Excelencia',       desc:'Promedio general ≥ 90%',           color:'unlocked-purple', check: s => s.avgPct >= 90 },
-  { id:'variety',  icon:'🗂️', name:'Explorador',       desc:'Prueba 5 exámenes distintos',      color:'unlocked-teal',   check: s => s.uniqueExams >= 5 },
-  { id:'comeback', icon:'💪', name:'Perseverante',     desc:'Mejora tu score en un examen',     color:'unlocked',        check: s => s.hasImproved },
+  // Exámenes completados
+  { id:'first',     icon:'🎯', name:'Primer paso',       desc:'Completa 1 examen',             color:'unlocked-teal',   check: s => s.totalExams >= 1 },
+  { id:'exams3',    icon:'📝', name:'Calentando',        desc:'Completa 3 exámenes',           color:'unlocked-teal',   check: s => s.totalExams >= 3 },
+  { id:'exams5',    icon:'📖', name:'Constante',         desc:'Completa 5 exámenes',           color:'unlocked-teal',   check: s => s.totalExams >= 5 },
+  { id:'exams10',   icon:'📚', name:'Estudioso',         desc:'Completa 10 exámenes',          color:'unlocked-teal',   check: s => s.totalExams >= 10 },
+  { id:'exams15',   icon:'🧠', name:'Enfocado',          desc:'Completa 15 exámenes',          color:'unlocked',        check: s => s.totalExams >= 15 },
+  { id:'exams25',   icon:'🎓', name:'Dedicado',          desc:'Completa 25 exámenes',          color:'unlocked-purple', check: s => s.totalExams >= 25 },
+  { id:'exams40',   icon:'🔬', name:'Incansable',        desc:'Completa 40 exámenes',          color:'unlocked-purple', check: s => s.totalExams >= 40 },
+  { id:'exams50',   icon:'🏅', name:'Medio centenar',    desc:'Completa 50 exámenes',          color:'unlocked',        check: s => s.totalExams >= 50 },
+  { id:'exams75',   icon:'🩺', name:'Residente',         desc:'Completa 75 exámenes',          color:'unlocked-purple', check: s => s.totalExams >= 75 },
+  { id:'exams100',  icon:'👑', name:'Centurión',         desc:'Completa 100 exámenes',         color:'unlocked',        check: s => s.totalExams >= 100 },
+  // Aprobados
+  { id:'pass1',     icon:'✔️', name:'Primer aprobado',   desc:'Aprueba 1 examen',              color:'unlocked-teal',   check: s => s.passed >= 1 },
+  { id:'pass5',     icon:'✅', name:'Aprobador',         desc:'Aprueba 5 exámenes',            color:'unlocked',        check: s => s.passed >= 5 },
+  { id:'pass10',    icon:'🎖️', name:'Sólido',            desc:'Aprueba 10 exámenes',           color:'unlocked-teal',   check: s => s.passed >= 10 },
+  { id:'pass20',    icon:'🛡️', name:'Veterano',          desc:'Aprueba 20 exámenes',           color:'unlocked-purple', check: s => s.passed >= 20 },
+  { id:'pass35',    icon:'⚔️', name:'Invicto',           desc:'Aprueba 35 exámenes',           color:'unlocked',        check: s => s.passed >= 35 },
+  { id:'pass50',    icon:'🏛️', name:'Maestro',           desc:'Aprueba 50 exámenes',           color:'unlocked-purple', check: s => s.passed >= 50 },
+  // Rachas
+  { id:'streak2',   icon:'🕯️', name:'Doble jornada',     desc:'2 días seguidos estudiando',    color:'unlocked-teal',   check: s => s.streak >= 2 },
+  { id:'streak3',   icon:'🔥', name:'En racha',          desc:'3 días seguidos estudiando',    color:'unlocked',        check: s => s.streak >= 3 },
+  { id:'streak5',   icon:'⚡', name:'Imparable 5',       desc:'5 días seguidos estudiando',    color:'unlocked',        check: s => s.streak >= 5 },
+  { id:'streak7',   icon:'🌟', name:'Semana de fuego',   desc:'7 días seguidos estudiando',    color:'unlocked',        check: s => s.streak >= 7 },
+  { id:'streak14',  icon:'☄️', name:'Quincena',          desc:'14 días seguidos estudiando',   color:'unlocked-purple', check: s => s.streak >= 14 },
+  { id:'streak21',  icon:'💎', name:'Hábito de acero',   desc:'21 días seguidos estudiando',   color:'unlocked-purple', check: s => s.streak >= 21 },
+  { id:'streak30',  icon:'🏆', name:'Mes legendario',    desc:'30 días seguidos estudiando',   color:'unlocked',        check: s => s.streak >= 30 },
+  { id:'streak60',  icon:'🌌', name:'Leyenda',           desc:'60 días seguidos estudiando',   color:'unlocked-purple', check: s => s.streak >= 60 },
+  // Precisión y promedio
+  { id:'best80',    icon:'📈', name:'Buen puntaje',      desc:'Obtén ≥ 80% en un examen',      color:'unlocked-teal',   check: s => s.bestPct >= 80 },
+  { id:'best90',    icon:'🚀', name:'Casi perfecto',     desc:'Obtén ≥ 90% en un examen',      color:'unlocked',        check: s => s.bestPct >= 90 },
+  { id:'perfect',   icon:'💯', name:'Perfecto',          desc:'Obtén 100% en un examen',       color:'unlocked',        check: s => s.bestPct >= 100 },
+  { id:'avg70',     icon:'📊', name:'Base firme',        desc:'Promedio general ≥ 70%',        color:'unlocked-teal',   check: s => s.avgPct >= 70 },
+  { id:'avg80',     icon:'⭐', name:'Alto rendimiento',  desc:'Promedio general ≥ 80%',        color:'unlocked',        check: s => s.avgPct >= 80 },
+  { id:'avg90',     icon:'🌠', name:'Excelencia',        desc:'Promedio general ≥ 90%',        color:'unlocked-purple', check: s => s.avgPct >= 90 },
+  { id:'avg95',     icon:'🧬', name:'Élite médica',      desc:'Promedio general ≥ 95%',        color:'unlocked-purple', check: s => s.avgPct >= 95 },
+  // Exploración y mejora
+  { id:'variety3',  icon:'🧭', name:'Curioso',           desc:'Prueba 3 exámenes distintos',   color:'unlocked-teal',   check: s => s.uniqueExams >= 3 },
+  { id:'variety',   icon:'🗂️', name:'Explorador',        desc:'Prueba 5 exámenes distintos',   color:'unlocked-teal',   check: s => s.uniqueExams >= 5 },
+  { id:'variety10', icon:'🗺️', name:'Cartógrafo',        desc:'Prueba 10 exámenes distintos',  color:'unlocked',        check: s => s.uniqueExams >= 10 },
+  { id:'variety15', icon:'🌍', name:'Conquistador',      desc:'Prueba 15 exámenes distintos',  color:'unlocked-purple', check: s => s.uniqueExams >= 15 },
+  { id:'comeback',  icon:'💪', name:'Perseverante',      desc:'Mejora tu score en un examen',  color:'unlocked',        check: s => s.hasImproved },
 ];
 
 async function init() {
