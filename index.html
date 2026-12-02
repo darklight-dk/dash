@@ -9767,6 +9767,13 @@ window._fbDoRegister = async function() {
     errEl.textContent = 'El usuario debe tener al menos 3 caracteres.';
     errEl.style.display = 'block'; return;
   }
+  const nameLower = name.toLowerCase();
+  const allUsers = { ...(typeof _spGoogleUsers === 'object' ? _spGoogleUsers : {}), ...(typeof _spUsers === 'object' ? _spUsers : {}) };
+  const taken = Object.values(allUsers).some(u => (u && u.username ? u.username.toLowerCase() : '') === nameLower);
+  if (taken) {
+    errEl.textContent = 'Este nombre de usuario ya está en uso. Elige otro.';
+    errEl.style.display = 'block'; return;
+  }
   if (!/^[a-zA-Z0-9_]+$/.test(name)) {
     errEl.textContent = 'Solo letras, números y guion bajo (_).';
     errEl.style.display = 'block'; return;
