@@ -11123,12 +11123,30 @@ async function loadCatalogExam(idx) {
       return;
     }
 
-    // ── Opción B: cargar desde ZIP (sistema anterior) ──
+    // ── Opción B: cargar desde ZIP (con caché local + indicador de carga) ──
     const rawPath = ex.path || `exams/${ex.archivo || ex.file}`;
     const cleanPath = rawPath.split('?')[0].trim();
-    const cacheBustPath = cleanPath + '?_=' + Date.now();
-    const resp = await fetch(cacheBustPath, { cache: 'no-store' });
+    load(true, 'Cargando examen…', ex.titulo || '');
+    let resp = null;
+    if ('caches' in window) {
+      try {
+        const cache = await caches.open('dash-exam-zips-v1');
+        resp = await cache.match(cleanPath);
+      } catch(_) {}
+    }
+    if (!resp) {
+      load(true, 'Descargando examen…', ex.titulo || '');
+      const cacheBustPath = cleanPath + '?_=' + Date.now();
+      resp = await fetch(cacheBustPath, { cache: 'no-store' });
+      if (resp && resp.ok && 'caches' in window) {
+        try {
+          const cache = await caches.open('dash-exam-zips-v1');
+          await cache.put(cleanPath, resp.clone());
+        } catch(_) {}
+      }
+    }
     if (!resp.ok) {
+      load(false);
       // ZIP no encontrado en servidor — ofrecer importación manual
       const fileName = cleanPath.split('/').pop();
       const wantImport = confirm(
@@ -11155,8 +11173,10 @@ async function loadCatalogExam(idx) {
     await handleFile(file, ex);
 
   } catch(e) {
+    load(false);
     alert('⚠️ Error al cargar el examen.\n\n' + e.message);
   } finally {
+    load(false);
     btns.forEach(b => { b.textContent = '▶ Iniciar examen'; b.style.pointerEvents = ''; });
   }
 }
