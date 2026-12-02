@@ -4231,11 +4231,9 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
    REPORTE OFICIAL CENEVAL EXANI-II PREMEDICINA
    ══════════════════════════════════════════════════════ */
 #cenevalReportContainer {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  overflow-x: hidden;
 }
-.ceneval-sheet {
-  min-width: 780px;
+.ceneval-sheet {
   background: #ffffff;
   color: #1e293b;
   border: 1.5px solid #004b87;
@@ -5180,3 +5178,11 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
 @media(min-width:769px){
   .exam-tools-menu{display:none!important}
 }
+
+@media(max-width:640px){
+  .ceneval-sheet{padding:14px 12px!important;min-width:0!important;width:100%!important;font-size:11px!important}
+  .ceneval-sheet table,.ceneval-sheet td,.ceneval-sheet th{font-size:10.5px!important;padding:5px 6px!important}
+  .ceneval-header{gap:8px!important;flex-wrap:wrap}
+  .ceneval-exam-title{font-size:15px!important}
+  .ceneval-exam-sub{font-size:10.5px!important}
+}
