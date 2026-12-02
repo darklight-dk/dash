@@ -5196,3 +5196,10 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
 }
 
 .ee-body.grid-view .admi-split-hdr{display:block!important}
+
+@media(min-width:769px){
+  .mcf-stage{height:310px!important}
+  .mcf-card{width:280px!important;max-width:280px!important;min-height:250px!important;padding:20px!important}
+  .mcf-title{font-size:15px!important}
+  .mcf-btn{padding:10px 14px!important;font-size:13px!important}
+}
