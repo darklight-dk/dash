@@ -4230,7 +4230,12 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
 /* ══════════════════════════════════════════════════════
    REPORTE OFICIAL CENEVAL EXANI-II PREMEDICINA
    ══════════════════════════════════════════════════════ */
+#cenevalReportContainer {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 .ceneval-sheet {
+  min-width: 780px;
   background: #ffffff;
   color: #f8fafc;
   border: 1.5px solid #004b87;
