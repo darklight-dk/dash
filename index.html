@@ -14,7 +14,7 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/styles.css?v=6">
+<link rel="stylesheet" href="assets/styles.css?v=7">
 </head>
 <body>
 
@@ -5741,7 +5741,27 @@ function eeRender() {
     if (!filteredAdmi.length) {
       admiBody.innerHTML = '<div class="ee-empty"><div class="ee-empty-icon">🔍</div><div class="ee-empty-text">Sin simuladores encontrados</div><div class="ee-empty-sub">Prueba con otro término de búsqueda o selecciona otra materia</div></div>';
     } else if (isMob) {
-      mcfRenderCarousel(admiBody, filteredAdmi, 'admi', isAdmin);
+      const premedItems = filteredAdmi.filter(({ ex }) => EE_CATS.premedicina(ex));
+      const mateItems = filteredAdmi.filter(({ ex }) => !EE_CATS.premedicina(ex) && EE_CATS.matematicas(ex));
+      admiBody.innerHTML = '';
+      if (premedItems.length) {
+        const h1 = document.createElement('div');
+        h1.style.cssText = 'font-size:15px;font-weight:800;color:var(--teal);padding:4px 4px 2px;letter-spacing:-.2px';
+        h1.textContent = 'Premedicina';
+        const d1 = document.createElement('div');
+        admiBody.appendChild(h1);
+        admiBody.appendChild(d1);
+        mcfRenderCarousel(d1, premedItems, 'admi_premed', isAdmin);
+      }
+      if (mateItems.length) {
+        const h2 = document.createElement('div');
+        h2.style.cssText = 'font-size:15px;font-weight:800;color:#d97706;padding:10px 4px 2px;letter-spacing:-.2px';
+        h2.textContent = 'Pensamiento Matemático';
+        const d2 = document.createElement('div');
+        admiBody.appendChild(h2);
+        admiBody.appendChild(d2);
+        mcfRenderCarousel(d2, mateItems, 'admi_mate', isAdmin);
+      }
     } else {
       let html = '';
       if (_admiCat === 'all' && !_admiQuery) {

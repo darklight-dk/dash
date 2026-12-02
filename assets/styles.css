@@ -5186,3 +5186,7 @@ input{-webkit-user-select:text;-moz-user-select:text;user-select:text}
   .ceneval-exam-title{font-size:15px!important}
   .ceneval-exam-sub{font-size:10.5px!important}
 }
+
+@media(max-width:640px){
+  #admiwaposCard .ee-filters{display:none!important}
+}
