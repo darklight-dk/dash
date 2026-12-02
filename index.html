@@ -347,7 +347,8 @@
     <img id="grAvatar" class="google-role-avatar" src="" alt=""/>
     <div class="google-role-name" id="grName"></div>
     <div class="google-role-email" id="grEmail"></div>
-    <div class="google-role-title">¿Con qué rol ingresás?</div>
+    <input id="grInstitucion" list="exaniUniversitiesList" class="inp" placeholder="¿A qué universidad aspiras?" autocomplete="off" style="margin:10px 0 12px"/>
+    <div class="google-role-title">¿Con qué rol ingresas?</div>
     <button class="google-role-btn" onclick="finishGoogleLogin('Aspirante')">📚 Aspirante</button>
     <button class="google-role-btn" onclick="finishGoogleLogin('Estudiante')">🎒 Estudiante</button>
     <button class="google-role-btn" onclick="finishGoogleLogin('Profesor')">👨‍🏫 Profesor</button>
@@ -3966,6 +3967,10 @@ function showGoogleRoleModal() {
 
 async function finishGoogleLogin(roleSelected) {
   if (!_googleProfile) return;
+  const instVal = (document.getElementById('grInstitucion')?.value || '').trim();
+  if (instVal) {
+    try { localStorage.setItem('exani_institucion', instVal); } catch(_) {}
+  }
   $('googleRoleModal').style.display = 'none';
 
   const loadEl = document.getElementById('loginLoading');
