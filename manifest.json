@@ -1,0 +1,18 @@
+{
+  "name": "DASH — Simulador EXANI-II",
+  "short_name": "DASH",
+  "description": "Plataforma de preparación y simuladores EXANI-II",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0d9488",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
