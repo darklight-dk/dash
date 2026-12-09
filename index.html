@@ -14,7 +14,7 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/styles.css?v=11">
+<link rel="stylesheet" href="assets/styles.css?v=12">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0d9488">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -549,6 +549,29 @@
             </button>
           </div>
         </div>
+
+        <!-- Tarjeta 3: Nivelación Pre-Admisión 2027 -->
+        <div class="hub-card" onclick="setPortalTab('nivelacion', document.getElementById('portalTabNivelacion'))">
+          <div class="hub-card-top" style="background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff">
+            <div style="display:flex;align-items:center;gap:12px">
+              <img src="assets/icon.svg" alt="Nivelación Pre-Admisión 2027" style="width:46px;height:46px;border-radius:50%;background:#fff;border:2px solid rgba(255,255,255,.8);object-fit:cover"/>
+              <div>
+                <div style="font-size:11px;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.5px">Curso en Video + Práctica</div>
+                <div style="font-size:17px;font-weight:800;line-height:1.2">Nivelación Pre-Admisión 2027</div>
+              </div>
+            </div>
+          </div>
+          <div class="hub-card-body">
+            <p class="hub-card-desc">Clases en video de YouTube con descripción guiada y ejercicios interactivos en tiempo real.</p>
+            <div class="hub-meta-row">
+              <span class="hub-meta-chip">📺 Playlist YouTube</span>
+              <span class="hub-meta-chip">📝 Ejercicios</span>
+            </div>
+            <button class="hub-enter-btn" onclick="event.stopPropagation();setPortalTab('nivelacion', document.getElementById('portalTabNivelacion'))">
+              Entrar <span>→</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -569,6 +592,9 @@
         <button class="portal-nav-btn" id="portalTabFree" onclick="setPortalTab('free', this)">
           <span>🎁</span> Contenido Gratuito
           <span class="portal-tab-pill-badge" id="freeTabBadge">6</span>
+        </button>
+        <button class="portal-nav-btn" id="portalTabNivelacion" onclick="setPortalTab('nivelacion', this)">
+          <span>📺</span> Nivelación Pre-Admisión 2027
         </button>
       </div>
     </div>
@@ -677,6 +703,37 @@
           <div class="ee-empty">
             <div class="ee-empty-icon">⏳</div>
             <div class="ee-empty-text">Cargando contenido gratuito…</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TARJETA 3: NIVELACIÓN PRE-ADMISIÓN 2027 -->
+      <section class="portal-card" id="portalCardNivelacion" style="display:none">
+        <div class="portal-card-header" style="border-bottom:1px solid #e2e8f0">
+          <div class="portal-header-left">
+            <img src="assets/icon.svg" alt="Nivelación Pre-Admisión 2027" style="width:48px;height:48px;border-radius:50%;border:1.5px solid #e2e8f0;object-fit:cover;flex-shrink:0"/>
+            <div>
+              <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px">
+                <span style="background:#ccfbf1;color:#0f766e;font-size:11px;font-weight:800;padding:2px 8px;border-radius:12px">PLAYLIST YOUTUBE</span>
+                <span style="background:#fef9c3;color:#a16207;font-size:11px;font-weight:800;padding:2px 8px;border-radius:12px">EJERCICIOS EN VIVO</span>
+              </div>
+              <h2 class="portal-card-title">Nivelación Pre-Admisión 2027</h2>
+              <p class="portal-card-desc">Reproduce la clase a la izquierda, consulta la descripción del tema y resuelve los ejercicios a la derecha.</p>
+            </div>
+          </div>
+        </div>
+        <div class="niv-layout">
+          <div class="niv-left">
+            <div class="niv-video-wrap">
+              <iframe id="nivYtFrame" src="https://www.youtube.com/embed/videoseries?list=PLDc1_028Nfus" title="Nivelación Pre-Admisión 2027" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="niv-desc-card">
+              <div class="niv-desc-title">Descripción del curso</div>
+              <p class="niv-desc-text">Serie de clases de <b>Nivelación Pre-Admisión 2027</b> enfocadas en los fundamentos clave para el EXANI-II. Puedes cambiar de video directamente desde el menú de la lista arriba a la derecha del reproductor y practicar con los reactivos de la derecha.</p>
+            </div>
+          </div>
+          <div class="niv-right">
+            <div class="niv-ex-card" id="nivExercisesPanel"></div>
           </div>
         </div>
       </section>
@@ -5327,7 +5384,7 @@ function setPortalTab(tab, el) {
   if (el) {
     el.classList.add('active');
   } else {
-    const btnMap = { hub: 'portalTabHub', all: 'portalTabAll', admi: 'portalTabAdmi', free: 'portalTabFree' };
+    const btnMap = { hub: 'portalTabHub', all: 'portalTabAll', admi: 'portalTabAdmi', free: 'portalTabFree', nivelacion: 'portalTabNivelacion' };
     document.getElementById(btnMap[tab])?.classList.add('active');
   }
 
@@ -5336,6 +5393,7 @@ function setPortalTab(tab, el) {
   const container = document.getElementById('portalContainer');
   const cardAdmi  = document.getElementById('portalCardAdmi');
   const cardFree  = document.getElementById('portalCardFree');
+  const cardNiv   = document.getElementById('portalCardNivelacion');
 
   if (tab === 'hub') {
     if (hub) hub.style.display = 'block';
@@ -5346,6 +5404,11 @@ function setPortalTab(tab, el) {
 
   if (hub) hub.style.display = 'none';
   if (header) header.style.display = 'flex';
+  if (container) container.style.display = 'flex';
+  if (cardAdmi) cardAdmi.style.display = (tab === 'all' || tab === 'admi') ? 'block' : 'none';
+  if (cardFree) cardFree.style.display = (tab === 'all' || tab === 'free') ? 'block' : 'none';
+  if (cardNiv)  cardNiv.style.display  = (tab === 'nivelacion') ? 'block' : 'none';
+  if (tab === 'nivelacion' && typeof nivRenderExercise === 'function') nivRenderExercise();
   if (container) container.style.display = 'flex';
 
   if (cardAdmi && cardFree) {
@@ -15141,6 +15204,41 @@ Responde directo, sin encabezados, en español claro y motivador.`;
     inp.addEventListener('blur', () => setTimeout(hide, 150));
   });
 })();
+</script>
+<script>
+const NIV_EXERCISES = [
+  { q: '¿Cuál es la unidad básica estructural y funcional de todo ser vivo?', opts: ['Tejido', 'Célula', 'Órgano', 'Molécula'], ans: 1, exp: 'La célula es la unidad fundamental de la vida según la teoría celular.' },
+  { q: 'Si 3x + 7 = 22, ¿cuál es el valor de x?', opts: ['3', '4', '5', '6'], ans: 2, exp: '3x = 22 - 7 = 15, por lo tanto x = 15 / 3 = 5.' },
+  { q: '¿Qué organelo celular se encarga principalmente de producir ATP mediante la respiración celular?', opts: ['Ribosoma', 'Mitocondria', 'Aparato de Golgi', 'Lisosoma'], ans: 1, exp: 'La mitocondria genera la mayor parte del ATP celular.' },
+  { q: '¿Cuál es el promedio (media aritmética) de 8, 10, 12 y 14?', opts: ['10', '11', '12', '11.5'], ans: 1, exp: '(8 + 10 + 12 + 14) / 4 = 44 / 4 = 11.' }
+];
+let _nivIdx = 0, _nivPicked = null;
+function nivRenderExercise() {
+  const el = document.getElementById('nivExercisesPanel');
+  if (!el) return;
+  const item = NIV_EXERCISES[_nivIdx];
+  const letters = ['A', 'B', 'C', 'D'];
+  el.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+      '<span style="font-size:12px;font-weight:800;color:#0f766e">EJERCICIO ' + (_nivIdx + 1) + ' / ' + NIV_EXERCISES.length + '</span>' +
+      '<div style="display:flex;gap:6px">' +
+        '<button type="button" onclick="nivMove(-1)" style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer">◀</button>' +
+        '<button type="button" onclick="nivMove(1)" style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer">▶</button>' +
+      '</div>' +
+    '</div>' +
+    '<div style="font-size:14px;font-weight:700;color:#0f172a;margin-bottom:12px;line-height:1.45">' + item.q + '</div>' +
+    item.opts.map((o, i) => {
+      let cls = 'niv-ex-opt';
+      if (_nivPicked !== null) {
+        if (i === item.ans) cls += ' ok';
+        else if (i === _nivPicked) cls += ' bad';
+      }
+      return '<button type="button" class="' + cls + '" onclick="nivPick(' + i + ')"><b>' + letters[i] + ')</b> ' + o + '</button>';
+    }).join('') +
+    (_nivPicked !== null ? '<div style="margin-top:8px;padding:10px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;font-size:12.5px;color:#0f766e">' + item.exp + '</div>' : '');
+}
+function nivPick(i) { _nivPicked = i; nivRenderExercise(); }
+function nivMove(d) { _nivIdx = (_nivIdx + d + NIV_EXERCISES.length) % NIV_EXERCISES.length; _nivPicked = null; nivRenderExercise(); }
 </script>
 </body>
 </html>
