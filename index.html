@@ -2597,17 +2597,40 @@ const BobiAI = (() => {
     const prompt = 'Eres un tutor médico y de EXANI-II. Explica de forma clara, directa y concisa (máximo 3-4 líneas) por qué la respuesta correcta es la ' +
       correctLetter + ') "' + corrText + '" para esta pregunta:\n' + (q.question || '') +
       '\nOpciones:\n' + (q.options || []).map((o, i) => String.fromCharCode(65 + i) + ') ' + o).join('\n');
-    const res = await fetch('https://gemini-proxy.donniaxel55.workers.dev', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'gemini-2.5-flash-lite',
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { maxOutputTokens: 320, temperature: 0.25 }
-      })
-    });
-    const data = await res.json();
-    const txt = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '';
+    let txt = '';
+    try {
+      const res = await fetch('https://gemini-proxy.donniaxel55.workers.dev', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'gemini-2.5-flash-lite',
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: { maxOutputTokens: 320, temperature: 0.25 }
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        txt = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '';
+      }
+    } catch(_) {}
+    if (!txt) {
+      try {
+        const resG = await fetch('https://grok-mat.donniaxel55.workers.dev', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'llama-3.3-70b-versatile',
+            messages: [{ role: 'user', content: prompt }],
+            max_tokens: 320,
+            temperature: 0.25
+          })
+        });
+        if (resG.ok) {
+          const dataG = await resG.json();
+          txt = (dataG && dataG.choices && dataG.choices[0] && dataG.choices[0].message && dataG.choices[0].message.content) || '';
+        }
+      } catch(_) {}
+    }
     if (txt) {
       try { localStorage.setItem(cacheKey, txt.trim()); } catch(_) {}
     }
