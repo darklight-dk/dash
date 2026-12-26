@@ -4457,19 +4457,50 @@ function renderQ() {
   const letters = ['A','B','C','D','E'];
   const cont = $('optsCont');
   cont.innerHTML = '';
+  const isAdminGuide = (typeof S !== 'undefined' && S.role === 'Administrador');
+  const correctLetter = (q.answer || (q.answerIdx !== undefined ? letters[q.answerIdx] : '') || '').toString().trim().toUpperCase();
+
   q.options.forEach((opt, i) => {
     const letter   = letters[i];
     const selected = S.answers[S.current] === letter;
+    const isCorrectOpt = isAdminGuide && correctLetter && letter === correctLetter;
     const btn = document.createElement('button');
     btn.className = 'opt-btn' + (selected ? ' selected' : '');
     btn.dataset.letter = letter;
+    if (isCorrectOpt) {
+      btn.style.border = '2px solid #0d9488';
+      btn.style.background = '#f0fdfa';
+    }
     btn.innerHTML = `
       <span class="opt-letter"></span>
       <span class="opt-label-letter">${letter})</span>
-      <span class="opt-text">${opt}</span>`;
+      <span class="opt-text">${opt}</span>${isCorrectOpt ? '<span style="margin-left:auto;font-size:10.5px;font-weight:800;color:#0f766e;background:#ccfbf1;padding:2px 8px;border-radius:10px;flex-shrink:0">✓ Correcta</span>' : ''}`;
     btn.onclick = () => selectAns(letter);
     cont.appendChild(btn);
   });
+
+  let guideBox = document.getElementById('adminGuideBox');
+  if (!guideBox) {
+    guideBox = document.createElement('div');
+    guideBox.id = 'adminGuideBox';
+    cont.parentNode.insertBefore(guideBox, cont.nextSibling);
+  }
+  if (isAdminGuide && correctLetter) {
+    const corrIdx = letters.indexOf(correctLetter);
+    const corrText = corrIdx >= 0 && q.options[corrIdx] ? q.options[corrIdx] : '';
+    const expText = q.explanation || q.explicacion || q.feedback || q.rationale || 'Esta pregunta evalúa el concepto clave del reactivo; la opción marcada coincide directamente con la definición/procedimiento correcto.';
+    guideBox.style.cssText = 'margin-top:14px;padding:12px 14px;background:#f0fdfa;border:1.5px solid #0d9488;border-radius:12px;font-size:12.5px;color:#0f172a;line-height:1.5';
+    guideBox.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+        '<span style="font-size:11px;font-weight:800;color:#0f766e;text-transform:uppercase;letter-spacing:.5px">Guía Admin · Respuesta ' + correctLetter + '</span>' +
+        '<button type="button" onclick="openExamAI()" style="background:#0d9488;color:#fff;border:none;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer">Explicar con IA</button>' +
+      '</div>' +
+      (corrText ? '<div style="font-weight:700;margin-bottom:4px">' + correctLetter + ') ' + corrText + '</div>' : '') +
+      '<div style="color:#334155">' + expText + '</div>';
+    guideBox.style.display = 'block';
+  } else {
+    guideBox.style.display = 'none';
+  }
 
   $('btnPrev').disabled = S.current === 0;
   const isLast = S.current === total - 1;
