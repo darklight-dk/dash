@@ -2588,6 +2588,31 @@ const BobiAI = (() => {
   let _abortCtrl    = null;
   const _cache      = new Map();
   const CACHE_TTL   = 10 * 60 * 1000;
+  window._bobiQuickExplain = async function(q, correctLetter, corrText) {
+    const cacheKey = 'dash_adm_exp_' + (q.question || '').slice(0, 80).replace(/\W+/g, '_');
+    try {
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) return cached;
+    } catch(_) {}
+    const prompt = 'Eres un tutor médico y de EXANI-II. Explica de forma clara, directa y concisa (máximo 3-4 líneas) por qué la respuesta correcta es la ' +
+      correctLetter + ') "' + corrText + '" para esta pregunta:\n' + (q.question || '') +
+      '\nOpciones:\n' + (q.options || []).map((o, i) => String.fromCharCode(65 + i) + ') ' + o).join('\n');
+    const res = await fetch('https://gemini-proxy.donniaxel55.workers.dev', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'gemini-2.5-flash-lite',
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { maxOutputTokens: 320, temperature: 0.25 }
+      })
+    });
+    const data = await res.json();
+    const txt = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '';
+    if (txt) {
+      try { localStorage.setItem(cacheKey, txt.trim()); } catch(_) {}
+    }
+    return txt.trim();
+  };
 
   const ENDPOINTS = {
     gemini:             { type: 'gemini', url: 'https://gemini-proxy.donniaxel55.workers.dev', label: 'Gemini 2.5 Flash', model: 'gemini-2.5-flash' },
