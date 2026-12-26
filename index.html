@@ -2621,7 +2621,7 @@ const BobiAI = (() => {
     if (!txt) {
       try {
         const ac = new AbortController();
-        const t = setTimeout(() => ac.abort(), 5000);
+        const t = setTimeout(() => ac.abort(), 12000);
         const res = await fetch('https://gemini-proxy.donniaxel55.workers.dev', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -4556,7 +4556,7 @@ function renderQ() {
     if (!staticExp && typeof window._bobiQuickExplain === 'function') {
       const qIdx = S.current;
       window._bobiQuickExplain(q, correctLetter, corrText).then(exp => {
-        const finalExp = exp || ('Respuesta correcta: ' + correctLetter + (corrText ? ') ' + corrText : '') + '.');
+        const finalExp = exp || 'No se pudo obtener la explicación de la IA en este momento.';
         if (exp) q._adminExp = exp;
         if (S.current === qIdx) {
           const expEl = document.getElementById('adminGuideExp');
@@ -4565,7 +4565,7 @@ function renderQ() {
       }).catch(() => {
         if (S.current === qIdx) {
           const expEl = document.getElementById('adminGuideExp');
-          if (expEl) expEl.textContent = 'Respuesta correcta: ' + correctLetter + (corrText ? ') ' + corrText : '') + '.';
+          if (expEl) expEl.textContent = 'No se pudo obtener la explicación de la IA en este momento.';
         }
       });
     }
