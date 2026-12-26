@@ -4556,13 +4556,18 @@ function renderQ() {
     if (!staticExp && typeof window._bobiQuickExplain === 'function') {
       const qIdx = S.current;
       window._bobiQuickExplain(q, correctLetter, corrText).then(exp => {
-        if (!exp) return;
-        q._adminExp = exp;
+        const finalExp = exp || ('Respuesta correcta: ' + correctLetter + (corrText ? ') ' + corrText : '') + '.');
+        if (exp) q._adminExp = exp;
         if (S.current === qIdx) {
           const expEl = document.getElementById('adminGuideExp');
-          if (expEl) expEl.textContent = exp;
+          if (expEl) expEl.textContent = finalExp;
         }
-      }).catch(() => {});
+      }).catch(() => {
+        if (S.current === qIdx) {
+          const expEl = document.getElementById('adminGuideExp');
+          if (expEl) expEl.textContent = 'Respuesta correcta: ' + correctLetter + (corrText ? ') ' + corrText : '') + '.';
+        }
+      });
     }
   } else {
     guideBox.style.display = 'none';
