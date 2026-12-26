@@ -2599,46 +2599,24 @@ const BobiAI = (() => {
       '\nOpciones:\n' + (q.options || []).map((o, i) => String.fromCharCode(65 + i) + ') ' + o).join('\n');
     let txt = '';
     try {
-      const acG = new AbortController();
-      const tG = setTimeout(() => acG.abort(), 5000);
-      const resG = await fetch('https://grok-mat.donniaxel55.workers.dev', {
+      const ac = new AbortController();
+      const t = setTimeout(() => ac.abort(), 12000);
+      const res = await fetch('https://gemini-proxy.donniaxel55.workers.dev', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        signal: acG.signal,
+        signal: ac.signal,
         body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
-          messages: [{ role: 'user', content: prompt }],
-          max_tokens: 320,
-          temperature: 0.25
+          model: 'gemini-2.5-flash-lite',
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: { maxOutputTokens: 320, temperature: 0.25 }
         })
       });
-      clearTimeout(tG);
-      if (resG.ok) {
-        const dataG = await resG.json();
-        txt = (dataG && dataG.choices && dataG.choices[0] && dataG.choices[0].message && dataG.choices[0].message.content) || '';
+      clearTimeout(t);
+      if (res.ok) {
+        const data = await res.json();
+        txt = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '';
       }
     } catch(_) {}
-    if (!txt) {
-      try {
-        const ac = new AbortController();
-        const t = setTimeout(() => ac.abort(), 12000);
-        const res = await fetch('https://gemini-proxy.donniaxel55.workers.dev', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: ac.signal,
-          body: JSON.stringify({
-            model: 'gemini-2.5-flash-lite',
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { maxOutputTokens: 320, temperature: 0.25 }
-          })
-        });
-        clearTimeout(t);
-        if (res.ok) {
-          const data = await res.json();
-          txt = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '';
-        }
-      } catch(_) {}
-    }
     if (txt) {
       try { localStorage.setItem(cacheKey, txt.trim()); } catch(_) {}
     }
