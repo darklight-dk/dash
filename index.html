@@ -384,6 +384,9 @@
       <a class="sidebar-nav-item" href="videos.html">
         <span class="nav-icon">📹</span> Videos
       </a>
+      <button class="sidebar-nav-item" onclick="show('dashScreen');if(typeof setPortalTab==='function')setPortalTab('nivelacion', document.getElementById('portalTabNivelacion'));">
+        <span class="nav-icon">🩺</span> Curso DASH
+      </button>
       <button class="sidebar-nav-item" onclick="openRanking()">
         <span class="nav-icon">🏆</span> Ranking
       </button>
@@ -485,6 +488,7 @@
     </div>
     <nav class="mob-drawer-nav">
       <button class="mob-drawer-item" type="button" onclick="closeMobMenu();if(typeof setPortalTab==='function')setPortalTab('hub');">🏠 Inicio</button>
+      <button class="mob-drawer-item" type="button" onclick="closeMobMenu();show('dashScreen');if(typeof setPortalTab==='function')setPortalTab('nivelacion', document.getElementById('portalTabNivelacion'));">🩺 Curso DASH</button>
       <a class="mob-drawer-item" href="perfil.html" onclick="closeMobMenu();">👤 Mi Perfil</a>
       <button class="mob-drawer-item" type="button" onclick="closeMobMenu();openMyProfile();">📱 Mis redes sociales</button>
       <a class="mob-drawer-item" href="videos.html" onclick="closeMobMenu();">📹 Videos</a>
@@ -5511,20 +5515,6 @@ function setPortalTab(tab, el) {
   if (cardFree) cardFree.style.display = (tab === 'all' || tab === 'free') ? 'block' : 'none';
   if (cardNiv)  cardNiv.style.display  = (tab === 'nivelacion') ? 'block' : 'none';
   if (tab === 'nivelacion' && typeof nivRenderCourse === 'function') nivRenderCourse();
-  if (container) container.style.display = 'flex';
-
-  if (cardAdmi && cardFree) {
-    if (tab === 'admi') {
-      cardAdmi.style.display = 'block';
-      cardFree.style.display = 'none';
-    } else if (tab === 'free') {
-      cardAdmi.style.display = 'none';
-      cardFree.style.display = 'block';
-    } else {
-      cardAdmi.style.display = 'block';
-      cardFree.style.display = 'block';
-    }
-  }
 }
 
 function setFreeCat(fcat, el) {
@@ -15312,6 +15302,7 @@ const DASH_COURSE_EPISODES = [
   {
     id: 'ep1',
     videoId: '6qAFfPsIBcE',
+    bankUrl: 'assets/curso_salud_publica.json',
     num: 'Episodio 1',
     title: 'Salud Pública y Medicina Comunitaria',
     duration: '10:15',
@@ -15391,6 +15382,37 @@ const DASH_COURSE_EPISODES = [
   }
 ];
 let _nivEpIdx = 0, _nivIdx = 0, _nivPicked = null, _nivScore = {};
+let _nivBankCache = {};
+
+async function nivEnsureBank(ep) {
+  if (!ep || !ep.bankUrl) return;
+  if (_nivBankCache[ep.id]) {
+    if (!ep._activeSet || !ep._activeSet.length) nivRotateExercises(false);
+    return;
+  }
+  try {
+    const r = await fetch(ep.bankUrl + '?v=1');
+    if (r.ok) {
+      const arr = await r.json();
+      if (Array.isArray(arr) && arr.length) {
+        _nivBankCache[ep.id] = arr;
+        nivRotateExercises(false);
+      }
+    }
+  } catch(_) {}
+}
+
+function nivRotateExercises(render = true) {
+  const ep = DASH_COURSE_EPISODES[_nivEpIdx];
+  if (!ep) return;
+  const pool = (_nivBankCache[ep.id] && _nivBankCache[ep.id].length) ? _nivBankCache[ep.id] : ep.exercises;
+  const shuffled = pool.slice().sort(() => Math.random() - 0.5);
+  ep._activeSet = shuffled.slice(0, Math.min(10, shuffled.length));
+  _nivIdx = 0;
+  _nivPicked = null;
+  _nivScore[ep.id] = {};
+  if (render) nivRenderExercise();
+}
 
 function nivLoadEpisode(epIdx) {
   _nivEpIdx = epIdx;
@@ -15443,24 +15465,31 @@ function nivRenderCourse() {
       ) : '');
   }
   nivRenderExercise();
+  nivEnsureBank(ep).then(() => nivRenderExercise());
 }
 
 function nivRenderExercise() {
   const ep = DASH_COURSE_EPISODES[_nivEpIdx];
   const el = document.getElementById('nivExercisesPanel');
   if (!el || !ep) return;
-  const exs = ep.exercises;
-  const item = exs[_nivIdx];
+  const exs = (ep._activeSet && ep._activeSet.length) ? ep._activeSet : ep.exercises;
+  const item = exs[_nivIdx] || exs[0];
   const letters = ['A', 'B', 'C', 'D'];
   const epScore = Object.values(_nivScore[ep.id] || {}).filter(Boolean).length;
+  const totalBank = (_nivBankCache[ep.id] && _nivBankCache[ep.id].length) || exs.length;
   el.innerHTML =
-    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px">' +
-      '<span style="font-size:12px;font-weight:800;color:#0f766e">EJERCICIO ' + (_nivIdx + 1) + ' / ' + exs.length + ' · ✓ ' + epScore + '/' + exs.length + '</span>' +
-      '<div style="display:flex;gap:6px">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">' +
+      '<div>' +
+        '<div style="font-size:12px;font-weight:800;color:#0f766e">EJERCICIO ' + (_nivIdx + 1) + ' / ' + exs.length + ' · ✓ ' + epScore + '/' + exs.length + '</div>' +
+        '<div style="font-size:10.5px;color:#64748b">Banco real EXANI-II: ' + totalBank + ' reactivos de Salud Pública</div>' +
+      '</div>' +
+      '<div style="display:flex;gap:6px;align-items:center">' +
+        '<button type="button" onclick="nivRotateExercises(true)" style="border:1px solid #0d9488;background:#f0fdfa;color:#0f766e;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer" title="Cargar 10 preguntas nuevas al azar">🔄 Rotar 10</button>' +
         '<button type="button" onclick="nivMove(-1)" style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer">◀</button>' +
         '<button type="button" onclick="nivMove(1)" style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer">▶</button>' +
       '</div>' +
     '</div>' +
+    (item.area ? '<div style="display:inline-block;background:#f1f5f9;color:#475569;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:8px">' + item.area + '</div>' : '') +
     '<div style="font-size:14px;font-weight:700;color:#0f172a;margin-bottom:12px;line-height:1.45">' + item.q + '</div>' +
     item.opts.map((o, i) => {
       let cls = 'niv-ex-opt';
@@ -15470,21 +15499,23 @@ function nivRenderExercise() {
       }
       return '<button type="button" class="' + cls + '" onclick="nivPick(' + i + ')"><b>' + letters[i] + ')</b> ' + o + '</button>';
     }).join('') +
-    (_nivPicked !== null ? '<div style="margin-top:8px;padding:10px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;font-size:12.5px;color:#0f766e;line-height:1.45">' + item.exp + '</div>' : '');
+    (_nivPicked !== null ? '<div style="margin-top:8px;padding:10px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;font-size:12.5px;color:#0f766e;line-height:1.45">' + (item.exp || ('Respuesta correcta: ' + letters[item.ans] + ') ' + item.opts[item.ans])) + '</div>' : '');
 }
 function nivPick(i) {
   const ep = DASH_COURSE_EPISODES[_nivEpIdx];
   _nivPicked = i;
   if (ep) {
+    const exs = (ep._activeSet && ep._activeSet.length) ? ep._activeSet : ep.exercises;
     _nivScore[ep.id] = _nivScore[ep.id] || {};
-    _nivScore[ep.id][_nivIdx] = (i === ep.exercises[_nivIdx].ans);
+    _nivScore[ep.id][_nivIdx] = (i === exs[_nivIdx].ans);
   }
   nivRenderExercise();
 }
 function nivMove(d) {
   const ep = DASH_COURSE_EPISODES[_nivEpIdx];
   if (!ep) return;
-  _nivIdx = (_nivIdx + d + ep.exercises.length) % ep.exercises.length;
+  const exs = (ep._activeSet && ep._activeSet.length) ? ep._activeSet : ep.exercises;
+  _nivIdx = (_nivIdx + d + exs.length) % exs.length;
   _nivPicked = null;
   nivRenderExercise();
 }
